@@ -111,9 +111,9 @@ atrasDela("g1", T("momento") - 0.05, T("Fotografar") - 0.02, "momento");
 {
   const t0 = T("Observando") + 0.3, tm = T("memória"), t1 = T("O meu trabalho") - 0.05;
   const F = ["poente1", "luzes", "maos2", "palco1", "floripa2", "multidao"];
-  frente("car", t0, tm + 0.1, `<div class="claro" style="background:${VERDE}"></div><div class="cena3d"><div class="anel" id="anel">${F.map((n, k) => `<div class="card3d" style="transform: rotateY(${k * 60}deg) translateZ(520px)"><img src="assets/fotos/${n}.jpg"></div>`).join("")}</div></div>`);
+  frente("car", t0, tm + 0.1, `<div class="claro" style="background:${VERDE}"></div><div class="cena3d"><div class="anel" id="anel">${F.map((n, k) => `<div class="card3d" style="transform: rotateY(${k * 60}deg) translateZ(640px)"><img src="assets/fotos/${n}.jpg"></div>`).join("")}</div></div>`);
   tw(`tl.fromTo("#car .claro", { clipPath: "circle(0% at 50% 40%)" }, { clipPath: "circle(130% at 50% 40%)", duration: 0.5, ease: "power3.out" }, ${f(t0)});`); tw(`tl.to("#car", { opacity: 0, duration: 0.25 }, ${f(tm - 0.15)});`);
-  tw(`tl.fromTo("#anel", { rotationY: 0, scale: 0.3, opacity: 0 }, { rotationY: -200, scale: 1, opacity: 1, duration: ${f(tm - t0)}, ease: "power1.inOut" }, ${f(t0)});`);
+  tw(`tl.fromTo("#anel", { rotationY: 0, scale: 0.75, opacity: 0 }, { rotationY: -200, scale: 1, opacity: 1, duration: ${f(tm - t0)}, ease: "power1.inOut" }, ${f(t0)});`);
   som("riser", t0, 0.03); flash(tm - 0.04, 0.5); som("click", tm - 0.05, 0.08);
   atrasDela("g4", tm - 0.02, t1 + 0.05, "memória");
 }
@@ -178,7 +178,7 @@ atrasDela("g1", T("momento") - 0.05, T("Fotografar") - 0.02, "momento");
 
 // ============ 9 — "me move" atrás dela; cartões flutuando nos "encontros" ============
 {
-  atrasDela("g9", T("me move") - 0.05, T("Poder") + 0.3, "me move");
+  atrasDela("g9", T("me move") - 0.05, T("Poder", T("me move")) + 0.3, "me move");
   const t0 = T("encontros") - 0.1, t1 = T("E nos dias") - 0.05;
   frente("enc", t0, t1, ["tendas", "maos3"].map((n, k) => `<div class="cartao foto" id="pl${k}" style="${k ? "right:50px;top:170px" : "left:50px;top:330px"};width:330px;height:420px"><img src="assets/fotos/${n}.jpg"></div>`).join(""), 22);
   [0, 1].forEach((k) => { tw(`tl.fromTo("#pl${k}", { x: ${k ? 500 : -500}, rotation: ${k ? 25 : -25}, opacity: 0 }, { x: 0, rotation: ${k ? 6 : -6}, opacity: 1, duration: 0.5, ease: "power3.out" }, ${f(t0 + k * 0.3)});`);
@@ -347,9 +347,9 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
       .ing { left: 110px; right: 110px; top: 1180px; height: 300px; display: flex; align-items: center; padding: 0 0 0 50px; overflow: hidden; }
       .ing > div:first-child { flex: 1; } .ing b { display: block; font-weight: 300; font-size: 80px; letter-spacing: -0.03em; line-height: 1.1; }
       .ing .pic { width: 0; height: 100%; border-left: 5px dashed rgba(29,19,14,0.4); } .ing .adm { width: 200px; text-align: center; font-weight: 200; font-size: 76px; }
-      .cena3d { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 35%; }
-      .anel { position: absolute; left: 50%; top: 32%; width: 0; height: 0; transform-style: preserve-3d; }
-      .card3d { position: absolute; left: -200px; top: -150px; width: 400px; height: 300px; border-radius: 40px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+      .cena3d { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 40%; }
+      .anel { position: absolute; left: 50%; top: 40%; width: 0; height: 0; transform-style: preserve-3d; }
+      .card3d { position: absolute; left: -300px; top: -400px; width: 600px; height: 800px; border-radius: 48px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
       .card3d img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .lente { position: absolute; left: 50%; top: 32%; width: 0; height: 0; }
       .lente i { position: absolute; border-radius: 50%; border: 3px solid rgba(255,248,238,0.9); }

@@ -45,7 +45,7 @@ for i, (arq, s, e, nome) in enumerate(P):
     cc += f"[v{i}][a{i}]"; mapa.append({"nome": nome, "arq": arq, "s": s, "e": e, "ini": round(acc, 4), "fim": round(acc + d, 4)}); acc += d
 tmp = saida + ".tmp.mov"
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ins, "-filter_complex", v + au + cc + f"concat=n={len(P)}:v=1:a=1[v][a]",
-                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-c:a", "pcm_s16le", tmp], check=True)
+                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "13", "-c:a", "pcm_s16le", tmp], check=True)
 m = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "loudnorm=I=-12:TP=-1.0:LRA=7:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
 j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
 ln = (f"loudnorm=I=-12:TP=-1.0:LRA=7:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:"

@@ -35,3 +35,10 @@
 - Não usar rosa/roxo como cor da marca dela (o roxo/neon só aparece nas fotos de festival).
 - **Sem efeitos que pareçam passarinho** (sparkle, chime, ping). Ela pediu fluidez: câmera com aproximação contínua (sem saltos de zoom), dissolver curto (0,2 s) nos cortes internos, cenas entrando/saindo suaves.
 - **Recorte (fundo removido):** fundo atrás dela LARANJA (dela), sutil — entra/sai devagar (0,5 s), palavras grandes em creme. Nada de fundo escuro.
+
+## REGRAS FIRMES (28/11, depois do Forest Shankara)
+- **NÃO recortar o fundo dela** (nada de pessoa recortada, fundo laranja/escuro atrás, palavras atrás da cabeça). Ela achou horrível.
+- **Nada retrô/antigo**: sem granulado, papel, filme, tom quente forçado. Imagem limpa, cor natural, qualidade máxima na exportação.
+- **Sem "dissolver" com imagem parada nos cortes** (parece que trava). Corte seco e limpo, fluido, câmera com aproximação contínua.
+- Estilo: o MODERNO da referência (letra fina, cartões de vidro, rótulos, calendário, gráfico, fotos em cartões) nas cores dela.
+- Início sempre com uma chamada de impacto.

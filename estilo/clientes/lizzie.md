@@ -42,3 +42,8 @@
 - **Sem "dissolver" com imagem parada nos cortes** (parece que trava). Corte seco e limpo, fluido, câmera com aproximação contínua.
 - Estilo: o MODERNO da referência (letra fina, cartões de vidro, rótulos, calendário, gráfico, fotos em cartões) nas cores dela.
 - Início sempre com uma chamada de impacto.
+
+## Forest Shankara — versão final pedida (29/11)
+- Estilo e **legenda do vídeo do Firmo** (Poppins 500 + Playfair itálico 600 na palavra-chave; colagem: fotos impressas com borda, fita, recorte da pessoa saltando da foto, letra de máquina de escrever) — **nas cores da moldura da festa** (lilás #C7A6F2, lavanda #F1EAFF, roxo #2A1150, verde-neon #6CF3A0).
+- **Moldura do evento** por cima do vídeo (`estilo/clientes/molduras/forest-shankara-moldura-print.jpg`): tudo (legenda, animações, fotos) dentro de x 170–910 / y 390–1490; nada no rosto dela (elementos sobre ela na faixa y 790–1240, legenda y≈1290).
+- Fotos **dela** (pasta "Fotos p videos"), não banco de imagem. Vídeo dela no festival (IMG_1925.MOV) pode entrar como corte. Fala só do iPhone (não usar os vídeos da câmera/WhatsApp).

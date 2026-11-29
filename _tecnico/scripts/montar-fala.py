@@ -26,7 +26,7 @@ for t in T:
     while k < min(len(db) - 1, i1 + (2 if duro else 30)) and k - ult <= 15:
         k += 1
         if fraco[k]: ult = k
-    fim = ult + 8
+    fim = max(ult + 8, i1) if duro else ult + 8   # "duro": o fim marcado vale (ex.: deixar o "s" final de "lentes")
     pos, run = ini, 0
     for i in range(ini, fim):
         if not fraco[i]: run += 1

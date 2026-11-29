@@ -43,7 +43,14 @@
 - Estilo: o MODERNO da referência (letra fina, cartões de vidro, rótulos, calendário, gráfico, fotos em cartões) nas cores dela.
 - Início sempre com uma chamada de impacto.
 
-## Forest Shankara — versão final pedida (29/11)
+## Forest Shankara v8 (28/11) — feita a partir da v4, que ela gostou
+- **Pedidos:** sem tratamento de cor (a cor do iPhone como está), sem textura/aspecto retrô, qualidade máxima (4K), animações fluidas acompanhando as palavras, nada no rosto no final, final em motion como no "Indica um amigo", não cortar palavra.
+- **Feito:** fala remontada em 4K direto dos vídeos brutos (Drive: Lizy/Video do firmo/Forest shankara, IMG_3234–3240), sem filtro de cor; lista de cortes casada com a v4 pelo som (`_tecnico/scripts/dados-lizzie-forest-v8/`). Frase do aniversário trocada pela tentativa do IMG_3236 ("porque é meu aniversário", sem travada) + "então eu vou comemorar junto com vocês" do IMG_3240 (corte em 15,62 s, conferido com o whisper).
+- Sem recorte, sem vinheta, sem dissolver; palavras grandes no alto (sobre a parede), longe do rosto; "06 · meu aniversário" num cartão no peito; lente pequena no canto; final: selo "vem com a gente" no alto + tela verde-petróleo com círculos laranja, ingresso "5 e 6 de dezembro" e @lizyanealmeida.
+- Scripts: `montar-fala-4k.py` (montagem 4K sem cor), `alinhar-palavras.py` (tempo das palavras preso ao começo/fim real da voz), `gerar-lizzie-forest-v8.mjs`. Exportação: `render --resolution portrait-4k --quality delivery`.
+- Entregas: `final/lizzie/Forest Shankara v8 - 4K para postar.mp4` (≈290 MB) e prévia 1080p em `previas/lizzie/`.
+
+## Forest Shankara v9 (29/11, aba Editor de vídeo) — pedido mais recente
 - Estilo e **legenda do vídeo do Firmo** (Poppins 500 + Playfair itálico 600 na palavra-chave; colagem: fotos impressas com borda, fita, recorte da pessoa saltando da foto, letra de máquina de escrever) — **nas cores da moldura da festa** (lilás #C7A6F2, lavanda #F1EAFF, roxo #2A1150, verde-neon #6CF3A0).
 - **Moldura do evento** por cima do vídeo (`estilo/clientes/molduras/forest-shankara-moldura-print.jpg`): tudo (legenda, animações, fotos) dentro de x 170–910 / y 390–1490; nada no rosto dela (elementos sobre ela na faixa y 790–1240, legenda y≈1290).
 - Fotos **dela** (pasta "Fotos p videos"), não banco de imagem. Vídeo dela no festival (IMG_1925.MOV) pode entrar como corte. Fala só do iPhone (não usar os vídeos da câmera/WhatsApp).

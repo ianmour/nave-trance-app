@@ -47,7 +47,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   ["5225", "4026", "2922"].forEach((n, k) => { const a = k * 0.13; cena(`ab${k}`, a, a + 0.14, `<div class="cheia"><img src="assets/fotos/${n}.jpg"></div>`, 35);
     tw(`tl.fromTo("#ab${k} img", { scale: 1.2 }, { scale: 1.08, duration: 0.14, ease: "none" }, ${f(a)});`); som("click", a, 0.1); });
   flash(0.39, 0.9); som("impact-bass-1", 0.4, 0.06); som("whoosh", 0.3, 0.04);
-  cena("man", 0.42, T("momento") + 0.1, `<div class="faixa-texto"><div class="pf" style="font-size:120px">tanta coisa</div><div class="pp" style="font-size:54px;margin-top:6px">em um <b style="color:${VERDE}">clique</b></div></div>`, 24);
+  cena("man", 0.42, T("momento") + 0.1, `<div class="faixa-texto"><div class="pf" style="font-size:104px">tanta coisa</div><div class="pp" style="font-size:50px;margin-top:6px">em um <b style="color:${VERDE}">clique</b></div></div>`, 24);
   tw(`tl.fromTo("#man .faixa-texto", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.42);`);
   some("#man", T("momento") + 0.1); SEM_LEG.push([0, T("momento") - 0.1]);
   flash(T("clico") - 0.02, 0.6); som("click", T("clico") - 0.04, 0.1);
@@ -76,7 +76,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 2 — sobre ela (faixa de baixo): "perceber / enquadrar / registrar" em três etiquetas; "registrar" congela e vira foto ============
 {
   const t0 = T("É conseguir") - 0.04, tr = T("registrar", 8);
-  cena("r2", t0, T("pelo menos"), maq("r2t", "N° 01 — o olhar", "left:0;right:0;top:820px;text-align:center"), 22); digita("#r2t", t0 + 0.1); some("#r2", T("pelo menos"));
+  cena("r2", t0, T("pelo menos"), maq("r2t", "N° 01 — o olhar", "left:0;right:0;top:1180px;text-align:center"), 22); digita("#r2t", t0 + 0.1); some("#r2", T("pelo menos"));
   const P3 = [["perceber", T("perceber")], ["enquadrar", T("enquadrar")], ["registrar", tr]];
   cena("p3", T("perceber") - 0.25, tr + 0.5, `<div class="tres">${P3.map(([w], k) => `<div class="tag" id="tg${k}" style="transform:rotate(${[-4, 2, -2][k]}deg)"><b>${k + 1}</b><span>${w}</span></div>`).join("")}</div>`, 23);
   SEM_LEG.push([T("perceber") - 0.2, tr + 0.5]);
@@ -101,7 +101,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 4 — sobre ela: "…ao meu redor" duas fotos entram dos lados; "memória" ============
 {
   const t0 = T("ao meu redor") - 0.1, tm = T("memória"), t1 = T("O meu trabalho") - 0.05;
-  cena("m4", t0, t1, foto("m4a", "s0053", 175, 840, 330, -7) + foto("m4b", "3723", 580, 800, 320, 6) + `<div class="pf" id="m4t" style="position:absolute;left:0;right:0;top:1120px;text-align:center;font-size:120px;color:${VERDE}">memória</div>`, 22);
+  cena("m4", t0, t1, foto("m4a", "s0053", 180, 1000, 220, -7) + foto("m4b", "3723", 680, 990, 210, 6) + `<div class="pf" id="m4t" style="position:absolute;left:0;right:0;top:1080px;text-align:center;font-size:110px;color:${VERDE}">memória</div>`, 22);
   tw(`tl.fromTo("#m4a", { x: -500, rotation: -30, opacity: 0 }, { x: 0, rotation: -7, opacity: 1, duration: 0.45, ease: "back.out(1.5)" }, ${f(t0)});`); som("whoosh-short", t0 - 0.05, 0.05);
   tw(`tl.fromTo("#m4b", { x: 500, rotation: 30, opacity: 0 }, { x: 0, rotation: 6, opacity: 1, duration: 0.45, ease: "back.out(1.5)" }, ${f(t0 + 0.35)});`); som("whoosh-short", t0 + 0.3, 0.05);
   tw(`tl.fromTo("#m4t", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, ${f(tm - 0.05)});`); som("impact-bass-2", tm, 0.04);
@@ -111,7 +111,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 5 — vídeo dela no festival (com a câmera): "dentro desses festivais é algo muito sensível" ============
 {
   const t0 = T("dentro desses") - 0.05, t1 = T("Por ser") - 0.05;
-  broll("bv5", t0, t1, 3.4); cena("b5", t0, t1, maq("b5t", "N° 02 — os festivais", "left:0;right:0;top:820px;text-align:center;color:" + LAV), 12);
+  broll("bv5", t0, t1, 3.4); cena("b5", t0, t1, maq("b5t", "N° 02 — os festivais", "left:0;right:0;top:1180px;text-align:center;color:" + LAV), 12);
   tw(`tl.fromTo("#bv5", { opacity: 0 }, { opacity: 1, duration: 0.25 }, ${f(t0)});`); digita("#b5t", t0 + 0.3); som("whoosh-cinematic", t0 - 0.12, 0.04);
   some("#bv5, #b5", t1, 0.3);
 }
@@ -162,7 +162,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 9 — sobre ela: "me move" na faixa de baixo; "…encontros…" vídeo dela sorrindo ============
 {
   const t0 = T("me move") - 0.05, t1 = T("Poder") + 0.4;
-  cena("g9", t0, t1, `<div class="pf" id="g9t" style="position:absolute;left:0;right:0;top:960px;text-align:center;font-size:150px;color:${VERDE}">me move</div>`, 22);
+  cena("g9", t0, t1, `<div class="pf" id="g9t" style="position:absolute;left:0;right:0;top:1060px;text-align:center;font-size:130px;color:${VERDE}">me move</div>`, 22);
   tw(`tl.fromTo("#g9t", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, ${f(t0)});`); som("whoosh", t0 - 0.1, 0.04); some("#g9", t1);
   SEM_LEG.push([t0, t1 - 0.3]);
   const ta = T("encontros") - 0.1, tb = T("E nos dias") - 0.05;
@@ -180,10 +180,10 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   some("#cal", tfo, 0.25); SEM_LEG.push([t0, tfo]);
   cena("fs", tfo, ti, fundo + foto("fsf", "3278", 230, 430, 620, -2), 10);
   tw(`tl.fromTo("#fs .roxo", { opacity: 0 }, { opacity: 1, duration: 0.15 }, ${f(tfo)});`); cai("#fsf", tfo + 0.02, -2, 400); som("impact-bass-2", tfo + 0.2, 0.05);
-  cena("ilha", ti, tl_ + 0.05, `<div class="etq grande" id="ilt" style="left:220px;top:900px;transform:rotate(-3deg)"><i class="pino"></i>Ilha da Magia<span>Florianópolis · SC</span></div>`, 23);
+  cena("ilha", ti, tl_ + 0.05, `<div class="etq grande" id="ilt" style="left:250px;top:1030px;transform:rotate(-3deg)"><i class="pino"></i>Ilha da Magia<span>Florianópolis · SC</span></div>`, 23);
   tw(`tl.fromTo("#ilt", { y: 300, opacity: 0, rotation: 10 }, { y: 0, opacity: 1, rotation: -3, duration: 0.4, ease: "back.out(1.6)" }, ${f(ti)});`); som("pop", ti + 0.2, 0.06);
   some("#ilha", tl_ + 0.05, 0.2); SEM_LEG.push([ti, tl_]);
-  cena("len", tl_, t1, foto("lnf", "fotografa", 400, 770, 240, 5), 23);
+  cena("len", tl_, t1, foto("lnf", "fotografa", 760, 980, 150, 5), 23);
   cai("#lnf", tl_, 5, 300); some("#len", t1, 0.3);
   som("click", T("lentes") + 0.55, 0.08);   // o clique vem DEPOIS de "lentes" (não cobre a palavra)
 }
@@ -191,12 +191,12 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 11 — aniversário: "06.12" + etiqueta, na faixa de baixo (nada no rosto) ============
 {
   const t0 = T("aniversário") - 0.08, t1 = T("Então") - 0.05;
-  cena("niv", t0, t1, `<div class="pf" id="nvn" style="position:absolute;left:0;right:0;top:880px;text-align:center;font-size:190px;color:${VERDE}">06.12</div>` +
-    `<div class="etq" id="nve" style="left:330px;top:1110px;transform:rotate(-2deg)">meu aniversário</div>` +
-    Array.from({ length: 24 }, (_, k) => `<i class="conf" id="cf${k}" style="left:${200 + Math.round(rnd() * 680)}px;top:800px;background:${[VERDE, LILAS, LAV][k % 3]}"></i>`).join(""), 23);
+  cena("niv", t0, t1, `<div class="pf" id="nvn" style="position:absolute;left:0;right:0;top:1000px;text-align:center;font-size:150px;color:${VERDE}">06.12</div>` +
+    `<div class="etq" id="nve" style="left:350px;top:1160px;transform:rotate(-2deg)">meu aniversário</div>` +
+    Array.from({ length: 24 }, (_, k) => `<i class="conf" id="cf${k}" style="left:${200 + Math.round(rnd() * 680)}px;top:980px;background:${[VERDE, LILAS, LAV][k % 3]}"></i>`).join(""), 23);
   tw(`tl.fromTo("#nvn", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, ${f(t0)});`);
   tw(`tl.fromTo("#nve", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, ${f(T("dia 6") - 0.1)});`);
-  for (let k = 0; k < 24; k++) tw(`tl.fromTo("#cf${k}", { y: 0, rotation: 0, opacity: 0 }, { y: ${380 + rnd() * 250}, rotation: ${rnd() * 540}, x: ${(rnd() - 0.5) * 140}, opacity: 1, duration: ${f(1.2 + rnd() * 1.2)}, ease: "power1.in" }, ${f(t0 + 0.1 + rnd() * 1.2)});`);
+  for (let k = 0; k < 24; k++) tw(`tl.fromTo("#cf${k}", { y: 0, rotation: 0, opacity: 0 }, { y: ${220 + rnd() * 200}, rotation: ${rnd() * 540}, x: ${(rnd() - 0.5) * 140}, opacity: 1, duration: ${f(1.2 + rnd() * 1.2)}, ease: "power1.in" }, ${f(t0 + 0.1 + rnd() * 1.2)});`);
   som("pop", t0, 0.06); som("whoosh", t0 - 0.1, 0.04); SEM_LEG.push([t0, T("então") - 0.1]); some("#niv", t1, 0.3);
 }
 
@@ -259,7 +259,7 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
       .sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,8,40,0) 45%, rgba(20,8,40,0.75) 85%); }
       .pf { font-family: "Playfair Display"; font-style: italic; font-weight: 600; color: ${LAV}; letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(20,8,40,0.6); line-height: 1; }
       .pp { font-family: "Poppins"; font-weight: 500; color: ${LAV}; text-shadow: 0 3px 18px rgba(20,8,40,0.7); }
-      .faixa-texto { position: absolute; left: 170px; right: 170px; top: 860px; text-align: center; }
+      .faixa-texto { position: absolute; left: 170px; right: 170px; top: 1010px; text-align: center; }
       .maq { position: absolute; font-family: "Special Elite"; font-size: 40px; letter-spacing: 0.12em; color: ${LAV}; text-shadow: 0 2px 12px rgba(20,8,40,0.8); }
       .maq2 { display: block; font-family: "Special Elite"; font-size: 30px; letter-spacing: 0.08em; opacity: 0.85; }
       .imp { position: absolute; padding: 14px 14px 40px; background: ${LAV}; box-shadow: 0 26px 50px rgba(10,4,24,0.55); }
@@ -271,27 +271,27 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
       .etq .risco { position: absolute; left: 20px; right: 20px; top: 50%; height: 7px; background: ${VERDE}; transform-origin: 0 50%; border-radius: 4px; }
       .etq.grande { font-size: 60px; padding: 24px 40px 20px 100px; } .etq.grande span { display: block; font-size: 32px; opacity: 0.8; }
       .pino { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: ${ROXO2}; }
-      .tres { position: absolute; left: 170px; right: 170px; top: 900px; display: flex; justify-content: space-between; }
-      .tag { width: 215px; height: 215px; background: ${LAV}; color: ${TINTA}; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 18px 34px rgba(10,4,24,0.5); }
-      .tag b { font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 110px; line-height: 1; } .tag span { font-family: "Special Elite"; font-size: 34px; margin-top: 6px; }
+      .tres { position: absolute; left: 200px; right: 200px; top: 1010px; display: flex; justify-content: space-between; }
+      .tag { width: 190px; height: 190px; background: ${LAV}; color: ${TINTA}; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 18px 34px rgba(10,4,24,0.5); }
+      .tag b { font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 92px; line-height: 1; } .tag span { font-family: "Special Elite"; font-size: 30px; margin-top: 6px; }
       .cont { position: relative; display: inline-block; width: 1.15em; height: 1em; } .cont b { position: absolute; left: 0; right: 0; font-weight: 600; opacity: 0; }
-      .calend { position: absolute; left: 230px; right: 230px; top: 820px; background: ${LAV}; color: ${TINTA}; box-shadow: 0 26px 50px rgba(10,4,24,0.55); }
-      .calend .topo { background: ${ROXO2}; color: ${LAV}; font-family: "Playfair Display"; font-style: italic; font-weight: 600; font-size: 60px; text-align: center; padding: 10px 0; }
+      .calend { position: absolute; left: 290px; right: 290px; top: 990px; background: ${LAV}; color: ${TINTA}; box-shadow: 0 26px 50px rgba(10,4,24,0.55); }
+      .calend .topo { background: ${ROXO2}; color: ${LAV}; font-family: "Playfair Display"; font-style: italic; font-weight: 600; font-size: 48px; text-align: center; padding: 10px 0; }
       .calend .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 22px; text-align: center; }
-      .calend .dias i { font-style: normal; font-family: "Special Elite"; font-size: 40px; height: 70px; line-height: 70px; border-radius: 50%; }
-      .ingresso { position: absolute; left: 180px; right: 180px; top: 900px; height: 250px; display: flex; filter: drop-shadow(0 22px 30px rgba(10,4,24,0.55)); color: ${TINTA}; }
-      .ingresso .esq { flex: 1; background: ${LAV}; padding: 26px 34px; border-right: 6px dotted ${ROXO2}; } .ingresso b { display: block; font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 66px; line-height: 1.1; }
+      .calend .dias i { font-style: normal; font-family: "Special Elite"; font-size: 32px; height: 54px; line-height: 54px; border-radius: 50%; }
+      .ingresso { position: absolute; left: 190px; right: 190px; top: 1010px; height: 220px; display: flex; filter: drop-shadow(0 22px 30px rgba(10,4,24,0.55)); color: ${TINTA}; }
+      .ingresso .esq { flex: 1; background: ${LAV}; padding: 26px 34px; border-right: 6px dotted ${ROXO2}; } .ingresso b { display: block; font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 50px; line-height: 1.1; white-space: nowrap; }
       .ingresso .dir { width: 160px; background: ${VERDE}; display: flex; align-items: center; justify-content: center; font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 60px; }
       .conf { position: absolute; width: 14px; height: 22px; border-radius: 3px; opacity: 0; }
       .luz { position: absolute; inset: 0; background: #fbf7ff; opacity: 0; }
       .pre { position: absolute; inset: 0; background: #000; }
       .broll { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       /* legenda do Firmo: Poppins 500 + Playfair itálico 600 na palavra-chave; cores da moldura */
-      .grupo { position: absolute; left: 170px; width: 740px; top: 1290px; text-align: center; }
-      .cx { display: inline-block; line-height: 1.08; color: ${LAV}; text-shadow: 0 2px 18px rgba(20,8,40,0.85), 0 0 3px rgba(20,8,40,0.7); }
+      .grupo { position: absolute; left: 170px; width: 740px; top: 1300px; text-align: center; }
+      .cx { display: inline-block; line-height: 1.08; color: #F3E6C8; text-shadow: 0 2px 18px rgba(0,0,0,0.75), 0 0 3px rgba(0,0,0,0.6); }
       .nm, .ch { display: inline-block; margin: 0 0.13em; } .ch { margin: 0 0.2em; transform-origin: 50% 70%; }
-      .nm { font-family: "Poppins"; font-weight: 500; font-size: 54px; letter-spacing: -0.01em; }
-      .ch { font-family: "Playfair Display"; font-style: italic; font-weight: 600; font-size: 80px; letter-spacing: -0.01em; color: ${VERDE}; }
+      .nm { font-family: "Poppins"; font-weight: 500; font-size: 56px; letter-spacing: -0.01em; }
+      .ch { font-family: "Playfair Display"; font-style: italic; font-weight: 600; font-size: 80px; letter-spacing: -0.01em; }
     </style>
   </head>
   <body>

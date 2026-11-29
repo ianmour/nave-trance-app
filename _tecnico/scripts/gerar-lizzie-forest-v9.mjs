@@ -4,7 +4,7 @@
 // (lilás, roxo profundo, verde-neon). Imagem limpa (sem granulado/papel/retrô). Fotos DA LIZZIE + vídeo dela no festival.
 // TUDO dentro da área livre da moldura e NADA no rosto dela: elementos sobre ela ficam na faixa de baixo (y 790–1240),
 // legenda em y ≈ 1300; cenas de tela cheia respeitam x 170–910 / y 390–1490.
-// Uso: node gerar-lizzie-forest-v8.mjs <projeto> <palavras.json> <duração da fala s> <mapa.json>
+// Uso: node gerar-lizzie-forest-v9.mjs <projeto> <palavras.json> <duração da fala s> <mapa.json>
 import fs from "node:fs";
 import path from "node:path";
 

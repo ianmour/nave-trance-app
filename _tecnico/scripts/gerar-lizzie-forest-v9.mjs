@@ -151,12 +151,12 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 8 — vídeo do festival: "e viver experiências que é até difícil colocar em palavras" ============
 {
   const t0 = T("e viver") - 0.05, t1 = T("E é isso") - 0.05, tp = T("difícil") - 0.1;
-  broll("bv8", t0, t1, 11.2); cena("b8", t0, t1, `<i class="sombra"></i>` +
-    `<div class="pf letras" id="b8w" style="position:absolute;left:0;right:0;top:1100px;text-align:center;font-size:130px">${"palavras".split("").map((c, k) => `<b id="lt${k}" style="display:inline-block;font-weight:600">${c}</b>`).join("")}</div>`, 12);
-  tw(`tl.fromTo("#bv8, #b8", { opacity: 0 }, { opacity: 1, duration: 0.25 }, ${f(t0)});`); som("whoosh-cinematic", t0 - 0.12, 0.04);
+  cena("b8", t0, t1, ``+
+    `<div class="pf letras" id="b8w" style="position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:130px">${"palavras".split("").map((c, k) => `<b id="lt${k}" style="display:inline-block;font-weight:600">${c}</b>`).join("")}</div>`, 12);
+  
   tw(`tl.fromTo("#b8w b", { opacity: 0, y: -50 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.04, ease: "back.out(2)" }, ${f(tp)});`); som("typing", tp, 0.05);
   "palavras".split("").forEach((c, k) => tw(`tl.to("#lt${k}", { y: ${120 + rnd() * 160}, x: ${(rnd() - 0.5) * 200}, rotation: ${(rnd() - 0.5) * 100}, opacity: 0, duration: 0.5, ease: "power2.in" }, ${f(T("palavras") + 0.15 + k * 0.03)});`));
-  SEM_LEG.push([tp - 0.1, t1]); some("#bv8, #b8", t1, 0.25);
+  SEM_LEG.push([tp - 0.1, t1]); some("#b8", t1, 0.25);
 }
 
 // ============ 9 — sobre ela: "me move" na faixa de baixo; "…encontros…" vídeo dela sorrindo ============
@@ -165,9 +165,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   cena("g9", t0, t1, `<div class="pf" id="g9t" style="position:absolute;left:0;right:0;top:1060px;text-align:center;font-size:130px;color:${VERDE}">me move</div>`, 22);
   tw(`tl.fromTo("#g9t", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, ${f(t0)});`); som("whoosh", t0 - 0.1, 0.04); some("#g9", t1);
   SEM_LEG.push([t0, t1 - 0.3]);
-  const ta = T("encontros") - 0.1, tb = T("E nos dias") - 0.05;
-  broll("bv9", ta, tb, 7.6);
-  tw(`tl.fromTo("#bv9", { opacity: 0 }, { opacity: 1, duration: 0.3 }, ${f(ta)});`); some("#bv9", tb, 0.3); som("whoosh-short", ta - 0.1, 0.04);
+
 }
 
 // ============ 10 — calendário (5 e 6), cartaz da Forest Shankara, Ilha da Magia, "através das minhas lentes" ============
@@ -178,14 +176,15 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   tw(`tl.fromTo("#cal .calend", { y: 400, rotation: 10, opacity: 0 }, { y: 0, rotation: -3, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, ${f(t0)});`); som("whoosh-short", t0 - 0.1, 0.05);
   [5, 6].forEach((d) => { tw(`tl.fromTo("#d${d}", { backgroundColor: "rgba(0,0,0,0)", color: "${TINTA}" }, { backgroundColor: "${VERDE}", color: "${TINTA}", scale: 1.25, duration: 0.2, ease: "back.out(3)" }, ${f(T(String(d)) - 0.03)});`); som("pop", T(String(d)) - 0.03, 0.06); });
   some("#cal", tfo, 0.25); SEM_LEG.push([t0, tfo]);
-  cena("fs", tfo, ti, fundo + foto("fsf", "3278", 230, 430, 620, -2), 10);
-  tw(`tl.fromTo("#fs .roxo", { opacity: 0 }, { opacity: 1, duration: 0.15 }, ${f(tfo)});`); cai("#fsf", tfo + 0.02, -2, 400); som("impact-bass-2", tfo + 0.2, 0.05);
-  cena("ilha", ti, tl_ + 0.05, `<div class="etq grande" id="ilt" style="left:250px;top:1030px;transform:rotate(-3deg)"><i class="pino"></i>Ilha da Magia<span>Florianópolis · SC</span></div>`, 23);
-  tw(`tl.fromTo("#ilt", { y: 300, opacity: 0, rotation: 10 }, { y: 0, opacity: 1, rotation: -3, duration: 0.4, ease: "back.out(1.6)" }, ${f(ti)});`); som("pop", ti + 0.2, 0.06);
-  some("#ilha", tl_ + 0.05, 0.2); SEM_LEG.push([ti, tl_]);
-  cena("len", tl_, t1, foto("lnf", "fotografa", 760, 980, 150, 5), 23);
-  cai("#lnf", tl_, 5, 300); some("#len", t1, 0.3);
-  som("click", T("lentes") + 0.55, 0.08);   // o clique vem DEPOIS de "lentes" (não cobre a palavra)
+  const te0 = T("com a Forest") - 0.05, te1 = T("Ainda mais") - 0.1;
+  cena("fs", te0, te1, fundo + foto("fsf", "3278", 300, 395, 470, -3) + foto("loc", "fotografa", 230, 1030, 215, 4) +
+    `<div class="etq grande" id="ilt" style="left:470px;top:1170px;transform:rotate(-4deg);font-size:50px;padding:20px 30px 18px 90px"><i class="pino"></i>Ilha da Magia<span>Florianópolis · SC</span></div>`, 10);
+  tw(`tl.fromTo("#fs .roxo", { opacity: 0 }, { opacity: 1, duration: 0.25 }, ${f(te0)});`); cai("#fsf", te0 + 0.02, -3, 400); som("impact-bass-2", te0 + 0.2, 0.05);
+  tw(`tl.set("#loc, #ilt", { opacity: 0 }, 0);`); cai("#loc", ti, 4, 300, 1);
+  tw(`tl.fromTo("#ilt", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.8)" }, ${f(ti + 0.2)});`); som("pop", ti + 0.25, 0.06);
+  tw(`tl.to("#fsf", { scale: 1.04, duration: ${f(te1 - te0 - 0.6)}, ease: "none" }, ${f(te0 + 0.4)});`);
+  some("#fs", te1, 0.4); SEM_LEG.push([te0, te1]);
+  som("click-soft", T("lentes") + 0.6, 0.06);   // depois de "lentes" (não cobre a palavra)
 }
 
 // ============ 11 — aniversário: "06.12" + etiqueta, na faixa de baixo (nada no rosto) ============

@@ -101,7 +101,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 4 — sobre ela: "…ao meu redor" duas fotos entram dos lados; "memória" ============
 {
   const t0 = T("ao meu redor") - 0.1, tm = T("memória"), t1 = T("O meu trabalho") - 0.05;
-  cena("m4", t0, t1, foto("m4a", "s0053", 180, 1000, 220, -7) + foto("m4b", "3723", 680, 990, 210, 6) + `<div class="pf" id="m4t" style="position:absolute;left:0;right:0;top:1080px;text-align:center;font-size:110px;color:${VERDE}">memória</div>`, 22);
+  cena("m4", t0, t1, foto("m4a", "s0053", 185, 975, 170, -7) + foto("m4b", "3723", 720, 970, 165, 6) + `<div class="pf" id="m4t" style="position:absolute;left:0;right:0;top:1080px;text-align:center;font-size:110px;color:${VERDE}">memória</div>`, 22);
   tw(`tl.fromTo("#m4a", { x: -500, rotation: -30, opacity: 0 }, { x: 0, rotation: -7, opacity: 1, duration: 0.45, ease: "back.out(1.5)" }, ${f(t0)});`); som("whoosh-short", t0 - 0.05, 0.05);
   tw(`tl.fromTo("#m4b", { x: 500, rotation: 30, opacity: 0 }, { x: 0, rotation: 6, opacity: 1, duration: 0.45, ease: "back.out(1.5)" }, ${f(t0 + 0.35)});`); som("whoosh-short", t0 + 0.3, 0.05);
   tw(`tl.fromTo("#m4t", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, ${f(tm - 0.05)});`); som("impact-bass-2", tm, 0.04);
@@ -119,7 +119,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
 // ============ 6 — colagem: "+12 anos de pista" + cortes rápidos ("festas e festivais") ============
 {
   const t0 = T("Por ser") - 0.05, t12 = T("12"), tf = T("festas e") - 0.05, t1 = T("São espaços") - 0.05;
-  cena("d6", t0, tf + 0.05, fundo + foto("d6f", "3461", 330, 640, 420, 5) +
+  cena("d6", t0, tf + 0.05, fundo + foto("d6f", "2384", 230, 660, 620, 3) +
     `<div class="pf" id="d6n" style="position:absolute;left:0;right:0;top:400px;text-align:center;font-size:200px;line-height:1">+<span class="cont">${Array.from({ length: 13 }, (_, k) => `<b id="n${k}">${k}</b>`).join("")}</span></div>` +
     maq("d6a", "anos de pista", "left:0;right:0;top:1320px;text-align:center;font-size:54px;letter-spacing:0.2em"), 10);
   tw(`tl.fromTo("#d6 .roxo", { opacity: 0 }, { opacity: 1, duration: 0.2 }, ${f(t0)});`);
@@ -127,7 +127,7 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   som("typing", t0, 0.05); som("impact-bass-1", t12, 0.05); digita("#d6a", t12 + 0.1);
   tw(`tl.set("#d6f", { opacity: 0 }, 0);`); cai("#d6f", T("relação") - 0.1, 5, 400);
   SEM_LEG.push([t0, tf]);
-  const R = ["s0049", "3761", "5282"]; const passo = (t1 - tf) / R.length;
+  const R = ["s0049", "3761"]; const passo = (t1 - tf) / R.length;
   R.forEach((n, k) => { const a = tf + k * passo; cena(`rc${k}`, a, a + passo, `<div class="cheia"><img src="assets/fotos/${n}.jpg"></div>`, 12);
     tw(`tl.fromTo("#rc${k} img", { scale: 1.18 }, { scale: 1.05, duration: ${f(passo)}, ease: "none" }, ${f(a)});`); som("click", a, 0.08); });
   SEM_LEG.push([tf, t1]);
@@ -140,8 +140,8 @@ const fundo = `<i class="roxo"></i>`; // fundo limpo (degradê roxo da moldura),
   tw(`tl.fromTo("#lib img", { scale: 1.3 }, { scale: 1.08, duration: ${f(ts - t0)}, ease: "power2.out" }, ${f(t0)});`);
   tw(`tl.fromTo("#lib .pf", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, ${f(T("liberdade") - 0.05)});`); som("impact-bass-2", T("liberdade"), 0.04);
   SEM_LEG.push([t0, ts - 0.05]);
-  const S = [["2961", "− rotina", ts, 180, 420, -5], ["s0048", "+ leveza", td, 560, 470, 4], ["2384", "+ pessoas", te, 250, 930, -2]];
-  cena("c7", ts - 0.05, t1, fundo + S.map(([n, txt, a, x, y, r], k) => foto(`cc${k}`, n, x, y, n === "2384" ? 560 : 330, r) + `<div class="etq" id="ce${k}" style="left:${x + 20}px;top:${y + (n === "2384" ? 410 : 450)}px;transform:rotate(${r}deg)">${txt}</div>`).join(""), 10);
+  const S = [["2961", "− rotina", ts, 180, 420, -5], ["s0048", "+ leveza", td, 560, 470, 4], ["5282", "+ pessoas", te, 250, 985, -2]];
+  cena("c7", ts - 0.05, t1, fundo + S.map(([n, txt, a, x, y, r], k) => foto(`cc${k}`, n, x, y, k === 2 ? 290 : 330, r) + `<div class="etq" id="ce${k}" style="left:${x + 20}px;top:${y + (k === 2 ? 400 : 450)}px;transform:rotate(${r}deg)">${txt}</div>`).join(""), 10);
   tw(`tl.fromTo("#c7 .roxo", { opacity: 0 }, { opacity: 1, duration: 0.15 }, ${f(ts - 0.05)});`);
   S.forEach(([n, txt, a], k) => { tw(`tl.set("#cc${k}, #ce${k}", { opacity: 0 }, 0);`); cai(`#cc${k}`, a - 0.08, [-5, 4, -2][k], 300, k); salta(`cc${k}`, a + 0.3, 1.1);
     tw(`tl.fromTo("#ce${k}", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, ${f(a + 0.1)});`); });
@@ -217,17 +217,18 @@ tw(`tl.to("#camera", { scale: 1.1, duration: ${f(DUR - 1.0)}, ease: "sine.inOut"
 const CHAVES = new Set(["botao", "momento", "olhar", "sentimento", "memoria", "fotografa", "festivais", "sensivel", "anos", "liberdade", "rotina", "pessoas", "experiencias", "palavras", "move", "espontaneidade", "naturalidade", "encontros", "amigos", "dezembro", "magia", "lentes", "aniversario", "especial", "voces", "gente", "sentindo", "redor", "clico", "publico", "relacao"]);
 const ehChave = (p) => CHAVES.has(nrm(p.texto));
 const grupos = []; let g = [];
-PAL.forEach((p, i) => { const q = PAL[i + 1]; g.push(p); if (!q || /[.,!?;:]$/.test(p.texto) || q.ini - p.fim >= 0.3 || g.length >= 4 || (ehChave(p) && g.length >= 2)) { grupos.push(g); g = []; } });
+PAL.forEach((p, i) => { const q = PAL[i + 1]; g.push(p); if (!q || /[.,!?;:]$/.test(p.texto) || q.ini - p.fim >= 0.3 || g.length >= 4) { grupos.push(g); g = []; } });
 if (g.length) grupos.push(g);
 let lh = "";
 grupos.forEach((gr, i) => {
-  const a = Math.max(0, gr[0].ini - 0.05), prox = grupos[i + 1];
-  const b = prox ? Math.min(prox[0].ini - 0.05, gr.at(-1).fim + 0.45) : DUR - 0.3;
+  const a = Math.max(0.02, gr[0].ini - 0.05), prox = grupos[i + 1];
+  const b = Math.min(prox ? prox[0].ini - 0.03 : DUR, gr.at(-1).fim + 0.45, DUR - 0.6);
   if (b - a < 0.1) return;
   const meio = (a + b) / 2; if (SEM_LEG.some(([s0, s1]) => meio > s0 && meio < s1)) return;
   const linhas = gr.map((p) => `<span class="${ehChave(p) ? "ch" : "nm"}">${esc(p.texto.replace(/[.,!?;:]+$/, ""))}</span>`).join(" ");
   lh += `      <div id="lg${i}" class="clip grupo" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="50" style="z-index:50"><div class="cx">${linhas}</div></div>\n`;
-  tw(`tl.fromTo("#lg${i} .cx", { opacity: 0, y: 10, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.26, ease: "power2.out" }, ${f(a)});`);
+  tw(`tl.fromTo("#lg${i} .cx", { opacity: 0, y: 10, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, ease: "power2.out" }, ${f(a)});`);
+  tw(`tl.to("#lg${i} .cx", { opacity: 0, duration: 0.12 }, ${f(Math.max(a + 0.1, b - 0.12))});`);
   gr.forEach((p, k) => { if (ehChave(p)) tw(`tl.fromTo("#lg${i} .cx span:nth-child(${k + 1})", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, ${f(Math.max(a, p.ini - 0.04))});`); });
 });
 

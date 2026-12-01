@@ -1,0 +1,44 @@
+:root {
+  --dark: #1C2521;
+  --light: #F4EFE6;
+  --paper: #EAE3D6;
+  --bronze: #9A5B26;
+  --teal: #2F6F6A;
+  --soft: #4A4F4A;
+  --softdark: #C9D3CE;
+}
+body { font-family: 'DM Sans', Arial, sans-serif; color: var(--dark); }
+section { padding: 128px; background: var(--light); counter-increment: page; display: flex; flex-direction: column; }
+section.escuro { background: var(--dark); color: var(--light); }
+section.papel { background: var(--paper); }
+h1, h2, h3 { font-family: 'EB Garamond', Georgia, serif; }
+h2 { font-size: 72px; font-weight: 600; line-height: 1.1; margin: 0 0 48px; color: var(--dark); }
+section.escuro h2 { color: var(--light); }
+h3 { font-size: 44px; font-weight: 600; line-height: 1.15; margin: 0 0 16px; color: var(--dark); }
+p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--soft); }
+section.escuro p { color: var(--softdark); }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--bronze); margin: 0 0 24px; }
+section.escuro .eyebrow { color: #D9A06B; }
+.grande { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; line-height: 1.15; color: var(--dark); }
+section.escuro .grande { color: var(--light); }
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.cards.dois { grid-template-columns: 1fr 1fr; }
+.card { background: #FBF8F2; border-top: 8px solid var(--bronze); padding: 40px; border-radius: 8px; }
+section.papel .card { background: var(--light); }
+.card.teal { border-top-color: var(--teal); }
+.card p { font-size: 28px; }
+.card .num { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--bronze); margin: 0 0 16px; }
+.split { display: grid; grid-template-columns: 1fr 560px; gap: 72px; align-items: center; flex: 1; }
+.split img { width: 560px; height: 700px; object-fit: cover; border-radius: 8px; }
+.texto p + p { margin-top: 24px; }
+.fonte { font-size: 24px; color: var(--soft); margin-top: 12px; }
+.pagina { position: absolute; right: 128px; bottom: 56px; width: 200px; text-align: right; font-size: 24px; color: var(--soft); }
+.pagina::after { content: counter(page); }
+section.escuro .pagina { color: var(--softdark); }
+table.t { width: 100%; font-size: 28px; color: var(--dark); }
+.lista { margin: 0; padding-left: 40px; }
+.lista li { font-size: 32px; line-height: 1.4; color: var(--soft); margin-bottom: 16px; }
+.pergunta { font-family: 'EB Garamond', Georgia, serif; font-size: 56px; line-height: 1.25; color: var(--dark); border-left: 10px solid var(--bronze); padding-left: 48px; }
+.capa-logo { width: 360px; height: 74px; object-fit: contain; }
+.anim { animation: sobe 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes sobe { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }

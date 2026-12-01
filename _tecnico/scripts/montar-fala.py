@@ -7,7 +7,8 @@
 # Uso: python3 montar-fala.py <trechos.json> <saida.mp4> [cor ffmpeg]
 import json, subprocess, sys, numpy as np
 T = json.load(open(sys.argv[1])); saida = sys.argv[2]; COR = sys.argv[3] if len(sys.argv) > 3 else "null"
-TRAT = ("highpass=f=85,afftdn=nr=14:nf=-48:tn=1,equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.4:g=3,"
+import os
+TRAT = os.environ.get("TRAT") or ("highpass=f=85,afftdn=nr=14:nf=-48:tn=1,equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.4:g=3,"
         "equalizer=f=7500:t=q:w=2:g=-2,acompressor=threshold=-24dB:ratio=4:attack=5:release=110:makeup=5,alimiter=limit=0.95")
 def energia(arq, a, b):
     x = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", arq, "-af", "highpass=f=90",
@@ -27,6 +28,8 @@ for t in T:
         k += 1
         if fraco[k]: ult = k
     fim = max(ult + 8, i1) if duro else ult + 8   # "duro": o fim marcado vale (ex.: deixar o "s" final de "lentes")
+    if os.environ.get("SEM_PAUSAS") == "0":   # ambiente com muito ruído: usa exatamente o início/fim marcados, sem cortar pausas
+        P.append([arq, s, e, nome]); continue
     pos, run = ini, 0
     for i in range(ini, fim):
         if not fraco[i]: run += 1

@@ -10,7 +10,7 @@
 :root{
   --cor:#1E4FA3; --cor-escura:#0E2A5C; --cor-clara:#EAF0FA; --cor-media:#C9D8F2;
   --fundo:#F6F8FC; --papel:#FFFFFF; --texto:#111A2E; --suave:#5B6780; --linha:#E1E6F0;
-  --reels:#1E4FA3; --reels-animado:#5B86E5; --reels-curto:#8FB0EE; --carrossel:#E3A23B;
+  --reels:#1E4FA3; --reels-animado:#5B86E5; --reels-curto:#8FB0EE; --carrossel:#E3A23B; --corte-de-podcast:#7A3FB8;
   --sombra:0 1px 2px rgba(14,42,92,.06),0 8px 24px rgba(14,42,92,.08);
 }
 @media (prefers-color-scheme:dark){
@@ -255,7 +255,7 @@ select{font:inherit;border:1px solid var(--linha);border-radius:10px;padding:9px
     r.setProperty('--cor', D.cor); r.setProperty('--reels', D.cor);
     if (D.corEscura) r.setProperty('--cor-escura', D.corEscura);
   }
-  var FORMATOS = ['Reels','Reels animado','Reels curto','Carrossel'];
+  var FORMATOS = ['Reels','Reels animado','Reels curto','Carrossel','Corte de podcast'];
   var STATUS = ['Ideia','Aprovado','Roteiro','Gravado','Editado','Postado'];
   var SEMANA = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
   var filtro = {formato:null,status:null};

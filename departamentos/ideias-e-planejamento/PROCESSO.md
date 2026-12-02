@@ -32,3 +32,8 @@ Tudo fica numa página só por mês e por cliente (`<cliente>/entregas/...html`)
 3. **Design** (aba de Design) faz os carrosséis e as capas.
 4. **Aprovação:** o cliente abre a página, marca "Aprovado" ou "Quero ajustar" em cada post e toca em "Enviar respostas" (abre o WhatsApp com o resumo).
 Gerar a página de novo depois de cada mudança no .md.
+
+## 6. Cortes de podcast (combinado em 02/12/2026)
+- No planejamento, reservar dias com formato **"Corte de podcast"** (tema original fica como sugestão). Trocar só posts que não dependem de data; a ideia trocada vai para "Ideias para trocar".
+- A pessoa baixa os episódios (vídeo inteiro) e põe no Drive, numa pasta com o nome do cliente. Quando ela disser "mandei": baixar uma vez cada, transcrever, achar os trechos mais fortes (de preferência sobre o tema sugerido de cada dia, com abertura de conexão nos primeiros segundos), editar o corte em pé com legenda, e preencher no .md: tema, abertura, virada, objetivo, chamada e legenda. O vídeo pronto vai para `final/<cliente>/` e entra na página do planejamento.
+- Keylle, dezembro/2026: 6 cortes (dias 11, 13, 21, 23, 27 e 31). 1 ou 2 episódios de ~1 h costumam render bem mais de 6 cortes.

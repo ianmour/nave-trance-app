@@ -35,7 +35,7 @@ window.QG = {
       formato: "Educativo, com abertura de conexão", voz: "Onyx (grave)",
       meses: [
         { nome: "Dezembro 2026", arquivo: "entregas/keylle-lima-2026-12.html",
-          chave: "planejamento:Keylle Lima-2026-12", posts: 16, pedidos: 9 }
+          chave: "planejamento:Keylle Lima-2026-12", posts: 13, pedidos: 6 }
       ] }
   ],
 

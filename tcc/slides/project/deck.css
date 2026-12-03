@@ -1,44 +1,63 @@
 :root {
-  --dark: #1C2521;
-  --light: #F4EFE6;
-  --paper: #EAE3D6;
-  --bronze: #9A5B26;
-  --teal: #2F6F6A;
-  --soft: #4A4F4A;
-  --softdark: #C9D3CE;
+  --lama: #1B1A16;
+  --lama2: #26241E;
+  --papel: #EFE9DD;
+  --papel2: #E4DBCB;
+  --bronze: #A8672E;
+  --bronze-claro: #D49A62;
+  --mangue: #3E4A38;
+  --tinta: #2B2925;
+  --cinza: #5A554C;
+  --cinza-claro: #B9B0A1;
 }
-body { font-family: 'DM Sans', Arial, sans-serif; color: var(--dark); }
-section { padding: 128px; background: var(--light); counter-increment: page; display: flex; flex-direction: column; }
-section.escuro { background: var(--dark); color: var(--light); }
-section.papel { background: var(--paper); }
-h1, h2, h3 { font-family: 'EB Garamond', Georgia, serif; }
-h2 { font-size: 72px; font-weight: 600; line-height: 1.1; margin: 0 0 48px; color: var(--dark); }
-section.escuro h2 { color: var(--light); }
-h3 { font-size: 44px; font-weight: 600; line-height: 1.15; margin: 0 0 16px; color: var(--dark); }
-p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--soft); }
-section.escuro p { color: var(--softdark); }
-.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--bronze); margin: 0 0 24px; }
-section.escuro .eyebrow { color: #D9A06B; }
-.grande { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; line-height: 1.15; color: var(--dark); }
-section.escuro .grande { color: var(--light); }
-.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
-.cards.dois { grid-template-columns: 1fr 1fr; }
-.card { background: #FBF8F2; border-top: 8px solid var(--bronze); padding: 40px; border-radius: 8px; }
-section.papel .card { background: var(--light); }
-.card.teal { border-top-color: var(--teal); }
-.card p { font-size: 28px; }
-.card .num { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--bronze); margin: 0 0 16px; }
-.split { display: grid; grid-template-columns: 1fr 560px; gap: 72px; align-items: center; flex: 1; }
-.split img { width: 560px; height: 700px; object-fit: cover; border-radius: 8px; }
-.texto p + p { margin-top: 24px; }
-.fonte { font-size: 24px; color: var(--soft); margin-top: 12px; }
-.pagina { position: absolute; right: 128px; bottom: 56px; width: 200px; text-align: right; font-size: 24px; color: var(--soft); }
-.pagina::after { content: counter(page); }
-section.escuro .pagina { color: var(--softdark); }
-table.t { width: 100%; font-size: 28px; color: var(--dark); }
+body { font-family: 'DM Sans', Arial, sans-serif; color: var(--tinta); }
+section { padding: 96px 128px 128px; background: var(--papel); counter-increment: page; display: flex; flex-direction: column; }
+section.lama { background: var(--lama); color: var(--papel); }
+section.papel2 { background: var(--papel2); }
+
+/* fólio de revista no topo */
+.folio { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--tinta); padding-bottom: 14px; margin-bottom: 56px; }
+.folio p { font-size: 24px; letter-spacing: 4px; text-transform: uppercase; color: var(--tinta); }
+.folio .n::after { content: "Nº " counter(page); }
+section.lama .folio { border-bottom-color: var(--cinza-claro); }
+section.lama .folio p { color: var(--cinza-claro); }
+
+h1, h2, h3 { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 500; }
+h2 { font-size: 88px; line-height: 1.02; font-style: italic; margin: 0 0 48px; color: var(--tinta); letter-spacing: -1px; }
+section.lama h2 { color: var(--papel); }
+h3 { font-size: 44px; line-height: 1.1; margin: 0 0 16px; color: var(--tinta); }
+section.lama h3 { color: var(--papel); }
+p { font-size: 30px; line-height: 1.45; margin: 0; color: var(--cinza); }
+section.lama p { color: var(--cinza-claro); }
+
+.mao { font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 52px; font-weight: 700; color: var(--bronze); line-height: 1.1; }
+section.lama .mao { color: var(--bronze-claro); }
+.capitulo { font-family: 'Bodoni Moda', Georgia, serif; font-size: 160px; line-height: 0.9; color: var(--bronze); font-weight: 400; }
+
+/* colunas editoriais com fio fino */
+.colunas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 56px; }
+.colunas.dois { grid-template-columns: 1fr 1fr; }
+.colunas.quatro { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 40px; }
+.col { border-top: 3px solid var(--bronze); padding-top: 24px; }
+.col .rot { font-size: 24px; letter-spacing: 3px; text-transform: uppercase; color: var(--bronze); margin-bottom: 12px; }
+section.lama .col .rot { color: var(--bronze-claro); }
+.col p { font-size: 32px; }
+
+/* foto sangrada */
+.foto-esq { position: absolute; left: 0; top: 0; width: 840px; height: 1080px; object-fit: cover; }
+.foto-dir { position: absolute; left: 1080px; top: 0; width: 840px; height: 1080px; object-fit: cover; }
+.lado-dir { margin-left: 776px; }
+.lado-esq { width: 840px; }
+.credito { font-size: 24px; color: var(--cinza); }
+section.lama .credito { color: var(--cinza-claro); }
+
+.citacao { font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-size: 60px; line-height: 1.2; color: var(--papel); }
+.fio { border-top: 2px solid var(--bronze); width: 160px; margin: 32px 0; }
+
+table.t { width: 100%; font-size: 32px; color: var(--tinta); }
+
 .lista { margin: 0; padding-left: 40px; }
-.lista li { font-size: 32px; line-height: 1.4; color: var(--soft); margin-bottom: 16px; }
-.pergunta { font-family: 'EB Garamond', Georgia, serif; font-size: 56px; line-height: 1.25; color: var(--dark); border-left: 10px solid var(--bronze); padding-left: 48px; }
-.capa-logo { width: 360px; height: 74px; object-fit: contain; }
-.anim { animation: sobe 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
-@keyframes sobe { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.lista li { font-size: 38px; line-height: 1.4; color: var(--cinza); margin-bottom: 28px; }
+
+.anim { animation: sobe 700ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
+@keyframes sobe { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }

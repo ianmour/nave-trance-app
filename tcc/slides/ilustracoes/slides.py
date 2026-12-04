@@ -122,7 +122,7 @@ def signo():
 salva('signo',signo,
   T(128,100,1600,tit('o sururu como <b>signo</b>',100,PER),i=0)
  +''.join(T(128+k*580,700,480,par(f'<b>{a}</b>',40,PER,'text-align:center;')) for k,a in enumerate(('descarte','criação','tapete vermelho')))
- +T(300,850,1450,par('O primeiro vestido da Rúbia, em forma de <b>ampulheta</b>, falava do tempo de trabalho das marisqueiras (Eco, 2009).',32,LIL)),
+ +T(300,850,1450,par('O primeiro vestido da Rúbia, em forma de <b>ampulheta</b>, falava do tempo de trabalho das marisqueiras (Eco, 2014).',32,LIL)),
   'Linha do tempo ilustrada: balde de cascas, máquina de costura e gramofone; ampulheta', escuro=True)
 
 # 11 ORIGEM

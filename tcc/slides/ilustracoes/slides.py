@@ -345,4 +345,17 @@ salva('aprendizados',aprend,
   'Três aprendizados com ícones de casa, jornal e balão; foto do vestido',
   nota='Fechando a análise, três aprendizados para a publicidade. Primeiro, a história de origem funciona como diferencial. Segundo, um material incomum num evento de grande audiência vira pauta e gera mídia espontânea. Terceiro, a marca não controla todos os sentidos: quem veste e quem noticia também constroem a comunicação.')
 
+# A CRIADORA COMO PORTA-VOZ
+def portavoz():
+    return (fundo(BER,False,seed=26)+foto(128,290,760,360,PRUBIA,28,'xMidYMid')+foto(128,680,760,150,DESTAQ,24,'xMidYMid')
+            +tile(960,290,832,250,AME)+tile(960,570,832,260,LOD))
+salva('portavoz',portavoz,
+  T(128,110,1600,tit('a criadora como <b>porta-voz</b>',96,PER),i=0)
+ +T(1000,310,760,par('<b style="font-size:110px; line-height:1;">4.864</b><br>seguidores no perfil pessoal <b>@rubiasafiraa</b>',30,PER),i=1)
+ +T(1000,590,760,par('<b style="font-size:110px; line-height:1;">2.942</b><br>seguidores no perfil da marca <b>@saifii.br</b>',30,LIL),i=2)
+ +T(128,850,760,par('Prints dos perfis no Instagram (4 dez. 2026). Bio: “Estilista, artesã e produtora de moda · Diretora criativa”. Destaques: Grammy, Na mídia, TikTok Awards.',20,LIL))
+ +T(960,860,832,par('<b>Leitura do grupo:</b> a marca se apoia na imagem da criadora (<i>personal branding</i>). Os destaques funcionam como portfólio. Seguidores não medem vendas nem alcance.',28,PER,'line-height:1.4;'),i=3),
+  'Print do perfil da estilista e comparação de seguidores entre o perfil pessoal e o da marca',
+  nota='O perfil pessoal da Rúbia tem 4.864 seguidores e o da marca, 2.942, no dia do print. Na bio, ela se apresenta como estilista, artesã e produtora de moda e diretora criativa da marca. Os destaques reúnem Grammy, Na mídia e TikTok Awards, como um portfólio. Para a publicidade, isso mostra personal branding: a marca se apoia na figura de quem cria. Cuidado: número de seguidores não mede vendas nem alcance.')
+
 print('ok')

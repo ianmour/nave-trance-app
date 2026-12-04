@@ -50,7 +50,7 @@ def objeto():
 salva('objeto',objeto,
   T(128,200,600,rot('O objeto',LIL),i=0)
  +T(128,280,620,tit('um vestido,<br><b>um palco</b>',120,PER),i=1)
- +T(128,690,600,par('As cascas de sururu costumam virar resíduo. Aqui, viraram vestido.',36,LIL),i=2)
+ +T(128,690,600,par('Um produto de moda autoral, criado em Maceió, que ganhou um palco internacional.',36,LIL),i=2)
  +T(850,725,470,par('<b style="font-size:44px;">Joyce Alane</b><br>Grammy Latino 2025<br><span style="font-weight:600;">objeto central</span><br><span style="font-size:20px;">Foto: Gshow (2025), Divulgação/@mariapaulafreire</span>',30,PER))
  +T(1440,730,350,par('<b style="font-size:34px;">Marina Candia</b><br>TikTok Awards 2024<br><span style="font-weight:600;">antecedente (outra peça)</span><br><span style="font-size:18px;">Foto: Instagram @marinajhc e @saifii.br (2024)</span>',24,PER)),
   'Fotos: Joyce Alane com o vestido de cascas e Marina Candia com peça da Saifi', escuro=True)
@@ -126,7 +126,7 @@ def peca():
             +f'<path d="M420 400 C 470 260 560 240 640 280" fill="none" stroke="{MAL}" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round"/><path d="M626 254 L 664 288 L 616 300 Z" fill="{MAL}"/>'
             +foto(660,110,400,860,LATERAL,34,'xMidYMid'))
 salva('peca',peca,
-  T(128,110,520,tit('do descarte<br><b>ao Grammy</b>',62,BER),i=0)
+  T(128,110,520,tit('processo<br><b>criativo</b>',72,BER),i=0)
  +T(1140,120,660,par('<b style="font-size:120px; line-height:1;">7 dias</b><br>de produção',36,AME),i=1)
  +T(1140,360,660,par('<b style="font-size:120px; line-height:1;">3 dias</b><br>colando casca por casca',36,AME),i=2)
  +T(1140,600,660,par('<b style="font-size:72px; line-height:1.1;">guarda-chuva</b><br>a inspiração do design',36,AME),i=3)
@@ -144,7 +144,7 @@ def signo():
     return o+tile(128,830,130,170,LIL,24)+at(193,915,0.5,ampulheta())
 salva('signo',signo,
   T(128,100,1600,tit('o sururu como <b>signo</b>',100,PER),i=0)
- +''.join(T(128+k*580,715,480,par(f'<b>{a}</b>',40,PER,'text-align:center;')) for k,a in enumerate(('descarte','criação','tapete vermelho')))
+ +''.join(T(128+k*580,715,480,par(f'<b>{a}</b>',40,PER,'text-align:center;')) for k,a in enumerate(('cotidiano da lagoa','ateliê','tapete vermelho')))
  +T(708,690,1060,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL,'text-align:right;'))
  +T(128,1035,1300,par('Foto de fundo: @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma)',18,LIL))
  +T(300,850,1450,par('O primeiro vestido da Rúbia, em forma de <b>ampulheta</b>, falava do tempo de trabalho das marisqueiras (Eco, 2014).',32,LIL)),
@@ -226,7 +226,7 @@ salva('resultados',result,
 T(1272,1000,520,par('Foto: Instagram @rubiasafiraa (2025)',18,MAL))
  +  T(128,110,1600,tit('o que <b>encontramos</b>',110,BER),i=0)
  +''.join(T(128+k*572+60-44,330+60-26,88,par(f'<b>{k+1}</b>',38,PER,'text-align:center;')) for k in range(3))
- +''.join(T(128+k*572,760,520,par(c,34,BER)) for k,c in enumerate(('a casca sai do <b>descarte</b> para a <b>moda</b>','cada voz dá um <b>sentido diferente</b>','a história de origem funciona como <b><i>storytelling</i> de marca</b>'))),
+ +''.join(T(128+k*572,760,520,par(c,34,BER)) for k,c in enumerate(('a casca é <b>ressignificada</b> e vira atributo da marca','cada voz dá um <b>sentido diferente</b>','a história de origem funciona como <b><i>storytelling</i> de marca</b>'))),
   'Balde de cascas, balão de fala e foto da estilista')
 
 # 16 LIMITES
@@ -247,8 +247,8 @@ def concl():
     return fundo_foto(BER,SENADO,0.80,seed=17)+foto(1240,140,580,800,LATERAL)+at(1250,860,0.8,sururu_aberto(),flut=0)
 salva('conclusao',concl,
   T(128,140,1000,rot('Considerações finais',LIL),i=0)
- +T(128,230,1060,par('a peça transforma um resíduo da lagoa em <b style="font-weight:800;">matéria de moda</b>',76,PER,'line-height:1.1; font-weight:300;'),i=1)
- +T(128,640,1000,par('e é a história contada em torno dela que dá valor à criação.',40,LIL),i=2)
+ +T(128,230,1060,par('o valor da Saifi está na <b style="font-weight:800;">história de origem</b>',76,PER,'line-height:1.1; font-weight:300;'),i=1)
+ +T(128,640,1000,par('mais do que no material: é a narrativa que dá valor à peça quando ela circula.',40,LIL),i=2)
  +T(1240,950,580,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
  +T(128,790,1000,par('Publicidade não é só anúncio pago: é também a construção de imagem e de sentido em torno de uma marca.',30,PER))
  +T(128,1035,1300,par('Foto de fundo: Senado Notícias (23 abr. 2024)',18,LIL))
@@ -268,4 +268,78 @@ salva('fim',fim,
  +T(128,900,1080,par('Fotos: Gshow (2025), Divulgação/@mariapaulafreire · Instagram @marinajhc e @saifii.br (2024) · Instagram @rubiasafiraa (2025)',20,MAL))
  +T(128,720,1080,par('Orientadora: Prof.ª Esp. Amanda Karla Rocha Silva<br>Banca: Prof. Dr. Leonardo Fireman de Castro Silva · Prof.ª Dra. Maria Rachel Fiuza',28,AME)),
   'Mosaico de ilustrações: megafone, vestido, sururu aberto e balde')
+
+# ===== SLIDES PUBLICITÁRIOS NOVOS =====
+# PRODUTO
+def produto():
+    return (fundo(FUN,seed=21)+tile(128,300,800,620,LIL)+tile(992,300,800,620,AME)
+            +at(1700,170,0.5,sururu_aberto(),flut=1))
+salva('produto',produto,
+  T(128,110,1400,tit('a peça como <b>produto</b>',96,BER),i=0)
+ +T(170,350,700,par('<span class="rotulo" style="color:'+AME+';">Atributos tangíveis</span>',30,BER)+par('• cascas de sururu aplicadas uma a uma<br>• tecido zibeline<br>• silhueta inspirada em um guarda-chuva<br>• bota com casca triturada<br>• 7 dias de produção, com modelista e equipe',34,BER,'margin-top:24px; line-height:1.55;'),i=1)
+ +T(1034,350,700,par('<span class="rotulo" style="color:'+LIL+';">Atributos simbólicos</span>',30,PER)+par('• origem alagoana<br>• lagoa e trabalho das mulheres da pesca, na fala da criadora<br>• sustentabilidade<br>• a história de quem cria',34,PER,'margin-top:24px; line-height:1.55;'),i=2)
+ +T(128,950,1500,par('Com Barthes: o produto de moda significa junto com a imagem e o texto que circulam sobre ele. Dados: Safira (2026).',26,MAL))
+,
+  'Dois blocos: atributos tangíveis e simbólicos da peça; ilustração de sururu aberto',
+  nota='Aqui olhamos o vestido como um produto. Os atributos tangíveis são os físicos: material, tecido, modelagem, tempo de produção. Os simbólicos são os valores associados: origem alagoana, a lagoa, sustentabilidade e a história da criadora. Na publicidade, é a combinação dos dois que diferencia um produto.')
+
+# CONCEITO DE MARCA (frases da criadora)
+def conceito():
+    o=fundo(BER,False,seed=22)
+    for (x,y,w,h,c) in ((128,300,820,250,AME),(990,300,800,250,MAL),(128,600,820,250,OLI),(990,600,800,250,LOD)):
+        o+=tile(x,y,w,h,c)
+    return o+at(1790,960,0.4,megafone(),flut=2)
+fr=[('“que não fosse só uma roupa bonita mas que tivesse história”','Safira (2026)'),
+    ('“quis criar peças que fossem sustentáveis mas sempre colocando meu estilo”','Safira (2026)'),
+    ('“aquilo que tá dentro e não pode ser só falado”','Safira (2026)'),
+    ('“Usei a casca do sururu para adicionar textura única ao visual”','Safira (2025)')]
+salva('conceito',conceito,
+  T(128,110,1600,tit('frases que viram <b>conceito de marca</b>',76,PER),i=0)
+ +''.join(T(x+40,y+40,w-80,par(f'<span style="font-size:38px; line-height:1.3;">{q}</span><br><span style="font-size:24px; color:{LIL};">{a}</span>',38,PER),i=k+1) for k,((q,a),(x,y,w)) in enumerate(zip(fr,((128,300,820),(990,300,800),(128,600,820),(990,600,800)))))
+ +T(128,950,1500,par('Leitura do grupo: a própria criadora produz o discurso da marca: história, estilo autoral, sustentabilidade e expressão.',28,LIL)),
+  'Quatro blocos com frases da estilista Rúbia Safira',
+  nota='Estas são falas da própria Rúbia, da entrevista e do Instagram. Lidas pela publicidade, funcionam como conceito de marca: história (não é só roupa bonita), posicionamento sustentável e autoral, e a moda como forma de expressão. Quem cria também é a principal porta-voz da marca.')
+
+# POSICIONAMENTO
+def posic():
+    return fundo(MAL,False,seed=23)+foto(1420,110,380,560,RUBIA,34,'xMidYMid')+tile(128,700,1672,250,AME)
+salva('posicionamento',posic,
+  T(128,110,1200,par('leitura do grupo',30,PER,'letter-spacing:6px; text-transform:uppercase; font-weight:600;'),i=0)
+ +T(128,170,1250,tit('<b>posicionamento</b><br>da Saifi',110,PER),i=1)
+ +T(128,480,1250,'<div style="display:flex; gap:18px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:50px; padding:12px 34px; font-size:38px; font-weight:600;">{w}</span>' for w,c in (('moda autoral',BER),('sustentável',OLI),('alagoana',AME)))+'</div>',i=2)
+ +T(180,740,1560,par('<b>Diferencial:</b> material incomum + história de origem. É isso que separa a peça de um vestido de festa comum e que a torna notícia.',38,PER,'line-height:1.35;'),i=3)
+ +T(1420,680,380,par('Foto: Instagram @rubiasafiraa (2025)',16,PER)),
+  'Posicionamento da marca em três etiquetas; foto da estilista',
+  nota='Posicionamento é o lugar que a marca ocupa na cabeça do público. Pela fala da criadora e pelas matérias, a Saifi se posiciona como moda autoral, sustentável e alagoana. O diferencial é a combinação de um material incomum com uma história de origem. Isso é leitura nossa, não um plano declarado pela marca.')
+
+# PONTOS DE CONTATO (mídia própria, compartilhada, espontânea)
+def contato():
+    o=fundo(FUN,seed=24)
+    for k,(ic,s_,c) in enumerate(((celular(),0.8,LIL),(balao(LIL,AME),0.9,MAL),(jornal(PER,MAL),0.8,AME))):
+        x=128+k*572; o+=tile(x,300,520,380,c)+at(x+260,490,s_,ic,flut=k*1.5)
+    return o+tile(128,890,1664,110,NAC,24)
+col=[('mídia própria','perfis @saifii.br e @rubiasafiraa no Instagram'),('mídia compartilhada','post de Marina Candia em colaboração com @saifii.br (2024)'),('mídia espontânea','matérias do Gshow e do TNH1 sobre o look do Grammy (2025)')]
+salva('contato',contato,
+  T(128,110,1600,tit('pontos de <b>contato</b>',100,BER),i=0)
+ +''.join(T(128+k*572,700,520,par(f'<b style="font-size:40px;">{a}</b><br>{b}',28,BER),i=k+1) for k,(a,b) in enumerate(col))
+ +T(170,920,1600,par('<b>Mídia paga:</b> nenhuma identificada no corpus. A visibilidade veio de quem vestiu e da imprensa.',30,AME)),
+  'Três blocos: mídia própria (celular), compartilhada (balão) e espontânea (jornal)',
+  nota='Classificamos onde a marca aparece. Mídia própria são os perfis da marca e da criadora. Mídia compartilhada é o post da Marina feito em colaboração com a marca. Mídia espontânea são as matérias do Gshow e do TNH1, que a marca não pagou, até onde sabemos. Não encontramos mídia paga no corpus.')
+
+# APRENDIZADOS PARA A PUBLICIDADE
+def aprend():
+    o=fundo(LOD,False,seed=25)
+    for k,(ic,s_) in enumerate(((casa(),0.55),(jornal(PER,MAL),0.5),(balao(LIL,AME),0.55))):
+        y=300+k*230; o+=tile(128,y,200,200,OLI)+at(228,y+100,s_,ic,flut=k*2)
+    return o+foto(1460,300,340,660,FRENTE,34,'xMidYMin')
+ap=[('A origem é diferencial','uma história com pessoa, bairro e memória dá ao produto um valor que vai além do material.'),
+    ('Material incomum vira pauta','a novidade do produto, num evento grande, gera mídia espontânea sem anúncio.'),
+    ('A marca não controla todos os sentidos','cada voz destaca um valor; a comunicação é construída também por quem veste e por quem noticia.')]
+salva('aprendizados',aprend,
+  T(128,110,1500,tit('o que o caso ensina <b>à publicidade</b>',84,PER),i=0)
+ +''.join(T(370,310+k*230,1040,par(f'<b style="font-size:40px;">{a}</b><br>{b}',30,PER),i=k+1) for k,(a,b) in enumerate(ap))
+ +T(1460,970,360,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',16,OL2)),
+  'Três aprendizados com ícones de casa, jornal e balão; foto do vestido',
+  nota='Fechando a análise, três aprendizados para a publicidade. Primeiro, a história de origem funciona como diferencial. Segundo, um material incomum num evento de grande audiência vira pauta e gera mídia espontânea. Terceiro, a marca não controla todos os sentidos: quem veste e quem noticia também constroem a comunicação.')
+
 print('ok')

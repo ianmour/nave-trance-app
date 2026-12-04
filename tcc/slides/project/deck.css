@@ -24,7 +24,7 @@ h3 { font-size: 40px; font-weight: 600; line-height: 1.15; margin: 0 0 12px; col
 section.claro h3 { color: var(--carvao); }
 p { font-size: 30px; line-height: 1.45; margin: 0; color: var(--cinza); }
 section.claro p { color: #4D453D; }
-.rotulo { font-size: 24px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: var(--bronze); margin-bottom: 20px; }
+.rotulo { font-size: 30px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: var(--bronze); margin-bottom: 20px; }
 section.claro .rotulo { color: var(--urucum); }
 .destaque { color: var(--bronze); font-weight: 600; }
 
@@ -54,7 +54,7 @@ section.claro .col { border-top-color: var(--urucum); }
 .cartao { background: rgba(237,230,218,0.07); border: 1px solid rgba(237,230,218,0.25); border-radius: 18px; padding: 36px; }
 .cartao p { font-size: 28px; }
 .citacao { font-size: 30px; font-style: italic; color: var(--claro); line-height: 1.35; }
-.credito { font-size: 24px; color: var(--cinza); }
+.credito { font-size: 28px; color: var(--cinza); }
 
 /* linha do tempo com ícones */
 .linha { display: flex; justify-content: space-between; align-items: flex-start; border-top: 2px solid var(--cinza); padding-top: 0; }

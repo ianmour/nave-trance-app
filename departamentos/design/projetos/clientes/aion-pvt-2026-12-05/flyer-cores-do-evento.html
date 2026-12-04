@@ -9,15 +9,17 @@
   :root { --fundo:#0C071D; --vinho:#3C27B0; --sol:#C24BE0; --areia:#F3E8FF; --neon:#4FD8F5; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { width:1080px; height:1920px; background:var(--fundo); color:var(--areia); font-family:'Space Grotesk', sans-serif; position:relative; overflow:hidden; }
-  .grao { position:absolute; inset:0; opacity:.16; mix-blend-mode:overlay; pointer-events:none; z-index:9; }
+  .grao { position:absolute; inset:0; opacity:.22; mix-blend-mode:overlay; pointer-events:none; z-index:9; }
   .topo { position:absolute; left:80px; right:80px; top:84px; z-index:2; display:flex; justify-content:space-between; font-weight:700; font-size:32px; letter-spacing:.18em; }
   .linha { position:absolute; left:80px; right:80px; top:148px; z-index:2; height:2px; background:var(--areia); opacity:.35; }
-  .foto { position:absolute; left:0; top:160px; width:1080px; height:960px;
-    background:radial-gradient(ellipse 62% 58% at 50% 46%, transparent 55%, rgba(12,7,29,.85) 100%), url(../../../entregas/aion/grupo-cor-natural.jpg) 50% 0 / 1240px auto no-repeat;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 78%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 78%, transparent 100%); }
+  .foto { position:absolute; left:-80px; top:150px; width:1240px; height:977px;
+    background:url(../../../entregas/aion/grupo-recortado.png) 50% 0 / 1240px auto no-repeat;
+    filter: drop-shadow(0 0 40px rgba(194,75,224,.35));
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%); }
+  .halo { position:absolute; left:-200px; right:-200px; top:200px; height:900px; background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(60,39,176,.55), transparent 70%); }
   .sol { position:absolute; left:300px; top:110px; width:480px; height:480px; border-radius:50%; background:var(--sol); opacity:.9; filter:blur(.5px); }
-  .titulo { position:absolute; left:0; right:0; top:1075px; text-align:center; font-family:'Anton'; font-size:320px; line-height:1; letter-spacing:.04em; color:var(--areia); }
+  .titulo { position:absolute; left:0; right:0; top:1075px; text-align:center; font-family:'Anton'; font-size:320px; line-height:1; letter-spacing:.06em; text-shadow:0 0 60px rgba(194,75,224,.45); color:var(--areia); }
   .sub { position:absolute; left:0; right:0; top:1408px; display:flex; justify-content:center; align-items:center; gap:28px; }
   .sub .pvt { font-family:'Space Grotesk'; font-weight:700; font-size:40px; letter-spacing:.3em; padding:10px 8px 10px 20px; border:3px solid var(--areia); }
   .sub .pe { font-family:'Anton'; font-size:104px; line-height:1; color:var(--neon); letter-spacing:.03em; }
@@ -30,15 +32,21 @@
   .rodape { position:absolute; left:0; right:0; bottom:0; height:150px; background:var(--sol); color:var(--fundo); display:flex; align-items:center; justify-content:center; gap:36px;
     font-family:'Anton'; font-size:66px; letter-spacing:.06em; }
   .rodape em { font-style:normal; width:14px; height:14px; background:var(--fundo); border-radius:50%; }
+  .tag-line { position:absolute; left:80px; right:80px; top:1040px; display:flex; align-items:center; gap:24px; font-weight:700; font-size:24px; letter-spacing:.4em; color:var(--neon); z-index:2; }
+  .tag-line i { flex:1; height:2px; background:linear-gradient(90deg, transparent, var(--neon)); }
+  .tag-line i:last-child { background:linear-gradient(90deg, var(--neon), transparent); }
+  .rodape { letter-spacing:.1em; }
 </style>
 </head>
 <body>
   <div class="topo"><span>SÁB · 05.12</span><span>MACEIÓ / AL</span></div>
   <div class="linha"></div>
 
+  <div class="halo"></div>
   <div class="sol"></div>
   <div class="foto"></div>
 
+  <div class="tag-line"><i></i><span>PRIVATE SESSION</span><i></i></div>
   <div class="titulo">AION</div>
   <div class="sub"><span class="pvt">PVT</span><span class="pe">PÉ NA AREIA</span></div>
 

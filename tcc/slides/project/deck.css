@@ -1,63 +1,69 @@
 :root {
-  --lama: #1B1A16;
-  --lama2: #26241E;
-  --papel: #EFE9DD;
-  --papel2: #E4DBCB;
-  --bronze: #A8672E;
-  --bronze-claro: #D49A62;
-  --mangue: #3E4A38;
-  --tinta: #2B2925;
-  --cinza: #5A554C;
-  --cinza-claro: #B9B0A1;
+  --carvao: #1E1B18;
+  --marrom: #2A2420;
+  --areia: #F2EBE0;
+  --claro: #EDE6DA;
+  --cinza: #B8AFA3;
+  --bronze: #D08A4E;
+  --urucum: #A8391F;
+  --mangue: #24503F;
+  --lagoa: #1F5C8A;
 }
-body { font-family: 'DM Sans', Arial, sans-serif; color: var(--tinta); }
-section { padding: 96px 128px 128px; background: var(--papel); counter-increment: page; display: flex; flex-direction: column; }
-section.lama { background: var(--lama); color: var(--papel); }
-section.papel2 { background: var(--papel2); }
+body { font-family: 'Poppins', Arial, sans-serif; color: var(--claro); }
+section { padding: 128px; background: var(--marrom); counter-increment: page; display: flex; flex-direction: column; }
+section.carvao { background: var(--carvao); }
+section.claro { background: var(--areia); color: var(--carvao); }
 
-/* fólio de revista no topo */
-.folio { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--tinta); padding-bottom: 14px; margin-bottom: 56px; }
-.folio p { font-size: 24px; letter-spacing: 4px; text-transform: uppercase; color: var(--tinta); }
-.folio .n::after { content: "Nº " counter(page); }
-section.lama .folio { border-bottom-color: var(--cinza-claro); }
-section.lama .folio p { color: var(--cinza-claro); }
-
-h1, h2, h3 { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 500; }
-h2 { font-size: 88px; line-height: 1.02; font-style: italic; margin: 0 0 48px; color: var(--tinta); letter-spacing: -1px; }
-section.lama h2 { color: var(--papel); }
-h3 { font-size: 44px; line-height: 1.1; margin: 0 0 16px; color: var(--tinta); }
-section.lama h3 { color: var(--papel); }
+/* títulos com duas espessuras, como no Sertão */
+h1, h2 { font-weight: 300; text-transform: uppercase; line-height: 0.98; margin: 0; color: var(--claro); letter-spacing: -1px; }
+h1 { font-size: 120px; }
+h2 { font-size: 88px; margin-bottom: 40px; }
+h1 b, h2 b { font-weight: 800; }
+section.claro h2 { color: var(--carvao); }
+h3 { font-size: 40px; font-weight: 600; line-height: 1.15; margin: 0 0 12px; color: var(--claro); }
+section.claro h3 { color: var(--carvao); }
 p { font-size: 30px; line-height: 1.45; margin: 0; color: var(--cinza); }
-section.lama p { color: var(--cinza-claro); }
+section.claro p { color: #4D453D; }
+.rotulo { font-size: 24px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: var(--bronze); margin-bottom: 20px; }
+section.claro .rotulo { color: var(--urucum); }
+.destaque { color: var(--bronze); font-weight: 600; }
 
-.mao { font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 52px; font-weight: 700; color: var(--bronze); line-height: 1.1; }
-section.lama .mao { color: var(--bronze-claro); }
-.capitulo { font-family: 'Bodoni Moda', Georgia, serif; font-size: 160px; line-height: 0.9; color: var(--bronze); font-weight: 400; }
+/* foto com cor por cima */
+.foto { position: absolute; top: 0; height: 1080px; object-fit: cover; }
+.tinta { position: absolute; top: 0; height: 1080px; }
+.tinta.urucum { background: linear-gradient(90deg, rgba(168,57,31,0.15), rgba(30,27,24,0.95)); }
+.tinta.urucum-esq { background: linear-gradient(270deg, rgba(168,57,31,0.15), rgba(30,27,24,0.95)); }
+.tinta.lagoa { background: rgba(23,62,94,0.78); }
+.tinta.mangue { background: rgba(26,60,47,0.80); }
+.tinta.escuro { background: rgba(30,27,24,0.72); }
 
-/* colunas editoriais com fio fino */
+.frente { position: relative; display: flex; flex-direction: column; flex: 1; }
+
+/* desenho em linha branca */
+.traco { position: absolute; }
+
+/* colunas e cartões */
 .colunas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 56px; }
+.colunas.quatro { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 36px; }
 .colunas.dois { grid-template-columns: 1fr 1fr; }
-.colunas.quatro { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 40px; }
 .col { border-top: 3px solid var(--bronze); padding-top: 24px; }
-.col .rot { font-size: 24px; letter-spacing: 3px; text-transform: uppercase; color: var(--bronze); margin-bottom: 12px; }
-section.lama .col .rot { color: var(--bronze-claro); }
-.col p { font-size: 32px; }
-
-/* foto sangrada */
-.foto-esq { position: absolute; left: 0; top: 0; width: 840px; height: 1080px; object-fit: cover; }
-.foto-dir { position: absolute; left: 1080px; top: 0; width: 840px; height: 1080px; object-fit: cover; }
-.lado-dir { margin-left: 776px; }
-.lado-esq { width: 840px; }
+.col p { font-size: 28px; }
+section.claro .col { border-top-color: var(--urucum); }
+.cartao { background: rgba(237,230,218,0.07); border: 1px solid rgba(237,230,218,0.25); border-radius: 18px; padding: 36px; }
+.cartao p { font-size: 28px; }
+.citacao { font-size: 30px; font-style: italic; color: var(--claro); line-height: 1.35; }
 .credito { font-size: 24px; color: var(--cinza); }
-section.lama .credito { color: var(--cinza-claro); }
 
-.citacao { font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-size: 60px; line-height: 1.2; color: var(--papel); }
-.fio { border-top: 2px solid var(--bronze); width: 160px; margin: 32px 0; }
-
-table.t { width: 100%; font-size: 32px; color: var(--tinta); }
+/* linha do tempo com ícones */
+.linha { display: flex; justify-content: space-between; align-items: flex-start; border-top: 2px solid var(--cinza); padding-top: 0; }
+.etapa { width: 440px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.etapa .selo { background: var(--carvao); border: 2px solid var(--claro); border-radius: 40px; padding: 8px 28px; font-size: 24px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--claro); margin-top: -26px; margin-bottom: 20px; }
+.etapa p { font-size: 26px; text-align: center; }
 
 .lista { margin: 0; padding-left: 40px; }
-.lista li { font-size: 38px; line-height: 1.4; color: var(--cinza); margin-bottom: 28px; }
+.lista li { font-size: 34px; line-height: 1.4; color: var(--cinza); margin-bottom: 24px; }
+section.claro .lista li { color: #4D453D; }
+table.t { width: 100%; font-size: 28px; color: var(--carvao); }
 
 .anim { animation: sobe 700ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
 @keyframes sobe { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }

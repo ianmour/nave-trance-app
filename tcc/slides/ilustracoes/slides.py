@@ -320,14 +320,14 @@ def contato():
         x=128+k*572
         o+=(foto(x,300,520,380,PERFIL,34,'xMinYMid') if k==0 else tile(x,300,520,380,c)+at(x+260,490,s_,ic,flut=k*1.5))
     return o+tile(128,860,1664,150,NAC,24)
-col=[('mídia própria','perfis @saifii.br (2.942 seguidores em 4 dez. 2026) e @rubiasafiraa'),('mídia compartilhada','post de Marina Candia em colaboração com @saifii.br (2024)'),('mídia espontânea','matérias do Gshow e do TNH1 sobre o look do Grammy (2025)')]
+col=[('mídia própria','perfis @saifii.br e @rubiasafiraa no Instagram'),('mídia compartilhada','post de Marina Candia em colaboração com @saifii.br (2024)'),('mídia espontânea','matérias do Gshow e do TNH1 sobre o look do Grammy (2025)')]
 salva('contato',contato,
   T(128,110,1600,tit('pontos de <b>contato</b>',100,BER),i=0)
  +''.join(T(128+k*572,700,520,par(f'<b style="font-size:40px;">{a}</b><br>{b}',28,BER),i=k+1) for k,(a,b) in enumerate(col))
  +T(170,880,1580,par('<b>A mídia espontânea vira mídia própria:</b> a Saifi fixa no topo do perfil as aparições no TikTok Awards e no Grammy.<br><b>Mídia paga:</b> nenhuma identificada no corpus.',28,AME,'line-height:1.5;'))
  +T(128,1030,1000,par('Imagem: print do perfil @saifii.br no Instagram (4 dez. 2026)',16,MAL)),
   'Três blocos: mídia própria (print do perfil da Saifi), compartilhada (balão) e espontânea (jornal)',
-  nota='Classificamos onde a marca aparece. Mídia própria são os perfis da marca e da criadora; o perfil da Saifi tinha 2.942 seguidores no dia do print, e fixa no topo os posts do TikTok Awards e do Grammy, ou seja, a marca reaproveita a mídia espontânea como prova no próprio perfil. Mídia compartilhada é o post da Marina feito em colaboração com a marca. Mídia espontânea são as matérias do Gshow e do TNH1, que a marca não pagou, até onde sabemos. Não encontramos mídia paga no corpus.')
+  nota='Classificamos onde a marca aparece. Mídia própria são os perfis da marca e da criadora; o perfil da Saifi fixa no topo os posts do TikTok Awards e do Grammy, ou seja, a marca reaproveita a mídia espontânea como prova no próprio perfil. Mídia compartilhada é o post da Marina feito em colaboração com a marca. Mídia espontânea são as matérias do Gshow e do TNH1, que a marca não pagou, até onde sabemos. Não encontramos mídia paga no corpus.')
 
 # APRENDIZADOS PARA A PUBLICIDADE
 def aprend():
@@ -351,11 +351,11 @@ def portavoz():
             +tile(960,290,832,250,AME)+tile(960,570,832,260,LOD))
 salva('portavoz',portavoz,
   T(128,110,1600,tit('a criadora como <b>porta-voz</b>',96,PER),i=0)
- +T(1000,310,760,par('<b style="font-size:110px; line-height:1;">4.864</b><br>seguidores no perfil pessoal <b>@rubiasafiraa</b>',30,PER),i=1)
- +T(1000,590,760,par('<b style="font-size:110px; line-height:1;">2.942</b><br>seguidores no perfil da marca <b>@saifii.br</b>',30,LIL),i=2)
- +T(128,850,760,par('Prints dos perfis no Instagram (4 dez. 2026). Bio: “Estilista, artesã e produtora de moda · Diretora criativa”. Destaques: Grammy, Na mídia, TikTok Awards.',20,LIL))
- +T(960,860,832,par('<b>Leitura do grupo:</b> a marca se apoia na imagem da criadora (<i>personal branding</i>). Os destaques funcionam como portfólio. Seguidores não medem vendas nem alcance.',28,PER,'line-height:1.4;'),i=3),
-  'Print do perfil da estilista e comparação de seguidores entre o perfil pessoal e o da marca',
-  nota='O perfil pessoal da Rúbia tem 4.864 seguidores e o da marca, 2.942, no dia do print. Na bio, ela se apresenta como estilista, artesã e produtora de moda e diretora criativa da marca. Os destaques reúnem Grammy, Na mídia e TikTok Awards, como um portfólio. Para a publicidade, isso mostra personal branding: a marca se apoia na figura de quem cria. Cuidado: número de seguidores não mede vendas nem alcance.')
+ +T(1000,320,760,par('<b style="font-size:46px;">Ela assina a marca</b><br>na bio, se apresenta como estilista, artesã e produtora de moda e diretora criativa da marca',30,PER,'line-height:1.35;'),i=1)
+ +T(1000,600,760,par('<b style="font-size:46px;">Comunicação coordenada</b><br>o perfil dela e o da Saifi fixam no topo os mesmos posts do Grammy e das cascas',30,PER,'line-height:1.35;'),i=2)
+ +T(128,850,760,par('Print do perfil @rubiasafiraa no Instagram (4 dez. 2026). Destaques: Grammy, Na mídia, TikTok Awards.',20,LIL))
+ +T(960,860,832,par('<b>Leitura do grupo:</b> a marca se apoia na imagem da criadora (<i>personal branding</i>). Os destaques do perfil funcionam como portfólio.',28,PER,'line-height:1.4;'),i=3),
+  'Print do perfil da estilista e dois blocos sobre a criadora como porta-voz da marca',
+  nota='Na bio, a Rúbia se apresenta como estilista, artesã e produtora de moda e diretora criativa da marca. O perfil dela e o da Saifi deixam fixados os mesmos posts, do Grammy e das cascas, o que mostra uma comunicação coordenada. Os destaques reúnem Grammy, Na mídia e TikTok Awards, como um portfólio. Para a publicidade, isso é personal branding: a marca se apoia na figura de quem cria.')
 
 print('ok')

@@ -16,7 +16,7 @@ ATENÇÃO: antes de usar qualquer foto, anotar de onde ela veio (site/perfil) e 
 | foto-10 | Lagoa com estacas e nuvens | marca d'água IPCI Maceió — confirmar o link |
 | foto-11 | Canoas na beira da lagoa (post 4/4) | a confirmar |
 | foto-12 | Mulher e pescador com canoa e balde de sururu | a confirmar |
-| rubia-safira-escada | A estilista Rúbia Safira na escada, com top de cascas de sururu e saia de jeans | a confirmar (perfil dela?) |
+| rubia-safira-escada | A estilista Rúbia Safira na escada, com top de cascas de sururu e saia de jeans | Instagram @rubiasafiraa, post de 24 set. 2025 (ver print-post-rubia-24set2025.png) |
 | foto-13 | Modelo com peça de cascas cobrindo o rosto, fundo azul pintado | a confirmar (editorial da Saifi?) |
 | foto-14 | Modelo de costas com top de cascas, fundo azul pintado | a confirmar (mesmo editorial?) |
 | foto-15 | Lagoa com canoa amarela e estacas | a confirmar |

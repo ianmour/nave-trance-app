@@ -177,3 +177,8 @@ def T(x,y,w,html,style='',cls='',i=None):
     an=f' anim' if i is not None else ''
     iv=f'--i:{i};' if i is not None else ''
     return f'<div class="t{(" "+cls) if cls else ""}{an}" style="left:{x}px; top:{y}px; width:{w}px; {iv}{style}">{html}</div>'
+FRENTE='871dc0e4dccc67c7364effd7ea09898d'; DETALHE='ca3f156fce09a9af918791c2eddbecce'; LATERAL='7c7a13696573f12c2139e23479c9e00e'; MARINA='ff912608a45fbf75a2a3872f7a35d890'; RUBIA='2d36a06d6fc974e24746a6f51c457f50'
+def foto(x,y,w,h,blob,rx=34,pos='xMidYMid',nome=None):
+    cid=pid('ft'+(nome or blob[:6])+str(x))
+    return (f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+            f'<image href="/_blob/{blob}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="{pos} slice" clip-path="url(#{cid})"/>')

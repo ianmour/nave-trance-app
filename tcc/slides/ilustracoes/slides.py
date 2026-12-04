@@ -18,7 +18,7 @@ def par(txt,size,cor,extra=''): return f'<p style="font-size:{size}px; line-heig
 
 # 1 CAPA
 def capa():
-    return (fundo(FUN,seed=1,n=10)+tile(1150,110,330,860,AME)+at(1315,560,0.95,vestido(1),flut=0)
+    return (fundo(FUN,seed=1,n=10)+foto(1150,110,330,860,DETALHE,pos='xMidYMid')
             +tile(1520,110,290,400,BER)+at(1640,345,0.62,gramofone(),flut=2)
             +tile(1520,550,290,420,OLI)+at(1665,790,0.75,sururu_aberto(),flut=4)
             +at(1500,985,0.55,folhas()))
@@ -26,21 +26,22 @@ salva('cover',capa,
   T(128,150,960,rot('Publicidade e Propaganda · UNIMA Afya',MAL),i=0)
  +T(128,215,1000,tit('do mangue<br>alagoano<br><b>ao Grammy Latino</b>',92,BER),i=1)
  +T(128,530,920,par('uma análise publicitária do processo criativo da estilista <b>Rúbia Safira</b> na produção do vestido feito com cascas de sururu',38,AME),i=2)
+ +T(1150,990,700,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',20,MAL))
  +T(128,830,980,par('Glória Stephany · Ian Moura · Laura Simões · Nayanne Araújo<br>Orientadora: Prof.ª Esp. Amanda Karla Rocha Silva · Maceió, 2026',28,AME)),
-  'Ilustrações: vestido de cascas de sururu num manequim, gramofone e sururu aberto', trans=' data-transition="fade"',
+  'Foto do detalhe das cascas no vestido; ilustrações de gramofone e sururu aberto', trans=' data-transition="fade"',
   nota=notas.get('cover'))
 
 # 3 OBJETO
 def objeto():
-    return (fundo(BER,False,seed=3)+tile(800,120,560,840,AME)+at(1080,440,1.05,gramofone(),flut=1)
-            +tile(1410,300,400,660,MAL)+at(1610,520,0.95,celular(),flut=3))
+    return (fundo(BER,False,seed=3)+tile(800,120,560,840,AME)+foto(830,150,500,560,FRENTE,24,'xMidYMin')
+            +tile(1410,300,400,660,MAL)+foto(1435,325,350,390,MARINA,24,'xMidYMin'))
 salva('objeto',objeto,
   T(128,200,600,rot('O objeto',LIL),i=0)
  +T(128,280,620,tit('um vestido,<br><b>um palco</b>',120,PER),i=1)
  +T(128,690,600,par('As cascas de sururu costumam virar resíduo. Aqui, viraram vestido.',36,LIL),i=2)
- +T(850,740,470,par('<b style="font-size:44px;">Joyce Alane</b><br>Grammy Latino 2025<br><span style="font-weight:600;">objeto central</span>',32,PER))
- +T(1450,740,330,par('<b style="font-size:34px;">Marina Candia</b><br>TikTok Awards 2024<br><span style="font-weight:600;">antecedente (outra peça)</span>',26,PER)),
-  'Ilustrações: gramofone e celular', escuro=True)
+ +T(850,725,470,par('<b style="font-size:44px;">Joyce Alane</b><br>Grammy Latino 2025<br><span style="font-weight:600;">objeto central</span><br><span style="font-size:20px;">Foto: Gshow (2025), Divulgação/@mariapaulafreire</span>',30,PER))
+ +T(1440,730,350,par('<b style="font-size:34px;">Marina Candia</b><br>TikTok Awards 2024<br><span style="font-weight:600;">antecedente (outra peça)</span><br><span style="font-size:18px;">Foto: Instagram @marinajhc e @saifii.br (2024)</span>',24,PER)),
+  'Fotos: Joyce Alane com o vestido de cascas e Marina Candia com peça da Saifi', escuro=True)
 
 # 4 PERGUNTA
 def pergunta():
@@ -103,14 +104,15 @@ salva('corpus',corpus,
 def peca():
     return (fundo(FUN,seed=9)+tile(128,420,400,520,LIL)+at(328,720,1.2,balde(),flut=0)
             +f'<path d="M420 400 C 470 260 560 240 640 280" fill="none" stroke="{MAL}" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round"/><path d="M626 254 L 664 288 L 616 300 Z" fill="{MAL}"/>'
-            +tile(660,110,400,860,AME)+at(860,560,1.0,vestido(2),flut=2))
+            +foto(660,110,400,860,LATERAL,34,'xMidYMid'))
 salva('peca',peca,
   T(128,110,520,tit('do balde<br><b>ao Grammy</b>',66,BER),i=0)
  +T(1140,120,660,par('<b style="font-size:120px; line-height:1;">7 dias</b><br>de produção',36,AME),i=1)
  +T(1140,360,660,par('<b style="font-size:120px; line-height:1;">3 dias</b><br>colando casca por casca',36,AME),i=2)
  +T(1140,600,660,par('<b style="font-size:72px; line-height:1.1;">guarda-chuva</b><br>a inspiração do design',36,AME),i=3)
+ +T(660,985,420,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,MAL))
  +T(1140,830,660,par('Cascas de Fernão Velho, vindas de dona Cláudia, marisqueira do Vergel · tecido zibeline (Safira, 2026)',26,MAL)),
-  'Ilustrações: balde cheio de cascas e o vestido de cascas no manequim')
+  'Ilustração de balde cheio de cascas e foto lateral do vestido')
 
 # 10 SIGNO
 def signo():
@@ -128,14 +130,14 @@ salva('signo',signo,
 # 11 ORIGEM
 def origem():
     o=fundo(MAL,False,seed=11)
-    for k,(ic,s,c) in enumerate(((maquina(),0.62,LIL),(megafone(),0.7,AME),(balde(9),0.62,LIL),(casa(),0.7,AME))):
+    for k,(ic,s,c) in enumerate(((maquina(),0.62,LIL),(megafone(),0.7,AME),(balde(9),0.62,LIL))):
         x=128+k*430; o+=tile(x,560,390,300,c)+at(x+195,710,s,ic,flut=k*1.5)
-    return o
+    return o+foto(1418,90,390,770,RUBIA,34,'xMidYMid')
 salva('origem',origem,
   T(128,90,1700,par('a história que a marca conta',44,PER),i=0)
  +T(115,150,1700,'<h1 style="font-size:300px; font-weight:800; color:#F4ECF1; letter-spacing:4px; line-height:1;">ORIGEM</h1>',i=1)
- +''.join(T(128+k*430,880,390,par(c,28,PER)) for k,c in enumerate(('a avó costurando “na sua máquina de ferro”','o vendedor gritando “SURURU DO CAPOTE”','os baldes de cascas em Fernão Velho','“uma menina do tabuleiro dos Martins que cria no seu quarto”'))),
-  'Ilustrações: máquina de costura, megafone, balde de cascas e casa', trans=' data-transition="fade"')
+ +''.join(T(128+k*430,880,390,par(c,28,PER)) for k,c in enumerate(('a avó costurando “na sua máquina de ferro”','o vendedor gritando “SURURU DO CAPOTE”','os baldes de cascas em Fernão Velho','“uma menina do tabuleiro dos Martins que cria no seu quarto”<br><span style="font-size:20px;">Foto: Instagram @rubiasafiraa (2025)</span>'))),
+  'Ilustrações de máquina de costura, megafone e balde; foto da estilista Rúbia Safira', trans=' data-transition="fade"')
 
 # 12 MACEIÓ
 def maceio():
@@ -219,13 +221,14 @@ salva('conclusao',concl,
 # 18 FIM
 def fim():
     return (fundo(FUN,seed=18)+tile(1260,110,260,360,MAL)+at(1390,300,0.55,megafone(),flut=0)
-            +tile(1560,110,260,560,AME)+at(1690,400,0.55,vestido(4),flut=2)
+            +foto(1560,110,260,560,FRENTE,34,'xMidYMin')
             +tile(1260,510,260,460,OLI)+at(1390,760,0.5,sururu_aberto(),flut=4)
             +tile(1560,710,260,260,LIL)+at(1690,860,0.45,balde(13),flut=1))
 salva('fim',fim,
   T(128,140,1000,rot('Obrigado',MAL),i=0)
  +T(128,220,1080,tit('perguntas<b>?</b>',190,BER),i=1)
  +T(128,640,1080,par('Glória Stephany · Ian Moura · Laura Simões · Nayanne Araújo',32,BER,'font-weight:600;'))
+ +T(128,900,1080,par('Fotos: Gshow (2025), Divulgação/@mariapaulafreire · Instagram @marinajhc e @saifii.br (2024) · Instagram @rubiasafiraa (2025)',20,MAL))
  +T(128,720,1080,par('Orientadora: Prof.ª Esp. Amanda Karla Rocha Silva<br>Banca: Prof. Dr. Leonardo Fireman de Castro Silva · Prof.ª Dra. Maria Rachel Fiuza',28,AME)),
   'Mosaico de ilustrações: megafone, vestido, sururu aberto e balde')
 print('ok')

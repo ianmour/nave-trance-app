@@ -1,5 +1,7 @@
 # Perguntas prováveis da banca, com respostas curtas
 
+**Regra de ouro:** sempre voltar para a análise publicitária. Sobre as marisqueiras, só falar se a banca perguntar (perguntas 14 e 15).
+
 TCC: *Do mangue alagoano ao Grammy Latino*. Respostas baseadas no que está na monografia. Falem com as próprias palavras, sem decorar.
 
 ## Sobre o tema
@@ -58,7 +60,7 @@ Não. As matérias dizem isso, mas a gente não ouviu as marisqueiras. Por isso,
 O foco era a comunicação da peça e da marca. Ouvir as marisqueiras é a principal sugestão para um estudo futuro.
 
 **16. Quais são os limites do trabalho?**
-Não ouvimos as marisqueiras nem o público, não temos dados de vendas nem de redes sociais, e a entrevista foi por escrito. Por isso, não afirmamos impacto nem recepção.
+O foco foi a comunicação da peça e da marca. Não temos dados de vendas, alcance nem redes sociais, e a entrevista foi por escrito. Por isso, não afirmamos impacto nem recepção. (Só se perguntarem: as marisqueiras não foram ouvidas; isso fica como estudo futuro.)
 
 **17. E o descarte das cascas? Vocês pesquisaram isso?**
 Não aprofundamos, porque o foco é a análise publicitária da peça. A casca entra como resíduo que vira matéria de moda. O descarte em si fica como sugestão para pesquisas futuras.

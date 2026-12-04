@@ -76,7 +76,7 @@ salva('justificativa',just,
  +T(700,850,520,par('<b>Sustentabilidade</b><br>Fletcher; Grose (2011)',34,BER))
  +T(1272,850,520,par('<b>Território</b><br>a lagoa e Alagoas',34,BER))
  +T(1460,355,340,par('Foto: Gshow (2025)',18,MAL))
- +T(128,990,1660,par('Limite: não afirmamos que a peça deu voz às marisqueiras.',28,MAL)),
+ +T(128,990,1660,par('Foco: como a peça comunica a marca Saifi.',28,MAL)),
   'Ilustrações: megafone, folha com setas de reaproveitamento e farol')
 
 # 6 TEORIA
@@ -194,7 +194,7 @@ salva('vozes',vozes,
   T(128,110,1700,tit('uma peça, <b>quatro vozes</b>',100,BER),i=0)
  +''.join(T(x+40,y+30,590,par(f'<span style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:{LIL};">{q}</span><br>{f}<br><b style="font-size:40px;">{s}</b>',30,PER,'line-height:1.3;')) for (x,y),(q,f,s) in zip(((128,300),(980,300),(128,640),(980,640)),falas))
  +T(1300,1040,520,par('Fotos: Instagram @rubiasafiraa (2025) · @marinajhc/@saifii.br (2024) · Gshow (2025)',16,MAL,'text-align:right;'))
- +T(128,1000,1150,par('Como numa campanha, mas <b>sem planejamento da marca</b>. As marisqueiras não participaram da criação.',28,AME)),
+ +T(128,1000,1150,par('Como numa campanha, mas <b>sem planejamento da marca</b>.',28,AME)),
   'Quatro balões de fala coloridos')
 
 # 14 CIRCULAÇÃO
@@ -236,7 +236,7 @@ def limites():
     return o
 salva('limites',limites,
   T(128,130,1000,tit('os <b>limites</b>',110,PER),i=0)
- +''.join(T(240,375+k*170,900,par(c,40,PER),i=k+1) for k,c in enumerate(('não ouvimos marisqueiras nem público','sem dados de vendas ou de redes','entrevista por escrito')))
+ +''.join(T(240,375+k*170,900,par(c,40,PER),i=k+1) for k,c in enumerate(('foco na comunicação da peça e da marca','sem dados de vendas, alcance ou redes','entrevista por escrito')))
  +T(1180,945,620,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
  +T(128,1035,1300,par('Foto de fundo: @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma)',18,LIL))
  +T(128,920,1000,par('Por isso, não afirmamos impacto nem recepção.',30,LIL)),
@@ -252,7 +252,7 @@ salva('conclusao',concl,
  +T(1240,950,580,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
  +T(128,790,1000,par('Publicidade não é só anúncio pago: é também a construção de imagem e de sentido em torno de uma marca.',30,PER))
  +T(128,1035,1300,par('Foto de fundo: Senado Notícias (23 abr. 2024)',18,LIL))
- +T(128,920,1000,par('Estudo futuro: ouvir as marisqueiras.',30,LIL)),
+ +T(128,920,1000,par('Estudo futuro: medir a recepção da marca pelo público.',30,LIL)),
   'Ilustração: sururu aberto', escuro=True)
 
 # 18 FIM

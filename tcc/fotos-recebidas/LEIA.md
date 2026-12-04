@@ -20,3 +20,9 @@ ATENÇÃO: antes de usar qualquer foto, anotar de onde ela veio (site/perfil) e 
 | foto-13 | Modelo com peça de cascas cobrindo o rosto, fundo azul pintado | a confirmar (editorial da Saifi?) |
 | foto-14 | Modelo de costas com top de cascas, fundo azul pintado | a confirmar (mesmo editorial?) |
 | foto-15 | Lagoa com canoa amarela e estacas | a confirmar |
+
+## Créditos confirmados em 04/12/2026 (usados como fundo nos slides)
+- foto-06 (mãos descascando, fundo verde): Senado Notícias, 23/04/2024.
+- foto-07 (mãos abrindo sururu, close): @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma).
+- foto-09 (mulher descascando, post 3/4): @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma).
+- foto-11 (canoas na lagoa, post 4/4): @ricardowolffoto (Instagram @agentetransforma).

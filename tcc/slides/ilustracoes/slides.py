@@ -136,7 +136,7 @@ salva('peca',peca,
 
 # 10 SIGNO
 def signo():
-    o=fundo(AME,False,seed=10)
+    o=fundo_foto(AME,MAOS,0.80,seed=10)
     for k,(ic,s,c) in enumerate(((balde(7),0.9,LIL),(maquina(),0.85,MAL),(gramofone(),0.62,BER))):
         x=128+k*580
         o+=(foto(x,260,480,420,FRENTE,34,'xMidYMin') if k==2 else tile(x,260,480,420,c)+at(x+240,480,s,ic,flut=k*2))
@@ -146,6 +146,7 @@ salva('signo',signo,
   T(128,100,1600,tit('o sururu como <b>signo</b>',100,PER),i=0)
  +''.join(T(128+k*580,715,480,par(f'<b>{a}</b>',40,PER,'text-align:center;')) for k,a in enumerate(('descarte','criação','tapete vermelho')))
  +T(708,690,1060,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL,'text-align:right;'))
+ +T(128,1035,1300,par('Foto de fundo: @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma)',18,LIL))
  +T(300,850,1450,par('O primeiro vestido da Rúbia, em forma de <b>ampulheta</b>, falava do tempo de trabalho das marisqueiras (Eco, 2014).',32,LIL)),
   'Linha do tempo: balde de cascas, máquina de costura e foto do vestido no Grammy; ampulheta', escuro=True)
 
@@ -164,7 +165,7 @@ salva('origem',origem,
 
 # 12 MACEIÓ
 def maceio():
-    return (fundo(BER,False,seed=12,n=8)+tile(1060,90,760,900,AME)
+    return (fundo_foto(BER,CANOAS,0.84,seed=12,n=8)+tile(1060,90,760,900,AME)
             +f'<clipPath id="{pid("cm")}"><rect x="1060" y="90" width="760" height="900" rx="34"/></clipPath><g clip-path="url(#{pid("cm")})">'
             +at(1440,880,1,ondas(900,MAL,LIL))+'</g>'
             +at(1440,640,1.15,farol())+at(1170,900,1,coqueiro(320),flut=1)+at(1700,890,0.8,coqueiro(300),flut=3)
@@ -173,6 +174,7 @@ salva('maceio',maceio,
   T(128,150,860,rot('Lagoa Mundaú · Ponta Verde',LIL),i=0)
  +T(128,225,860,tit('maceió<br><b>não é só<br>praia</b>',120,PER),i=1)
  +T(128,640,400,par('“a lagoa que banha nossa cidade também tem história”',40,PER,'font-style:italic;'),i=2)
+ +T(128,1035,1300,par('Foto de fundo: @ricardowolffoto (Instagram @agentetransforma)',18,LIL))
  +T(128,880,420,par('Rúbia Safira, 2026',30,LIL))
  +T(560,948,460,par('Foto: Mangue da Lagoa Mundaú. Acervo do Instituto de Pesquisa e Cultura Indígena (IPCI Maceió)',16,LIL)),
   'Ilustração do farol da Ponta Verde, coqueiros e ondas; foto da Lagoa Mundaú', escuro=True)
@@ -229,25 +231,27 @@ T(1272,1000,520,par('Foto: Instagram @rubiasafiraa (2025)',18,MAL))
 
 # 16 LIMITES
 def limites():
-    o=fundo(AME,False,seed=16)+foto(1180,150,620,780,DETALHE)+at(1490,560,1.5,lupa(),flut=1)
+    o=fundo_foto(AME,MULHER,0.82,seed=16)+foto(1180,150,620,780,DETALHE)+at(1490,560,1.5,lupa(),flut=1)
     for k in range(3): o+=mus(175,410+k*170,26,30,LIL,PER,3)
     return o
 salva('limites',limites,
   T(128,130,1000,tit('os <b>limites</b>',110,PER),i=0)
  +''.join(T(240,375+k*170,900,par(c,40,PER),i=k+1) for k,c in enumerate(('não ouvimos marisqueiras nem público','sem dados de vendas ou de redes','entrevista por escrito')))
  +T(1180,945,620,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
+ +T(128,1035,1300,par('Foto de fundo: @ricardowolffoto e @forever.yan_ (Instagram @agentetransforma)',18,LIL))
  +T(128,920,1000,par('Por isso, não afirmamos impacto nem recepção.',30,LIL)),
   'Ilustração: lupa', escuro=True)
 
 # 17 CONCLUSÃO
 def concl():
-    return fundo(BER,False,seed=17)+foto(1240,140,580,800,LATERAL)+at(1250,860,0.8,sururu_aberto(),flut=0)
+    return fundo_foto(BER,SENADO,0.80,seed=17)+foto(1240,140,580,800,LATERAL)+at(1250,860,0.8,sururu_aberto(),flut=0)
 salva('conclusao',concl,
   T(128,140,1000,rot('Considerações finais',LIL),i=0)
  +T(128,230,1060,par('a peça transforma um resíduo da lagoa em <b style="font-weight:800;">matéria de moda</b>',76,PER,'line-height:1.1; font-weight:300;'),i=1)
  +T(128,640,1000,par('e é a história contada em torno dela que dá valor à criação.',40,LIL),i=2)
  +T(1240,950,580,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
  +T(128,790,1000,par('Publicidade não é só anúncio pago: é também a construção de imagem e de sentido em torno de uma marca.',30,PER))
+ +T(128,1035,1300,par('Foto de fundo: Senado Notícias (23 abr. 2024)',18,LIL))
  +T(128,920,1000,par('Estudo futuro: ouvir as marisqueiras.',30,LIL)),
   'Ilustração: sururu aberto', escuro=True)
 

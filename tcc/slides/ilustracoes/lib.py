@@ -183,3 +183,10 @@ def foto(x,y,w,h,blob,rx=34,pos='xMidYMid',nome=None):
     return (f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>'
             f'<image href="/_blob/{blob}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="{pos} slice" clip-path="url(#{cid})"/>')
 LAGOA='a0ec30498e6f8646985a759f2dd07966'
+MAOS='8e4d767b7c1bf6a2e9da19673b8fd150'; MULHER='57b24277138b3a31a8954c304bca5452'; CANOAS='ab3072e78e8815caa0b573f38d551266'; SENADO='b407c485ad8e9d56d144401f3278ca92'
+def fundo_foto(cor, blob, alpha=0.82, seed=1, n=14):
+    base=fundo(cor,False,seed=seed,n=n)
+    rect=f'<rect width="1920" height="1080" fill="{cor}"/>'
+    img=(f'<image href="/_blob/{blob}" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/>'
+         f'<rect width="1920" height="1080" fill="{cor}" opacity="{alpha}"/>')
+    return base.replace(rect, rect+img, 1)

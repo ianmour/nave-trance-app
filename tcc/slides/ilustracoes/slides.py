@@ -174,7 +174,7 @@ salva('maceio',maceio,
  +T(128,225,860,tit('maceió<br><b>não é só<br>praia</b>',120,PER),i=1)
  +T(128,640,400,par('“a lagoa que banha nossa cidade também tem história”',40,PER,'font-style:italic;'),i=2)
  +T(128,880,420,par('Rúbia Safira, 2026',30,LIL))
- +T(560,950,440,par('Foto: IPCI Maceió',18,LIL)),
+ +T(560,948,460,par('Foto: Mangue da Lagoa Mundaú. Acervo do Instituto de Pesquisa e Cultura Indígena (IPCI Maceió)',16,LIL)),
   'Ilustração do farol da Ponta Verde, coqueiros e ondas; foto da Lagoa Mundaú', escuro=True)
 
 # 13 VOZES

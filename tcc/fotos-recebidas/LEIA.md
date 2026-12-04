@@ -13,7 +13,7 @@ ATENÇÃO: antes de usar qualquer foto, anotar de onde ela veio (site/perfil) e 
 | foto-07 | Mãos sujas abrindo sururu (close) | a confirmar |
 | foto-08 | Mãos tirando sururu da água ao pôr do sol | a confirmar |
 | foto-09 | Mulher descascando sururu (post 3/4) | a confirmar |
-| foto-10 | Lagoa com estacas e nuvens | marca d'água IPCI Maceió — confirmar o link |
+| foto-10 | Mangue da Lagoa Mundaú (estacas e nuvens) | Acervo do Instituto de Pesquisa e Cultura Indígena (IPCI Maceió), registro audiovisual da Lagoa Mundaú |
 | foto-11 | Canoas na beira da lagoa (post 4/4) | a confirmar |
 | foto-12 | Mulher e pescador com canoa e balde de sururu | a confirmar |
 | rubia-safira-escada | A estilista Rúbia Safira na escada, com top de cascas de sururu e saia de jeans | Instagram @rubiasafiraa, post de 24 set. 2025 (ver print-post-rubia-24set2025.png) |

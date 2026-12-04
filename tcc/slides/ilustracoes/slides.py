@@ -126,7 +126,7 @@ def peca():
             +f'<path d="M420 400 C 470 260 560 240 640 280" fill="none" stroke="{MAL}" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round"/><path d="M626 254 L 664 288 L 616 300 Z" fill="{MAL}"/>'
             +foto(660,110,400,860,LATERAL,34,'xMidYMid'))
 salva('peca',peca,
-  T(128,110,520,tit('do balde<br><b>ao Grammy</b>',66,BER),i=0)
+  T(128,110,520,tit('do descarte<br><b>ao Grammy</b>',62,BER),i=0)
  +T(1140,120,660,par('<b style="font-size:120px; line-height:1;">7 dias</b><br>de produção',36,AME),i=1)
  +T(1140,360,660,par('<b style="font-size:120px; line-height:1;">3 dias</b><br>colando casca por casca',36,AME),i=2)
  +T(1140,600,660,par('<b style="font-size:72px; line-height:1.1;">guarda-chuva</b><br>a inspiração do design',36,AME),i=3)

@@ -18,7 +18,7 @@ const marks = {
   S42: '4.2 O sururu e os sentidos', S43: '4.3 Publicações, eventos', S44: '4.4 Síntese dos resultados',
   S5: '5 CONSIDERAÇÕES FINAIS', SR: 'REFERÊNCIAS', SM: 'MEMORIAL ACADÊMICO DESCRITIVO',
   SA: 'APÊNDICE A – ROTEIRO', F1: 'Figura 1 – Vestido de cascas', F2: 'Figura 2 – Detalhe', F3: 'Figura 3 – Vista lateral', F4: 'Figura 4 – Marina Candia com',
-  Q1: 'Quadro 1 – Corpus',
+  Q1: 'Quadro 1 – Corpus', Q2: 'Quadro 2 – Como cada',
 };
 
 async function render(html, out) {

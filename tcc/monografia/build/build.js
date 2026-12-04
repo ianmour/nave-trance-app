@@ -17,7 +17,7 @@ const marks = {
   S33: '3.3 Procedimentos de análise', S4: '4 ANÁLISE DO VESTIDO', S41: '4.1 Identificação e contexto',
   S42: '4.2 O sururu e os sentidos', S43: '4.3 Publicações, eventos', S44: '4.4 Síntese dos resultados',
   S5: '5 CONSIDERAÇÕES FINAIS', SR: 'REFERÊNCIAS', SM: 'MEMORIAL ACADÊMICO DESCRITIVO',
-  SA: 'APÊNDICE A – ROTEIRO', F1: 'Figura 1 – Vestido de cascas', F2: 'Figura 2 – Detalhe', F3: 'Figura 3 – Vista lateral', F4: 'Figura 4 – Marina Candia com',
+  SA: 'APÊNDICE A – ROTEIRO', F1: 'Figura 1 – A estilista', F2: 'Figura 2 – Vestido de cascas', F3: 'Figura 3 – Detalhe', F4: 'Figura 4 – Vista lateral', F5: 'Figura 5 – Marina Candia com',
   Q1: 'Quadro 1 – Corpus', Q2: 'Quadro 2 – Como cada',
 };
 

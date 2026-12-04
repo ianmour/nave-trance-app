@@ -182,3 +182,4 @@ def foto(x,y,w,h,blob,rx=34,pos='xMidYMid',nome=None):
     cid=pid('ft'+(nome or blob[:6])+str(x))
     return (f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>'
             f'<image href="/_blob/{blob}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="{pos} slice" clip-path="url(#{cid})"/>')
+LAGOA='a0ec30498e6f8646985a759f2dd07966'

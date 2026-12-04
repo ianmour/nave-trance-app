@@ -304,27 +304,30 @@ salva('conceito',conceito,
 def posic():
     return fundo(MAL,False,seed=23)+foto(1420,110,380,560,RUBIA,34,'xMidYMid')+tile(128,700,1672,250,AME)
 salva('posicionamento',posic,
-  T(128,110,1200,par('leitura do grupo',30,PER,'letter-spacing:6px; text-transform:uppercase; font-weight:600;'),i=0)
+  T(128,110,1200,par('como a marca se apresenta',30,PER,'letter-spacing:6px; text-transform:uppercase; font-weight:600;'),i=0)
  +T(128,170,1250,tit('<b>posicionamento</b><br>da Saifi',110,PER),i=1)
- +T(128,480,1250,'<div style="display:flex; gap:18px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:50px; padding:12px 34px; font-size:38px; font-weight:600;">{w}</span>' for w,c in (('moda autoral',BER),('sustentável',OLI),('alagoana',AME)))+'</div>',i=2)
+ +T(128,480,1250,'<div style="display:flex; gap:18px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:50px; padding:12px 34px; font-size:38px; font-weight:600;">{w}</span>' for w,c in (('autoral',BER),('patchwork',OLI),('feito à mão',AME),('moda alagoana',LOD)))+'</div>',i=2)
+ +T(128,580,1250,par('Bio do perfil @saifii.br no Instagram (4 dez. 2026)',20,PER))
  +T(180,740,1560,par('<b>Diferencial:</b> material incomum + história de origem. É isso que separa a peça de um vestido de festa comum e que a torna notícia.',38,PER,'line-height:1.35;'),i=3)
  +T(1420,680,380,par('Foto: Instagram @rubiasafiraa (2025)',16,PER)),
   'Posicionamento da marca em três etiquetas; foto da estilista',
-  nota='Posicionamento é o lugar que a marca ocupa na cabeça do público. Pela fala da criadora e pelas matérias, a Saifi se posiciona como moda autoral, sustentável e alagoana. O diferencial é a combinação de um material incomum com uma história de origem. Isso é leitura nossa, não um plano declarado pela marca.')
+  nota='Posicionamento é o lugar que a marca ocupa na cabeça do público. Na própria bio do Instagram, a Saifi se apresenta como autoral, patchwork, feito à mão e moda alagoana. A Rúbia também fala em peças sustentáveis com o estilo dela. O diferencial, na nossa leitura, é a combinação de um material incomum com uma história de origem.')
 
 # PONTOS DE CONTATO (mídia própria, compartilhada, espontânea)
 def contato():
     o=fundo(FUN,seed=24)
     for k,(ic,s_,c) in enumerate(((celular(),0.8,LIL),(balao(LIL,AME),0.9,MAL),(jornal(PER,MAL),0.8,AME))):
-        x=128+k*572; o+=tile(x,300,520,380,c)+at(x+260,490,s_,ic,flut=k*1.5)
-    return o+tile(128,890,1664,110,NAC,24)
-col=[('mídia própria','perfis @saifii.br e @rubiasafiraa no Instagram'),('mídia compartilhada','post de Marina Candia em colaboração com @saifii.br (2024)'),('mídia espontânea','matérias do Gshow e do TNH1 sobre o look do Grammy (2025)')]
+        x=128+k*572
+        o+=(foto(x,300,520,380,PERFIL,34,'xMinYMid') if k==0 else tile(x,300,520,380,c)+at(x+260,490,s_,ic,flut=k*1.5))
+    return o+tile(128,860,1664,150,NAC,24)
+col=[('mídia própria','perfis @saifii.br (2.942 seguidores em 4 dez. 2026) e @rubiasafiraa'),('mídia compartilhada','post de Marina Candia em colaboração com @saifii.br (2024)'),('mídia espontânea','matérias do Gshow e do TNH1 sobre o look do Grammy (2025)')]
 salva('contato',contato,
   T(128,110,1600,tit('pontos de <b>contato</b>',100,BER),i=0)
  +''.join(T(128+k*572,700,520,par(f'<b style="font-size:40px;">{a}</b><br>{b}',28,BER),i=k+1) for k,(a,b) in enumerate(col))
- +T(170,920,1600,par('<b>Mídia paga:</b> nenhuma identificada no corpus. A visibilidade veio de quem vestiu e da imprensa.',30,AME)),
-  'Três blocos: mídia própria (celular), compartilhada (balão) e espontânea (jornal)',
-  nota='Classificamos onde a marca aparece. Mídia própria são os perfis da marca e da criadora. Mídia compartilhada é o post da Marina feito em colaboração com a marca. Mídia espontânea são as matérias do Gshow e do TNH1, que a marca não pagou, até onde sabemos. Não encontramos mídia paga no corpus.')
+ +T(170,880,1580,par('<b>A mídia espontânea vira mídia própria:</b> a Saifi fixa no topo do perfil as aparições no TikTok Awards e no Grammy.<br><b>Mídia paga:</b> nenhuma identificada no corpus.',28,AME,'line-height:1.5;'))
+ +T(128,1030,1000,par('Imagem: print do perfil @saifii.br no Instagram (4 dez. 2026)',16,MAL)),
+  'Três blocos: mídia própria (print do perfil da Saifi), compartilhada (balão) e espontânea (jornal)',
+  nota='Classificamos onde a marca aparece. Mídia própria são os perfis da marca e da criadora; o perfil da Saifi tinha 2.942 seguidores no dia do print, e fixa no topo os posts do TikTok Awards e do Grammy, ou seja, a marca reaproveita a mídia espontânea como prova no próprio perfil. Mídia compartilhada é o post da Marina feito em colaboração com a marca. Mídia espontânea são as matérias do Gshow e do TNH1, que a marca não pagou, até onde sabemos. Não encontramos mídia paga no corpus.')
 
 # APRENDIZADOS PARA A PUBLICIDADE
 def aprend():

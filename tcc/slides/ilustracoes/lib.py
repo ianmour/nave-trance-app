@@ -190,3 +190,4 @@ def fundo_foto(cor, blob, alpha=0.82, seed=1, n=14):
     img=(f'<image href="/_blob/{blob}" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/>'
          f'<rect width="1920" height="1080" fill="{cor}" opacity="{alpha}"/>')
     return base.replace(rect, rect+img, 1)
+PERFIL='af798e3fd827cbf9f2bd9998191f9db5'

@@ -1,71 +1,24 @@
 :root {
-  --carvao: #1E1B18;
-  --marrom: #2A2420;
-  --areia: #F2EBE0;
-  --claro: #EDE6DA;
-  --cinza: #B8AFA3;
-  --bronze: #D08A4E;
-  --urucum: #A8391F;
-  --mangue: #24503F;
-  --lagoa: #1F5C8A;
+  --berinjela: #2E1C2C;
+  --ameixa: #5C3456;
+  --malva: #8E6585;
+  --lilas: #C9A9C1;
+  --perolado: #F4ECF1;
+  --lodo: #4E4A2A;
+  --oliva: #7D7845;
+  --oliva-claro: #A39D63;
+  --fundo: #E9DFE2;
 }
-body { font-family: 'Poppins', Arial, sans-serif; color: var(--claro); }
-section { padding: 128px; background: var(--marrom); counter-increment: page; display: flex; flex-direction: column; }
-section.carvao { background: var(--carvao); }
-section.claro { background: var(--areia); color: var(--carvao); }
-
-/* títulos com duas espessuras, como no Sertão */
-h1, h2 { font-weight: 300; text-transform: uppercase; line-height: 0.98; margin: 0; color: var(--claro); letter-spacing: -1px; }
-h1 { font-size: 120px; }
-h2 { font-size: 88px; margin-bottom: 40px; }
+body { font-family: 'Poppins', Arial, sans-serif; color: var(--berinjela); }
+section { padding: 0; background: var(--fundo); counter-increment: page; position: relative; overflow: hidden; }
+section.escuro { background: var(--berinjela); color: var(--perolado); }
+.t { position: absolute; margin: 0; }
+h1, h2 { font-weight: 300; line-height: 0.95; margin: 0; letter-spacing: -2px; }
 h1 b, h2 b { font-weight: 800; }
-section.claro h2 { color: var(--carvao); }
-h3 { font-size: 40px; font-weight: 600; line-height: 1.15; margin: 0 0 12px; color: var(--claro); }
-section.claro h3 { color: var(--carvao); }
-p { font-size: 30px; line-height: 1.45; margin: 0; color: var(--cinza); }
-section.claro p { color: #4D453D; }
-.rotulo { font-size: 30px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: var(--bronze); margin-bottom: 20px; }
-section.claro .rotulo { color: var(--urucum); }
-.destaque { color: var(--bronze); font-weight: 600; }
-
-/* foto com cor por cima */
-.foto { position: absolute; top: 0; height: 1080px; object-fit: cover; }
-.tinta { position: absolute; top: 0; height: 1080px; }
-.tinta.urucum { background: linear-gradient(90deg, rgba(168,57,31,0.15), rgba(30,27,24,0.95)); }
-.tinta.urucum-esq { background: linear-gradient(270deg, rgba(168,57,31,0.15), rgba(30,27,24,0.95)); }
-.tinta.lagoa { background: rgba(23,62,94,0.78); }
-.tinta.mangue { background: rgba(26,60,47,0.80); }
-.tinta.escuro { background: rgba(30,27,24,0.72); }
-
-.frente { position: relative; display: flex; flex-direction: column; flex: 1; }
-
-.fundo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-
-/* desenho em linha branca */
-.traco { position: absolute; }
-
-/* colunas e cartões */
-.colunas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 56px; }
-.colunas.quatro { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 36px; }
-.colunas.dois { grid-template-columns: 1fr 1fr; }
-.col { border-top: 3px solid var(--bronze); padding-top: 24px; }
-.col p { font-size: 28px; }
-section.claro .col { border-top-color: var(--urucum); }
-.cartao { background: rgba(237,230,218,0.07); border: 1px solid rgba(237,230,218,0.25); border-radius: 18px; padding: 36px; }
-.cartao p { font-size: 28px; }
-.citacao { font-size: 30px; font-style: italic; color: var(--claro); line-height: 1.35; }
-.credito { font-size: 28px; color: var(--cinza); }
-
-/* linha do tempo com ícones */
-.linha { display: flex; justify-content: space-between; align-items: flex-start; border-top: 2px solid var(--cinza); padding-top: 0; }
-.etapa { width: 440px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.etapa .selo { background: var(--carvao); border: 2px solid var(--claro); border-radius: 40px; padding: 8px 28px; font-size: 24px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--claro); margin-top: -26px; margin-bottom: 20px; }
-.etapa p { font-size: 26px; text-align: center; }
-
-.lista { margin: 0; padding-left: 40px; }
-.lista li { font-size: 34px; line-height: 1.4; color: var(--cinza); margin-bottom: 24px; }
-section.claro .lista li { color: #4D453D; }
-table.t { width: 100%; font-size: 30px; color: var(--claro); }
-
+p { margin: 0; }
+.rotulo { font-size: 30px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; }
 .anim { animation: sobe 700ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
 @keyframes sobe { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.flutua { animation: flutua 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes flutua { from { transform: translateY(-7px) rotate(-2deg); } to { transform: translateY(7px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .flutua, .anim { animation: none; } }

@@ -1,0 +1,231 @@
+import sys, json, os
+sys.path.insert(0, os.path.dirname(__file__))
+from lib import *
+OUT=sys.argv[1]
+notas={}
+import re
+for f in os.listdir(OUT):
+    m=re.search(r'<aside>(.*?)</aside>', open(os.path.join(OUT,f)).read(), re.S)
+    if m: notas[f[:-5]]=m.group(1)
+def salva(id, inner, html, label='', escuro=False, nota=None, trans=''):
+    P[0]=id
+    s=svg(inner(), label)
+    cls=' class="escuro"' if escuro else ''
+    open(f'{OUT}/{id}.html','w').write(f'<section id="{id}"{cls}{trans}>\n{s}\n{html}\n<aside>{nota or notas.get(id,"")}</aside>\n</section>\n')
+def tit(txt, size, cor, extra=''): return f'<h2 style="font-size:{size}px; color:{cor}; {extra}">{txt}</h2>'
+def rot(txt,cor): return f'<p class="rotulo" style="color:{cor};">{txt}</p>'
+def par(txt,size,cor,extra=''): return f'<p style="font-size:{size}px; line-height:1.35; color:{cor}; {extra}">{txt}</p>'
+
+# 1 CAPA
+def capa():
+    return (fundo(FUN,seed=1,n=10)+tile(1150,110,330,860,AME)+at(1315,560,0.95,vestido(1),flut=0)
+            +tile(1520,110,290,400,BER)+at(1640,345,0.62,gramofone(),flut=2)
+            +tile(1520,550,290,420,OLI)+at(1665,790,0.75,sururu_aberto(),flut=4)
+            +at(1500,985,0.55,folhas()))
+salva('cover',capa,
+  T(128,150,960,rot('Publicidade e Propaganda · UNIMA Afya',MAL),i=0)
+ +T(128,215,1000,tit('do mangue<br>alagoano<br><b>ao Grammy Latino</b>',92,BER),i=1)
+ +T(128,530,920,par('uma análise publicitária do processo criativo da estilista <b>Rúbia Safira</b> na produção do vestido feito com cascas de sururu',38,AME),i=2)
+ +T(128,830,980,par('Glória Stephany · Ian Moura · Laura Simões · Nayanne Araújo<br>Orientadora: Prof.ª Esp. Amanda Karla Rocha Silva · Maceió, 2026',28,AME)),
+  'Ilustrações: vestido de cascas de sururu num manequim, gramofone e sururu aberto', trans=' data-transition="fade"',
+  nota=notas.get('cover'))
+
+# 3 OBJETO
+def objeto():
+    return (fundo(BER,False,seed=3)+tile(800,120,560,840,AME)+at(1080,440,1.05,gramofone(),flut=1)
+            +tile(1410,300,400,660,MAL)+at(1610,520,0.95,celular(),flut=3))
+salva('objeto',objeto,
+  T(128,200,600,rot('O objeto',LIL),i=0)
+ +T(128,280,620,tit('um vestido,<br><b>um palco</b>',120,PER),i=1)
+ +T(128,690,600,par('As cascas de sururu costumam virar resíduo. Aqui, viraram vestido.',36,LIL),i=2)
+ +T(850,740,470,par('<b style="font-size:44px;">Joyce Alane</b><br>Grammy Latino 2025<br><span style="font-weight:600;">objeto central</span>',32,PER))
+ +T(1450,740,330,par('<b style="font-size:34px;">Marina Candia</b><br>TikTok Awards 2024<br><span style="font-weight:600;">antecedente (outra peça)</span>',26,PER)),
+  'Ilustrações: gramofone e celular', escuro=True)
+
+# 4 PERGUNTA
+def pergunta():
+    return fundo(AME,False,seed=4)+at(1560,470,1.6,interrog(LIL),flut=1)
+salva('pergunta',pergunta,
+  T(128,140,1200,rot('Pergunta de pesquisa',LIL),i=0)
+ +T(128,220,1180,par('Como a criação e a circulação pública do vestido de cascas de sururu articulam referências ao sururu e à cultura alagoana na comunicação da peça e da <b>marca Saifi</b>?',56,PER,'line-height:1.25; font-weight:300;'),i=1)
+ +T(128,780,1250,par('<b>Objetivos:</b> contextualizar · descrever a peça · examinar como as fontes apresentaram o vestido · interpretar os sentidos',32,LIL),i=2),
+  'Ilustração: ponto de interrogação com uma casca de sururu no lugar do ponto', escuro=True)
+
+# 5 JUSTIFICATIVA
+def just():
+    return (fundo(FUN,seed=5)+tile(128,390,520,440,MAL)+at(388,610,1.05,megafone(),flut=0)
+            +tile(700,390,520,440,OLI)+at(960,610,1.1,folha_ciclo(),flut=2)
+            +tile(1272,390,520,440,AME)+at(1532,650,0.95,farol(),flut=4))
+salva('justificativa',just,
+  T(128,130,1500,tit('por que <b>esta peça?</b>',110,BER),i=0)
+ +T(128,850,520,par('<b>Comunicação</b><br>uma roupa que comunica',34,BER))
+ +T(700,850,520,par('<b>Sustentabilidade</b><br>Fletcher; Grose (2011)',34,BER))
+ +T(1272,850,520,par('<b>Território</b><br>a lagoa e Alagoas',34,BER))
+ +T(128,990,1660,par('Limite: não afirmamos que a peça deu voz às marisqueiras.',28,MAL)),
+  'Ilustrações: megafone, folha com setas de reaproveitamento e farol')
+
+# 6 TEORIA
+def teoria():
+    return (fundo(BER,False,seed=6)+tile(128,330,520,460,AME)+at(388,560,1.15,cabide(),flut=0)
+            +tile(700,330,520,460,LOD)+at(960,580,1.0,espelho(),flut=2)
+            +tile(1272,330,520,460,MAL)+at(1520,560,1.05,chave(),flut=4))
+salva('teoria',teoria,
+  T(128,120,1600,tit('três <b>leituras</b>',110,PER),i=0)
+ +T(128,820,520,par('<b style="font-size:42px;">Barthes</b><br>a moda produz sentido: peça, imagem e texto',30,LIL))
+ +T(700,820,520,par('<b style="font-size:42px;">Hall</b><br>identidade como “celebração móvel”',30,LIL))
+ +T(1272,820,520,par('<b style="font-size:42px;">Eco</b><br>o sentido depende do código e do contexto',30,LIL)),
+  'Ilustrações: cabide com cascas, espelho e chave', escuro=True)
+
+# 7 MÉTODO
+def metodo():
+    return (fundo(FUN,seed=7)+tile(128,120,680,840,LIL)+at(420,700,1.1,jornal(PER,MAL),rot=-8)+at(500,440,1.6,lupa(),flut=1))
+salva('metodo',metodo,
+  T(900,140,900,tit('como <b>fizemos</b>',110,BER),i=0)
+ +T(900,330,900,'<div style="display:flex; gap:16px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:40px; padding:10px 30px; font-size:32px; font-weight:600;">{w}</span>' for w,c in (('qualitativa',AME),('exploratória',MAL),('descritiva',OLI)))+'</div>'+par('Gil (2008)',28,MAL,'margin-top:14px;'),i=1)
+ +T(900,560,900,par('<b>Análise documental</b><br>matérias, fotos e posts',38,BER),i=2)
+ +T(900,740,900,par('<b>Entrevista com Rúbia Safira</b><br>18 perguntas, por escrito, 02/12/2026',38,BER),i=3),
+  'Ilustração: lupa sobre um jornal')
+
+# 8 CORPUS
+def corpus():
+    o=fundo(LOD,False,seed=8)
+    itens=[(balao(LIL,AME),AME),(celular(),LIL),(jornal(PER,MAL),MAL),(jornal(PER,OLI),AME),(gramofone(),BER)]
+    for k,(ic,c) in enumerate(itens):
+        x=128+k*340; o+=tile(x,300,300,420,c)+at(x+150+(30 if k==4 else 0),520,0.85 if k!=4 else 0.62,ic,flut=k)
+    return o
+cap=['<b>Entrevista</b><br>2 dez. 2026','<b>Instagram</b><br>@marinajhc + @saifii.br<br>17 dez. 2024','<b>Gshow</b><br>14 nov. 2025','<b>TNH1</b><br>14 nov. 2025','<b>Latin Grammy</b><br>2025']
+salva('corpus',corpus,
+  T(128,120,1600,tit('o <b>corpus</b>',110,PER),i=0)
+ +''.join(T(128+k*340,750,300,par(c,28,PER)) for k,c in enumerate(cap)),
+  'Ilustrações: balão de fala, celular, dois jornais e gramofone', escuro=True)
+
+# 9 PEÇA
+def peca():
+    return (fundo(FUN,seed=9)+tile(128,420,400,520,LIL)+at(328,720,1.2,balde(),flut=0)
+            +f'<path d="M420 400 C 470 260 560 240 640 280" fill="none" stroke="{MAL}" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round"/><path d="M626 254 L 664 288 L 616 300 Z" fill="{MAL}"/>'
+            +tile(660,110,400,860,AME)+at(860,560,1.0,vestido(2),flut=2))
+salva('peca',peca,
+  T(128,110,520,tit('do balde<br><b>ao Grammy</b>',66,BER),i=0)
+ +T(1140,120,660,par('<b style="font-size:120px; line-height:1;">7 dias</b><br>de produção',36,AME),i=1)
+ +T(1140,360,660,par('<b style="font-size:120px; line-height:1;">3 dias</b><br>colando casca por casca',36,AME),i=2)
+ +T(1140,600,660,par('<b style="font-size:72px; line-height:1.1;">guarda-chuva</b><br>a inspiração do design',36,AME),i=3)
+ +T(1140,830,660,par('Cascas de Fernão Velho, vindas de dona Cláudia, marisqueira do Vergel · tecido zibeline (Safira, 2026)',26,MAL)),
+  'Ilustrações: balde cheio de cascas e o vestido de cascas no manequim')
+
+# 10 SIGNO
+def signo():
+    o=fundo(AME,False,seed=10)
+    for k,(ic,s,c) in enumerate(((balde(7),0.9,LIL),(maquina(),0.85,MAL),(gramofone(),0.62,BER))):
+        x=128+k*580; o+=tile(x,260,480,420,c)+at(x+240+(40 if k==2 else 0),480,s,ic,flut=k*2)
+        if k<2: o+=f'<path d="M{x+500} 470 L {x+560} 470" stroke="{LIL}" stroke-width="10" stroke-linecap="round"/><path d="M{x+552} 450 L {x+574} 470 L {x+552} 490 Z" fill="{LIL}"/>'
+    return o+tile(128,830,130,170,LIL,24)+at(193,915,0.5,ampulheta())
+salva('signo',signo,
+  T(128,100,1600,tit('o sururu como <b>signo</b>',100,PER),i=0)
+ +''.join(T(128+k*580,700,480,par(f'<b>{a}</b>',40,PER,'text-align:center;')) for k,a in enumerate(('descarte','criação','tapete vermelho')))
+ +T(300,850,1450,par('O primeiro vestido da Rúbia, em forma de <b>ampulheta</b>, falava do tempo de trabalho das marisqueiras (Eco, 2009).',32,LIL)),
+  'Linha do tempo ilustrada: balde de cascas, máquina de costura e gramofone; ampulheta', escuro=True)
+
+# 11 ORIGEM
+def origem():
+    o=fundo(MAL,False,seed=11)
+    for k,(ic,s,c) in enumerate(((maquina(),0.62,LIL),(megafone(),0.7,AME),(balde(9),0.62,LIL),(casa(),0.7,AME))):
+        x=128+k*430; o+=tile(x,560,390,300,c)+at(x+195,710,s,ic,flut=k*1.5)
+    return o
+salva('origem',origem,
+  T(128,90,1700,par('a história que a marca conta',44,PER),i=0)
+ +T(115,150,1700,'<h1 style="font-size:300px; font-weight:800; color:#F4ECF1; letter-spacing:4px; line-height:1;">ORIGEM</h1>',i=1)
+ +''.join(T(128+k*430,880,390,par(c,28,PER)) for k,c in enumerate(('a avó costurando “na sua máquina de ferro”','o vendedor gritando “SURURU DO CAPOTE”','os baldes de cascas em Fernão Velho','“uma menina do tabuleiro dos Martins que cria no seu quarto”'))),
+  'Ilustrações: máquina de costura, megafone, balde de cascas e casa', trans=' data-transition="fade"')
+
+# 12 MACEIÓ
+def maceio():
+    return (fundo(BER,False,seed=12,n=8)+tile(1060,90,760,900,AME)
+            +f'<clipPath id="{pid("cm")}"><rect x="1060" y="90" width="760" height="900" rx="34"/></clipPath><g clip-path="url(#{pid("cm")})">'
+            +at(1440,880,1,ondas(900,MAL,LIL))+'</g>'
+            +at(1440,640,1.15,farol())+at(1170,900,1,coqueiro(320),flut=1)+at(1700,890,0.8,coqueiro(300),flut=3)
+            +f'<g class="flutua">{mus(1300,905,24,-90,BER,LIL,3)}</g>')
+salva('maceio',maceio,
+  T(128,250,860,rot('Lagoa Mundaú · Ponta Verde',LIL),i=0)
+ +T(128,330,860,tit('maceió<br><b>não é só<br>praia</b>',140,PER),i=1)
+ +T(128,800,860,par('“a lagoa que banha nossa cidade também tem história”',40,PER,'font-style:italic;'),i=2)
+ +T(128,920,860,par('Rúbia Safira, 2026',30,LIL)),
+  'Ilustração: farol da Ponta Verde, coqueiros e ondas da lagoa', escuro=True)
+
+# 13 VOZES
+def vozes():
+    o=fundo(FUN,seed=13)
+    for k,(x,y,c) in enumerate(((128,300,AME),(980,300,MAL),(128,640,OLI),(980,640,BER))):
+        o+=f'<path d="M{x} {y+20} Q {x} {y} {x+20} {y} L {x+792} {y} Q {x+812} {y} {x+812} {y+20} L {x+812} {y+270} Q {x+812} {y+290} {x+792} {y+290} L {x+120} {y+290} L {x+70} {y+330} L {x+80} {y+290} L {x+20} {y+290} Q {x} {y+290} {x} {y+270} Z" fill="{c}"/>'
+    return o
+falas=[('Rúbia · criadora','“Evidenciar o trabalho de mulheres que usam a pesca do Sururu como sua principal fonte de renda”','trabalho'),
+       ('Marina · vestiu','“nosso patrimônio imaterial de Alagoas”','patrimônio'),
+       ('Gshow · nacional','“Apoia as marisqueiras de Alagoas”','apoio'),
+       ('TNH1 · local','“estilista alagoana ganha destaque no Grammy Latino”','reconhecimento')]
+salva('vozes',vozes,
+  T(128,110,1700,tit('uma peça, <b>quatro vozes</b>',100,BER),i=0)
+ +''.join(T(x+40,y+30,730,par(f'<span style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:{LIL};">{q}</span><br>{f}<br><b style="font-size:40px;">{s}</b>',30,PER,'line-height:1.3;')) for (x,y),(q,f,s) in zip(((128,300),(980,300),(128,640),(980,640)),falas))
+ +T(128,1000,1700,par('Como numa campanha, mas <b>sem planejamento da marca</b>. As marisqueiras não participaram da criação.',28,AME)),
+  'Quatro balões de fala coloridos')
+
+# 14 CIRCULAÇÃO
+def circ():
+    o=fundo(LOD,False,seed=14)
+    o+=f'<path d="M300 760 C 600 820 760 660 900 620 C 1100 560 1300 380 1580 330" fill="none" stroke="{OL2}" stroke-width="10" stroke-dasharray="4 24" stroke-linecap="round"/>'
+    o+=at(300,700,1,pin(LIL,BER),flut=0)+at(900,560,1,pin(MAL,PER),flut=2)+at(1580,270,1,pin(PER,AME),flut=4)
+    o+=at(150,700,0.4,sururu_aberto(),flut=1)+at(1040,400,0.45,celular(),flut=3)+at(1720,680,0.45,gramofone(),flut=5)
+    return o
+salva('circulacao',circ,
+  T(128,100,900,tit('da lagoa<br><b>para o mundo</b>',100,PER),i=0)
+ +T(230,800,420,par('<b style="font-size:42px;">Maceió</b><br>Fernão Velho, Vergel e a Lagoa Mundaú',28,PER))
+ +T(840,660,440,par('<b style="font-size:42px;">São Paulo</b><br>17 dez. 2024 · Marina Candia no TikTok Awards',28,PER))
+ +T(1240,390,560,par('<b style="font-size:42px;">Las Vegas</b><br>nov. 2025 · Joyce Alane no Grammy Latino',28,PER,'text-align:right;'))
+ +T(1000,960,820,par('São peças diferentes, unidas numa história de trajetória.',26,OL2,'text-align:right;')),
+  'Mapa ilustrado com três pinos: Maceió, São Paulo e Las Vegas', escuro=True)
+
+# 15 RESULTADOS
+def result():
+    o=fundo(FUN,seed=15)
+    for k,(ic,s,c) in enumerate(((balde(11),0.8,LIL),(balao(LIL,AME),0.95,MAL),(casa(),0.95,OLI))):
+        x=128+k*572; o+=tile(x,330,520,400,c)+at(x+260,540,s,ic,flut=k*2)
+        o+=f'<circle cx="{x+60}" cy="{330+60}" r="44" fill="{BER}"/>'
+    return o
+salva('resultados',result,
+  T(128,110,1600,tit('o que <b>encontramos</b>',110,BER),i=0)
+ +''.join(T(128+k*572+60-44,330+60-26,88,par(f'<b>{k+1}</b>',38,PER,'text-align:center;')) for k in range(3))
+ +''.join(T(128+k*572,760,520,par(c,34,BER)) for k,c in enumerate(('a casca sai do <b>descarte</b> para a <b>moda</b>','cada voz dá um <b>sentido diferente</b>','a história de origem funciona como <b>narrativa de marca</b>'))),
+  'Três blocos ilustrados: balde de cascas, balão de fala e casa')
+
+# 16 LIMITES
+def limites():
+    o=fundo(AME,False,seed=16)+tile(1180,150,620,780,MAL)+at(1490,520,1.5,lupa(),flut=1)
+    for k in range(3): o+=mus(175,410+k*170,26,30,LIL,PER,3)
+    return o
+salva('limites',limites,
+  T(128,130,1000,tit('os <b>limites</b>',110,PER),i=0)
+ +''.join(T(240,375+k*170,900,par(c,40,PER),i=k+1) for k,c in enumerate(('não ouvimos marisqueiras nem público','sem dados de vendas ou de redes','entrevista por escrito')))
+ +T(128,920,1000,par('Por isso, não afirmamos impacto nem recepção.',30,LIL)),
+  'Ilustração: lupa', escuro=True)
+
+# 17 CONCLUSÃO
+def concl():
+    return fundo(BER,False,seed=17)+tile(1240,140,580,800,AME)+at(1530,600,1.6,sururu_aberto(),flut=0)+at(1300,880,0.5,folhas(),flut=3)
+salva('conclusao',concl,
+  T(128,140,1000,rot('Considerações finais',LIL),i=0)
+ +T(128,230,1060,par('a peça transforma um resíduo da lagoa em <b style="font-weight:800;">matéria de moda</b>',76,PER,'line-height:1.1; font-weight:300;'),i=1)
+ +T(128,640,1000,par('e é a história contada em torno dela que dá valor à criação.',40,LIL),i=2)
+ +T(128,880,1000,par('Estudo futuro: ouvir as marisqueiras.',30,LIL)),
+  'Ilustração: sururu aberto', escuro=True)
+
+# 18 FIM
+def fim():
+    return (fundo(FUN,seed=18)+tile(1260,110,260,360,MAL)+at(1390,300,0.55,megafone(),flut=0)
+            +tile(1560,110,260,560,AME)+at(1690,400,0.55,vestido(4),flut=2)
+            +tile(1260,510,260,460,OLI)+at(1390,760,0.5,sururu_aberto(),flut=4)
+            +tile(1560,710,260,260,LIL)+at(1690,860,0.45,balde(13),flut=1))
+salva('fim',fim,
+  T(128,140,1000,rot('Obrigado',MAL),i=0)
+ +T(128,220,1080,tit('perguntas<b>?</b>',190,BER),i=1)
+ +T(128,640,1080,par('Glória Stephany · Ian Moura · Laura Simões · Nayanne Araújo',32,BER,'font-weight:600;'))
+ +T(128,720,1080,par('Orientadora: Prof.ª Esp. Amanda Karla Rocha Silva<br>Banca: Prof. Dr. Leonardo Fireman de Castro Silva · Prof.ª Dra. Maria Rachel Fiuza',28,AME)),
+  'Mosaico de ilustrações: megafone, vestido, sururu aberto e balde')
+print('ok')

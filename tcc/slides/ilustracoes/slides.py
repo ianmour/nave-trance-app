@@ -156,10 +156,11 @@ def origem():
         x=128+k*430; o+=tile(x,560,390,300,c)+at(x+195,710,s,ic,flut=k*1.5)
     return o+foto(1418,90,390,770,RUBIA,34,'xMidYMid')
 salva('origem',origem,
-  T(128,90,1700,par('a história que a marca conta',44,PER),i=0)
+  T(128,90,1250,par('a história que a marca conta · <i>storytelling</i> de marca',44,PER),i=0)
  +T(115,150,1700,'<h1 style="font-size:300px; font-weight:800; color:#F4ECF1; letter-spacing:4px; line-height:1;">ORIGEM</h1>',i=1)
  +''.join(T(128+k*430,880,390,par(c,28,PER)) for k,c in enumerate(('a avó costurando “na sua máquina de ferro”','o vendedor gritando “SURURU DO CAPOTE”','os baldes de cascas em Fernão Velho','“uma menina do tabuleiro dos Martins que cria no seu quarto”<br><span style="font-size:20px;">Foto: Instagram @rubiasafiraa (2025)</span>'))),
-  'Ilustrações de máquina de costura, megafone e balde; foto da estilista Rúbia Safira', trans=' data-transition="fade"')
+  'Ilustrações de máquina de costura, megafone e balde; foto da estilista Rúbia Safira', trans=' data-transition="fade"',
+  nota=notas.get('origem','')+' Em termos publicitários, é um storytelling de marca: em vez de falar só do produto, a comunicação conta uma história com personagens, lugar e propósito.')
 
 # 12 MACEIÓ
 def maceio():
@@ -207,8 +208,9 @@ salva('circulacao',circ,
  +T(840,660,440,par('<b style="font-size:42px;">São Paulo</b><br>17 dez. 2024 · Marina Candia no TikTok Awards',28,PER))
  +T(1240,390,560,par('<b style="font-size:42px;">Las Vegas</b><br>nov. 2025 · Joyce Alane no Grammy Latino',28,PER,'text-align:right;'))
  +T(128,1000,800,par('Fotos: Instagram @rubiasafiraa (2025) · @marinajhc e @saifii.br (2024) · Gshow (2025)',18,OL2))
- +T(1000,960,820,par('São peças diferentes, unidas numa história de trajetória.',26,OL2,'text-align:right;')),
-  'Mapa ilustrado com três pinos: Maceió, São Paulo e Las Vegas', escuro=True)
+ +T(960,940,860,par('Mídia espontânea: a marca saiu na imprensa sem pagar anúncio. Quem veste funciona como vitrine.',26,PER,'text-align:right;')),
+  'Mapa ilustrado com três pinos: Maceió, São Paulo e Las Vegas', escuro=True,
+  nota=notas.get('circulacao','')+' Do ponto de vista publicitário, é mídia espontânea: a marca ganhou espaço na imprensa sem comprar anúncio. E quem veste a peça funciona como vitrine da marca, parecido com influenciadores, embora a gente não saiba se houve acordo comercial.')
 
 # 15 RESULTADOS
 def result():
@@ -222,7 +224,7 @@ salva('resultados',result,
 T(1272,1000,520,par('Foto: Instagram @rubiasafiraa (2025)',18,MAL))
  +  T(128,110,1600,tit('o que <b>encontramos</b>',110,BER),i=0)
  +''.join(T(128+k*572+60-44,330+60-26,88,par(f'<b>{k+1}</b>',38,PER,'text-align:center;')) for k in range(3))
- +''.join(T(128+k*572,760,520,par(c,34,BER)) for k,c in enumerate(('a casca sai do <b>descarte</b> para a <b>moda</b>','cada voz dá um <b>sentido diferente</b>','a história de origem funciona como <b>narrativa de marca</b>'))),
+ +''.join(T(128+k*572,760,520,par(c,34,BER)) for k,c in enumerate(('a casca sai do <b>descarte</b> para a <b>moda</b>','cada voz dá um <b>sentido diferente</b>','a história de origem funciona como <b><i>storytelling</i> de marca</b>'))),
   'Balde de cascas, balão de fala e foto da estilista')
 
 # 16 LIMITES
@@ -245,7 +247,8 @@ salva('conclusao',concl,
  +T(128,230,1060,par('a peça transforma um resíduo da lagoa em <b style="font-weight:800;">matéria de moda</b>',76,PER,'line-height:1.1; font-weight:300;'),i=1)
  +T(128,640,1000,par('e é a história contada em torno dela que dá valor à criação.',40,LIL),i=2)
  +T(1240,950,580,par('Foto: Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
- +T(128,880,1000,par('Estudo futuro: ouvir as marisqueiras.',30,LIL)),
+ +T(128,790,1000,par('Publicidade não é só anúncio pago: é também a construção de imagem e de sentido em torno de uma marca.',30,PER))
+ +T(128,920,1000,par('Estudo futuro: ouvir as marisqueiras.',30,LIL)),
   'Ilustração: sururu aberto', escuro=True)
 
 # 18 FIM

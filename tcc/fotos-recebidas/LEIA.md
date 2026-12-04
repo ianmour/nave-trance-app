@@ -1,0 +1,18 @@
+# Fotos recebidas em 04/12/2026 (para o vídeo de abertura e, se precisar, slides)
+
+ATENÇÃO: antes de usar qualquer foto, anotar de onde ela veio (site/perfil) e o crédito do fotógrafo.
+
+| Arquivo | O que mostra | Crédito |
+|---|---|---|
+| foto-01 | Marisqueiras de touca separando sururu numa bancada (camisa de cooperativa) | a confirmar |
+| foto-02 | Mãos da Joyce no vestido (detalhe das cascas) | Gshow (2025), Divulgação/@mariapaulafreire — já usada na monografia |
+| foto-03 | Detalhe do vestido com brincos | provável mesma sessão do Gshow — a confirmar |
+| foto-04 | Joyce de perfil com o vestido | provável mesma sessão do Gshow — a confirmar |
+| foto-05 | Marisqueira descascando sururu sentada | a confirmar |
+| foto-06 | Mãos descascando sururu (fundo verde) | a confirmar |
+| foto-07 | Mãos sujas abrindo sururu (close) | a confirmar |
+| foto-08 | Mãos tirando sururu da água ao pôr do sol | a confirmar |
+| foto-09 | Mulher descascando sururu (post 3/4) | a confirmar |
+| foto-10 | Lagoa com estacas e nuvens | marca d'água IPCI Maceió — confirmar o link |
+| foto-11 | Canoas na beira da lagoa (post 4/4) | a confirmar |
+| foto-12 | Mulher e pescador com canoa e balde de sururu | a confirmar |

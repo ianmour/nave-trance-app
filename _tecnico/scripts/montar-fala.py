@@ -22,7 +22,7 @@ for t in T:
     i0, i1 = int((s - a) * 100), min(len(db) - 1, int((e - a) * 100))
     on = next(i for i in range(i0, i1) if forte[i:i + 3].all()); k = on
     while k > i0 - 10 and fraco[k - 1] and on - k < 12: k -= 1
-    ini = k - 4
+    ini = i0 if duro else k - 4   # "duro": começa exatamente no ponto marcado
     off = max(i for i in range(i0, i1) if forte[max(0, i - 2):i + 1].all()); k = ult = off
     while k < min(len(db) - 1, i1 + (2 if duro else 30)) and k - ult <= 15:
         k += 1

@@ -100,7 +100,7 @@ _itens=[('Pesquisa bibliográfica','Barthes · Hall · Eco · Gil'),
  ('Análise documental','matérias, fotos e posts'),
  ('Levantamento em portais','Gshow · TNH1 · Latin Grammy'),
  ('Análise de redes sociais','perfis @saifii.br e @rubiasafiraa'),
- ('Entrevista semiestruturada','com a estilista Rúbia Safira'),
+ ('Entrevista','com a estilista Rúbia Safira'),
  ('Checagem de fontes','datas, créditos e links'),
  ('TCCs de referência','trabalhos aprovados do curso')]
 salva('metodo',metodo,

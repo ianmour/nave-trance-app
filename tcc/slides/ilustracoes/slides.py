@@ -358,4 +358,37 @@ salva('portavoz',portavoz,
   'Print do perfil da estilista e dois blocos sobre a criadora como porta-voz da marca',
   nota='Na bio, a Rúbia se apresenta como estilista, artesã e produtora de moda e diretora criativa da marca. O perfil dela e o da Saifi deixam fixados os mesmos posts, do Grammy e das cascas, o que mostra uma comunicação coordenada. Os destaques reúnem Grammy, Na mídia e TikTok Awards, como um portfólio. Para a publicidade, isso é personal branding: a marca se apoia na figura de quem cria.')
 
+# ===== ROTEIRO E DIVISÓRIAS POR PESSOA =====
+from falas import PARTES, FALAS
+CORP=[AME,OLI,MAL,BER]
+ICP=[lambda: megafone(), lambda: livros(), lambda: maquina(), lambda: gramofone()]
+def roteiro():
+    o=fundo(FUN,seed=30)
+    for k in range(4):
+        x=128+k*420; o+=tile(x,330,380,560,CORP[k])+at(x+190,520,0.55,ICP[k](),flut=k*1.5)
+    return o
+salva('roteiro',roteiro,
+  T(128,110,1600,tit('como vamos <b>apresentar</b>',100,BER),i=0)
+ +''.join(T(128+k*420+30,650,320,par(f'<b style="font-size:60px; line-height:1;">0{k+1}</b><br><b style="font-size:32px;">{t}</b><br>{n}',26,PER,'line-height:1.35;'),i=k+1) for k,(n,t,d,ids) in enumerate(PARTES))
+ +T(128,940,1600,par('Quatro partes, cerca de 5 minutos cada.',28,MAL)),
+  'Quatro blocos com as partes da apresentação e quem apresenta cada uma')
+def divisoria(k):
+    n,t,d,ids=PARTES[k]; cor=CORP[k]
+    def f():
+        return fundo(cor,False,seed=40+k)+tile(1180,180,620,720,PER if k!=3 else AME)+at(1490,540,1.3,ICP[k](),flut=1)
+    salva(f'parte{k+1}',f,
+      T(128,170,1000,par(f'parte 0{k+1}',34,PER,'letter-spacing:8px; text-transform:uppercase; font-weight:600;'),i=0)
+     +T(110,230,1000,f'<h1 style="font-size:300px; font-weight:800; color:{PER}; line-height:1; letter-spacing:-6px;">0{k+1}</h1>',i=1)
+     +T(128,560,1000,tit(['','<b>teoria</b> e método','a <b>peça</b> e a <b>marca</b>','<b>circulação</b> e resultados'][k],84,PER),i=2)
+     +T(128,770,1000,par(d,32,LIL if cor!=MAL else PER),i=3)
+     +T(128,880,1000,par(f'<b>{n}</b>',40,PER),i=4),
+      f'Abertura da parte {k+1}: {t}, com {n}', escuro=True, trans=' data-transition="fade"')
+for k in (1,2,3): divisoria(k)
+# falas completas nas anotações
+import re as _re
+for _id,_txt in FALAS.items():
+    _p=f'{OUT}/{_id}.html'
+    if os.path.exists(_p):
+        _h=open(_p).read(); _h=_re.sub(r'<aside>.*?</aside>','<aside>'+_txt.replace('\\','\\\\')+'</aside>',_h,flags=_re.S); open(_p,'w').write(_h)
+
 print('ok')

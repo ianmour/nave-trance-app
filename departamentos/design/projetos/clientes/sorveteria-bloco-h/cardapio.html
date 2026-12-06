@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Sorveteria (Bloco H · Pedro Teixeira 1) — cardápio refeito, cores da marca: rosa, chocolate, creme, amarelo. Post 1080x1350. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --rosa:#E8337E; --rosa-claro:#F9D3E3; --choco:#4A2418; --creme:#FFF6EA; --amarelo:#FFD83A; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1080px; height:1350px; background:var(--rosa-claro); font-family:'DM Sans', sans-serif; color:var(--choco); position:relative; overflow:hidden; }
+  .calda { position:absolute; left:0; top:0; width:1080px; height:150px; }
+  .topo { position:absolute; left:0; right:0; top:150px; text-align:center; }
+  .titulo { font-family:'Fredoka'; font-weight:700; font-size:150px; line-height:.9; color:var(--choco); letter-spacing:-.01em; }
+  .sub { font-family:'Fredoka'; font-weight:600; font-size:44px; color:var(--rosa); margin-top:6px; }
+  .frase { font-size:24px; font-weight:500; margin-top:14px; opacity:.8; }
+  .secao { position:absolute; left:60px; right:60px; }
+  .rot { display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+  .rot span { font-family:'Fredoka'; font-weight:700; font-size:30px; letter-spacing:.18em; color:var(--rosa); }
+  .rot i { flex:1; height:3px; background:var(--rosa); opacity:.35; border-radius:2px; }
+  .linha { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; }
+  .card { background:var(--creme); border-radius:28px; height:300px; position:relative; box-shadow:0 10px 0 rgba(74,36,24,.10); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:0 16px 22px; }
+  .card .img { position:absolute; left:0; right:0; top:18px; height:150px; display:flex; align-items:center; justify-content:center; }
+  .card .img img { max-width:86%; max-height:150px; filter:drop-shadow(0 8px 10px rgba(74,36,24,.22)); }
+  .nome { font-family:'Fredoka'; font-weight:600; font-size:30px; line-height:1.05; text-align:center; }
+  .preco { margin-top:12px; background:var(--amarelo); border-radius:999px; padding:6px 26px 8px; font-family:'Fredoka'; font-weight:700; font-size:52px; line-height:1; color:var(--choco); display:flex; align-items:baseline; gap:6px; }
+  .preco small { font-size:26px; font-weight:600; }
+  .rodape { position:absolute; left:0; right:0; bottom:0; height:150px; background:var(--choco); color:var(--creme); display:flex; align-items:center; justify-content:space-between; padding:0 60px; }
+  .local { display:flex; align-items:center; gap:22px; }
+  .local p { font-size:24px; font-weight:500; opacity:.8; }
+  .local b { display:block; font-family:'Fredoka'; font-weight:700; font-size:46px; line-height:1.05; color:var(--amarelo); opacity:1; }
+  .venha { font-family:'Fredoka'; font-weight:600; font-size:32px; text-align:right; line-height:1.1; color:var(--rosa-claro); }
+</style>
+</head>
+<body>
+  <svg class="calda" viewBox="0 0 1080 150" preserveAspectRatio="none" aria-label="calda de chocolate escorrendo">
+    <path fill="#4A2418" d="M0 0 H1080 V62 C1060 62 1052 78 1052 96 C1052 118 1034 124 1024 108 C1014 92 1018 70 994 66 C966 62 962 86 958 104 C954 128 930 132 926 106 C922 76 900 64 870 70 C846 74 846 96 842 112 C838 140 812 140 808 114 C804 86 790 64 760 70 C730 76 734 100 728 84 C720 64 690 60 668 72 C650 82 654 108 648 126 C642 146 616 144 612 122 C608 96 600 70 570 70 C540 70 538 92 532 82 C522 64 494 62 472 74 C452 86 458 110 450 104 C440 94 430 70 404 70 C376 70 372 98 368 118 C364 140 338 140 334 116 C330 90 318 66 290 68 C262 70 262 92 254 82 C244 68 220 62 196 72 C176 80 180 104 172 122 C164 140 140 136 138 112 C136 88 122 64 94 66 C66 68 66 90 58 80 C48 66 24 60 0 66 Z"/>
+  </svg>
+
+  <div class="topo">
+    <div class="titulo">Sorvetes</div>
+    <div class="sub">sabor que refresca!</div>
+    <div class="frase">Qualidade, cremosidade e muito sabor em cada colherada</div>
+  </div>
+
+  <div class="secao" style="top:440px">
+    <div class="rot"><i></i><span>POTES</span><i></i></div>
+    <div class="linha">
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/pote-1l.png" alt=""></div><div class="nome">1 litro</div><div class="preco"><small>R$</small>15,00</div></div>
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/pote-350.png" alt=""></div><div class="nome">350 ml</div><div class="preco"><small>R$</small>6,50</div></div>
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/pote-150.png" alt=""></div><div class="nome">150 ml</div><div class="preco"><small>R$</small>3,50</div></div>
+    </div>
+  </div>
+
+  <div class="secao" style="top:820px">
+    <div class="rot"><i></i><span>PICOLÉS</span><i></i></div>
+    <div class="linha">
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/picole-cobertura.png" alt=""></div><div class="nome">De cobertura</div><div class="preco"><small>R$</small>4,50</div></div>
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/picole-tradicional.png" alt=""></div><div class="nome">Tradicional</div><div class="preco"><small>R$</small>2,50</div></div>
+      <div class="card"><div class="img"><img src="../../../entregas/sorveteria/picole-rolinho.png" alt=""></div><div class="nome">Rolinho</div><div class="preco"><small>R$</small>1,00</div></div>
+    </div>
+  </div>
+
+  <div class="rodape">
+    <div class="local">
+      <svg width="54" height="70" viewBox="0 0 54 70" aria-label="ícone de localização"><path d="M27 2 C13 2 3 12 3 26 C3 44 27 68 27 68 C27 68 51 44 51 26 C51 12 41 2 27 2 Z" fill="#E8337E"/><circle cx="27" cy="26" r="9" fill="#FFF6EA"/></svg>
+      <div><p>Estamos no</p><b>Bloco H · Pedro Teixeira 1</b></div>
+    </div>
+    <div class="venha">Venha se<br>deliciar!</div>
+  </div>
+</body>
+</html>

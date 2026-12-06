@@ -94,14 +94,20 @@ salva('teoria',teoria,
 
 # 7 MÉTODO
 def metodo():
-    return (fundo(FUN,seed=7)+tile(128,120,680,840,LIL)+at(420,700,1.1,jornal(PER,MAL),rot=-8)+at(500,440,1.6,lupa(),flut=1)+foto(1560,700,230,280,RUBIA,24))
+    return (fundo(FUN,seed=7)+tile(128,120,560,840,LIL)+at(380,720,1.0,jornal(PER,MAL),rot=-8)+at(430,450,1.45,lupa(),flut=1))
+_itens=[('Pesquisa bibliográfica','Barthes · Hall · Eco · Gil'),
+ ('Consulta ao acervo','biblioteca do UNIMA Afya'),
+ ('Análise documental','matérias, fotos e posts'),
+ ('Levantamento em portais','Gshow · TNH1 · Latin Grammy'),
+ ('Análise de redes sociais','perfis @saifii.br e @rubiasafiraa'),
+ ('Entrevista semiestruturada','com a estilista Rúbia Safira'),
+ ('Checagem de fontes','datas, créditos e links'),
+ ('TCCs de referência','trabalhos aprovados do curso')]
 salva('metodo',metodo,
-T(1560,985,300,par('Foto: Instagram @rubiasafiraa (2025)',18,MAL))
- +  T(900,140,900,tit('como <b>fizemos</b>',110,BER),i=0)
- +T(900,330,900,'<div style="display:flex; gap:16px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:40px; padding:10px 30px; font-size:32px; font-weight:600;">{w}</span>' for w,c in (('qualitativa',AME),('exploratória',MAL),('descritiva',OLI)))+'</div>'+par('Gil (2008)',28,MAL,'margin-top:14px;'),i=1)
- +T(900,560,900,par('<b>Análise documental</b><br>matérias, fotos e posts',38,BER),i=2)
- +T(900,740,620,par('<b>Entrevista com Rúbia Safira</b><br>18 perguntas, por escrito, 02/12/2026',38,BER),i=3),
-  'Ilustração: lupa sobre um jornal; foto da estilista')
+  T(760,110,1040,tit('como <b>fizemos</b>',100,BER),i=0)
+ +T(760,250,1040,'<div style="display:flex; gap:14px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:40px; padding:8px 26px; font-size:28px; font-weight:600;">{w}</span>' for w,c in (('qualitativa',AME),('exploratória',MAL),('descritiva',OLI)))+'</div>'+par('Gil (2008)',24,MAL,'margin-top:10px;'),i=1)
+ +T(760,400,1040,'<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 26px;">'+''.join(f'<div style="background:{[AME,MAL,OLI,BER][k%4]}; border-radius:22px; padding:16px 22px;"><div style="font-size:29px; font-weight:700; color:{PER}; line-height:1.15;">{t}</div><div style="font-size:21px; color:{PER}; opacity:0.85; margin-top:4px;">{d}</div></div>' for k,(t,d) in enumerate(_itens))+'</div>',i=2),
+  'Ilustração: lupa sobre um jornal; oito procedimentos da pesquisa')
 
 # 8 CORPUS
 def corpus():

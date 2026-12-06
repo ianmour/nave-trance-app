@@ -101,12 +101,11 @@ _itens=[('Pesquisa bibliográfica','Barthes · Hall · Eco · Gil'),
  ('Levantamento em portais','Gshow · TNH1 · Latin Grammy'),
  ('Análise de redes sociais','perfis @saifii.br e @rubiasafiraa'),
  ('Entrevista','com a estilista Rúbia Safira'),
- ('Checagem de fontes','datas, créditos e links'),
- ('TCCs de referência','trabalhos aprovados do curso')]
+ ('Checagem de fontes','datas, créditos e links')]
 salva('metodo',metodo,
   T(760,110,1040,tit('como <b>fizemos</b>',100,BER),i=0)
  +T(760,250,1040,'<div style="display:flex; gap:14px; flex-wrap:wrap;">'+''.join(f'<span style="background:{c}; color:{PER}; border-radius:40px; padding:8px 26px; font-size:28px; font-weight:600;">{w}</span>' for w,c in (('qualitativa',AME),('exploratória',MAL),('descritiva',OLI)))+'</div>'+par('Gil (2008)',24,MAL,'margin-top:10px;'),i=1)
- +T(760,400,1040,'<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 26px;">'+''.join(f'<div style="background:{[AME,MAL,OLI,BER][k%4]}; border-radius:22px; padding:16px 22px;"><div style="font-size:29px; font-weight:700; color:{PER}; line-height:1.15;">{t}</div><div style="font-size:21px; color:{PER}; opacity:0.85; margin-top:4px;">{d}</div></div>' for k,(t,d) in enumerate(_itens))+'</div>',i=2),
+ +T(760,400,1040,'<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 26px;">'+''.join(f'<div style="background:{[AME,MAL,OLI,BER][k%4]}; border-radius:22px; padding:16px 22px;{" grid-column:span 2;" if k==6 else ""}"><div style="font-size:29px; font-weight:700; color:{PER}; line-height:1.15;">{t}</div><div style="font-size:21px; color:{PER}; opacity:0.85; margin-top:4px;">{d}</div></div>' for k,(t,d) in enumerate(_itens))+'</div>',i=2),
   'Ilustração: lupa sobre um jornal; oito procedimentos da pesquisa')
 
 # 8 CORPUS

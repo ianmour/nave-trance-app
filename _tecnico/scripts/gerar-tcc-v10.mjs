@@ -73,8 +73,8 @@ plano("p3d", "assets/img/maquina2.jpg", 26.4, 30.2, [1.12, 1.32, 30, -40, 0, 0],
 html += `      <div id="costura" class="clip grande" data-start="24.200" data-duration="2.200" data-track-index="${trilha++}">costura</div>\n`;
 A(`tl.fromTo("#costura", { opacity: 0, scale: 1.08, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 24.2);`);
 A(`tl.to("#costura", { opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, 26.05);`);
-som("maquina.mp3", 19.2, 5.0, 0.7, { ini: 3, fi: 0.15, fo: 0.2 });
-som("maquina.mp3", 26.4, 3.9, 0.7, { ini: 9, fi: 0.1, fo: 0.3 });
+som("maquina.mp3", 19.2, 5.0, 0.18, { ini: 3, fi: 0.15, fo: 0.2 });
+som("maquina.mp3", 26.4, 3.9, 0.18, { ini: 9, fi: 0.1, fo: 0.3 });
 som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
 
 // ===================== 4. QUARTO (27 – 38) =====================

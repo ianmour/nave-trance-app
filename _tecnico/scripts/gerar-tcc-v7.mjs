@@ -139,8 +139,6 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
 html += `      <div id="perg" class="clip pergunta" data-start="${f(FIM)}" data-duration="${f(DUR - FIM)}" data-track-index="${trilha++}"><span class="l1">Mas o que um vestido de sururu</span><span class="l2"><b>comunica</b> no tapete vermelho?</span></div>\n`;
 A(`tl.fromTo("#perg .l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 0.25)});`);
 A(`tl.fromTo("#perg .l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 1.6)});`);
-html += `      <div id="cred" class="clip creditos" data-start="${f(FIM + 4.6)}" data-duration="${f(DUR - FIM - 4.6)}" data-track-index="${trilha++}">Fotos: Gshow (2025), Divulgação/@mariapaulafreire · Instagram @marinajhc com @saifii.br (2024) · Openverse/Flickr (CC BY 2.0): Mary Gillham Archive Project, oliver.dodd, James St. John, Michael Cory, Vox Efx, surrealis_uk, andrewmalone, nan palmero, DBerry2006, Markus Grossalber, Todd Huffman, DeltaNewsHub · Sons: Freesound (CC0 / CC BY) · Narração: voz sintética</div>\n`;
-A(`tl.fromTo("#cred", { opacity: 0 }, { opacity: 0.6, duration: 0.6 }, ${f(FIM + 4.6)});`);
 
 // ===================== LEGENDA da narração =====================
 JSON.parse(fs.readFileSync(path.join(P, "legenda.json"), "utf8")).forEach((l, k) => {

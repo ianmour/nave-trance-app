@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 const P = process.argv[2] || ".";
-const DUR = 61.5; // 2 s depois do fim da fala
+const DUR = 61.7; // 2 s depois do fim da fala
 const FIM = 55.9; // corte seco para a pergunta logo depois de "Joyce Alane"
 const f = (n) => (+n).toFixed(3);
 let html = "", js = "", trilha = 1;

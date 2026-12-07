@@ -118,7 +118,7 @@ def corpus():
         if k==2: o+=foto(x,300,300,420,FRENTE,34,'xMidYMin'); continue
         o+=tile(x,300,300,420,c)+at(x+150+(30 if k==4 else 0),520,0.85 if k!=4 else 0.62,ic,flut=k)
     return o
-cap=['<b>Entrevista</b><br>2 dez. 2026','<b>Instagram</b><br>@marinajhc + @saifii.br<br>17 dez. 2024','<b>Gshow</b><br>14 nov. 2025','<b>TNH1</b><br>14 nov. 2025','<b>Latin Grammy</b><br>2025']
+cap=['<b>Entrevista</b><br>com Rúbia Safira','<b>Instagram</b><br>@marinajhc + @saifii.br<br>17 dez. 2024','<b>Gshow</b><br>14 nov. 2025','<b>TNH1</b><br>14 nov. 2025','<b>Latin Grammy</b><br>2025']
 salva('corpus',corpus,
 T(128,1000,1700,par('Fotos: Instagram @marinajhc e @saifii.br (2024) · Gshow (2025), Divulgação/@mariapaulafreire',18,LIL))
  +  T(128,120,1600,tit('o <b>corpus</b>',110,PER),i=0)

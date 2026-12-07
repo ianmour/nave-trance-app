@@ -69,11 +69,11 @@ plano("p3b", "assets/img/agulha1.jpg", 21.8, 24.2, [1.4, 1.55, 0, 0, 0, 0], "40%
 plano("p3c", "assets/img/agulha2.jpg", 24.2, 26.4, [1.3, 1.45, 0, 0, 0, 0], "55% 50%", `<div class="escurece" style="background:rgba(0,0,0,0.45)"></div>`);
 plano("p3d", "assets/img/maquina2.jpg", 26.4, 30.2, [1.12, 1.32, 30, -40, 0, 0], "50% 50%");
 html += `      <div id="costura" class="clip grande" data-start="24.200" data-duration="2.200" data-track-index="${trilha++}">costura</div>\n`;
-A(`tl.fromTo("#costura", { opacity: 0, scale: 1.08, filter: "blur(12px)", letterSpacing: "0.3em" }, { opacity: 1, scale: 1, filter: "blur(0px)", letterSpacing: "0.22em", duration: 0.5, ease: "power3.out" }, 24.2);`);
+A(`tl.fromTo("#costura", { opacity: 0, scale: 1.08, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 24.2);`);
 A(`tl.to("#costura", { opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, 26.05);`);
 som("maquina.mp3", 19.2, 5.0, 0.7, { ini: 3, fi: 0.15, fo: 0.2 });
 som("maquina.mp3", 26.4, 3.9, 0.7, { ini: 9, fi: 0.1, fo: 0.3 });
-som("sfx:impact-bass-1.mp3", 24.2, 1.8, 0.3);
+som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
 
 // ===================== 4. QUARTO (27 – 38) =====================
 {
@@ -159,7 +159,7 @@ som("sfx:impact-bass-1.mp3", 24.2, 1.8, 0.3);
 }
 
 // ===================== PERGUNTA (59.6 – 66): tela preta, a pergunta, silêncio =====================
-html += `      <div id="perg" class="clip pergunta" data-start="59.600" data-duration="6.400" data-track-index="${trilha++}">Mas o que essa casca de sururu<br>foi dizer no Grammy?</div>\n`;
+html += `      <div id="perg" class="clip pergunta" data-start="59.600" data-duration="6.400" data-track-index="${trilha++}">Mas o que um vestido de sururu<br>comunica no tapete vermelho?</div>\n`;
 A(`tl.fromTo("#perg", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.0, ease: "power2.out" }, 59.9);`);
 
 fs.writeFileSync(path.join(P, "som.json"), JSON.stringify(SOM, null, 1));

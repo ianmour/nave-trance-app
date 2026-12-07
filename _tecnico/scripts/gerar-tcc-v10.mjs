@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+// Abertura do TCC v10 (fotos reais de Alagoas): narração Onyx + imagem (~66 s, 1920x1080), 6 capítulos.
+// Gera index.html e som.json (plano dos efeitos; quem mixa é mixar-tcc-v5.py). Uso: node gerar-tcc-v5.mjs <projeto>
+import fs from "node:fs";
+import path from "node:path";
+const P = process.argv[2] || ".";
+const DUR = 63.5;
+const FIM = 55.9; // corte seco para a pergunta logo depois de "Joyce Alane"
+const f = (n) => (+n).toFixed(3);
+let html = "", js = "", trilha = 1;
+const A = (s) => (js += "      " + s + "\n");
+const SOM = []; // {arq, ini (no arquivo), dur, em, vol, fi, fo}
+const som = (arq, em, dur, vol, o = {}) => SOM.push({ arq, em: +f(em), dur, vol, ini: o.ini || 0, fi: o.fi ?? 0.02, fo: o.fo ?? 0.05 });
+
+// plano de imagem com movimento lento (Ken Burns). mov: [escala0, escala1, x0, x1, y0, y1]
+const plano = (id, img, a, b, mov = [1.12, 1.0, 0, 0, 0, 0], pos = "50% 50%", extra = "") => {
+  html += `      <div id="${id}" class="clip plano" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="${trilha++}"><img src="${img}" style="object-position:${pos}">${extra}</div>\n`;
+  const [s0, s1, x0, x1, y0, y1] = mov;
+  A(`tl.fromTo("#${id} img", { scale: ${s0}, x: ${x0}, y: ${y0} }, { scale: ${s1}, x: ${x1}, y: ${y1}, duration: ${f(b - a)}, ease: "none" }, ${f(a)});`);
+};
+const funde = (id, a, d = 0.5) => A(`tl.fromTo("#${id}", { opacity: 0 }, { opacity: 1, duration: ${d}, ease: "sine.inOut" }, ${f(a)});`);
+// palavra pequena, letra lisa
+const palavra = (id, txt, a, b, onde = "baixo") => {
+  html += `      <div id="${id}" class="clip palavra ${onde}" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="${trilha++}">${txt}</div>\n`;
+  A(`tl.fromTo("#${id}", { opacity: 0, y: 8, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power2.out" }, ${f(a)});`);
+  A(`tl.to("#${id}", { opacity: 0, filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, ${f(b - 0.45)});`);
+};
+const CONCHA = "M0 -1 C 0.45 -0.85 0.55 -0.1 0.42 0.55 C 0.32 0.95 0.05 1.05 -0.15 0.95 C -0.42 0.75 -0.45 0.1 -0.3 -0.45 C -0.22 -0.8 -0.1 -0.98 0 -1 Z";
+const mexilhao = (x, y, r, s, cls) => `<g class="${cls}"><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="${CONCHA}" fill="url(#casca)"/><path d="M -0.05 -0.72 C 0.14 -0.3 0.2 0.2 0.1 0.62" fill="none" stroke="#C9CFDA" stroke-opacity="0.75" stroke-width="2" vector-effect="non-scaling-stroke"/></g></g>`;
+let semente = 11; const rnd = () => ((semente = (semente * 9301 + 49297) % 233280) / 233280);
+
+// ===================== 1. LAGOA (0 – 10) =====================
+// fotos reais da Lagoa Mundaú (ver originais/tcc-fotos-lagoa/FONTES.md)
+plano("p1a", "assets/img/al-aerea.jpg", 0.6, 3.0, [1.16, 1.04, 30, -30, 0, 0], "50% 55%");
+funde("p1a", 0.6, 1.2);
+plano("p1b", "assets/img/al-maos.jpg", 3.0, 5.0, [1.08, 1.22, 0, 0, 0, -20], "50% 50%");
+plano("p1c", "assets/img/al-marisqueira.jpg", 5.0, 7.6, [1.2, 1.06, -40, 30, 0, 0], "50% 50%");
+plano("p1d", "assets/img/al-sol.jpg", 7.6, 10.2, [1.05, 1.18, 0, 0, 0, 10], "50% 55%");
+som("agua.mp3", 0.0, 10.3, 0.55, { ini: 12, fi: 1.5, fo: 0.6 });
+som("mangue.mp3", 0.4, 9.9, 0.35, { ini: 30, fi: 2, fo: 0.6 });
+som("canoa.mp3", 1.2, 5.0, 0.6, { ini: 3, fi: 0.4, fo: 0.8 });
+som("lama.mp3", 3.0, 2.0, 0.5, { ini: 4, fi: 0.1, fo: 0.4 });
+som("sfx:whoosh-short.mp3", 2.85, 0.57, 0.12);
+som("sfx:whoosh-short.mp3", 7.45, 0.57, 0.1);
+
+// ===================== 2. RUA (10 – 19) =====================
+plano("p2a", "assets/img/al-rua.jpg", 10.2, 11.9, [1.1, 1.2, 30, -30, 0, 0]);
+plano("p2a2", "assets/img/al-igreja.jpg", 11.9, 13.3, [1.22, 1.1, 0, 0, -20, 20], "50% 50%");
+{
+  let cs = ""; const N = 34;
+  for (let k = 0; k < N; k++) cs += mexilhao((520 + rnd() * 880).toFixed(0), (760 + rnd() * 240).toFixed(0), (rnd() * 360).toFixed(0), (62 + rnd() * 30).toFixed(1), "cai");
+  plano("p2b", "assets/img/al-cascas.jpg", 13.3, 17.2, [1.25, 1.1, 0, 0, -30, 20], "50% 50%",
+    `<div class="escurece"></div><svg class="tela" viewBox="0 0 1920 1080" style="filter: drop-shadow(0 10px 12px rgba(0,0,0,0.55))">${cs}</svg>`);
+  // cascas caindo, cada vez mais rápido
+  let t = 13.6, passo = 0.42;
+  for (let k = 0; k < N; k++) {
+    A(`tl.fromTo("#p2b .cai:nth-of-type(${k + 1})", { y: -1200, rotation: -40, opacity: 1 }, { y: 0, rotation: 0, duration: 0.42, ease: "power2.in" }, ${f(t)});`);
+    t += passo; passo = Math.max(0.05, passo * 0.88);
+  }
+}
+plano("p2c", "assets/img/al-cascas.jpg", 17.2, 19.2, [1.7, 1.5, -80, -40, 60, 40], "40% 70%");
+som("cidade.mp3", 10.2, 3.1, 0.4, { ini: 5, fi: 0.05, fo: 0.3 });
+som("vendedor.mp3", 10.2, 3.1, 0.75, { ini: 2.5, fi: 0.05, fo: 0.3 });
+som("cascas.mp3", 13.3, 5.9, 0.55, { ini: 2, fi: 0.3, fo: 0.3 });
+som("cascas.mp3", 17.2, 2.0, 0.7, { ini: 14, fi: 0.05, fo: 0.25 });
+som("sfx:whoosh.mp3", 10.1, 0.57, 0.18);
+
+// ===================== 3. CASA (19 – 30) =====================
+plano("p3a", "assets/img/maquina1.jpg", 19.2, 21.8, [1.2, 1.32, 0, -40, 0, 0], "50% 45%");
+plano("p3b", "assets/img/agulha1.jpg", 21.8, 24.2, [1.4, 1.55, 0, 0, 0, 0], "40% 45%");
+plano("p3c", "assets/img/agulha2.jpg", 24.2, 26.4, [1.3, 1.45, 0, 0, 0, 0], "55% 50%", `<div class="escurece" style="background:rgba(0,0,0,0.45)"></div>`);
+plano("p3d", "assets/img/maquina2.jpg", 26.4, 30.2, [1.12, 1.32, 30, -40, 0, 0], "50% 50%");
+html += `      <div id="costura" class="clip grande" data-start="24.200" data-duration="2.200" data-track-index="${trilha++}">costura</div>\n`;
+A(`tl.fromTo("#costura", { opacity: 0, scale: 1.08, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 24.2);`);
+A(`tl.to("#costura", { opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, 26.05);`);
+som("maquina.mp3", 19.2, 5.0, 0.7, { ini: 3, fi: 0.15, fo: 0.2 });
+som("maquina.mp3", 26.4, 3.9, 0.7, { ini: 9, fi: 0.1, fo: 0.3 });
+som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
+
+// ===================== 4. QUARTO (27 – 38) =====================
+{
+  const V = "M -40 -200 C -25 -178 25 -178 40 -200 L 62 -122 C 52 -82 42 -42 46 -10 C 92 80 140 170 172 222 Q 0 252 -172 222 C -140 170 -92 80 -46 -10 C -42 -42 -52 -82 -62 -122 Z";
+  const linhas = [V, "M -40 -200 L -48 -232 M 40 -200 L 48 -232", "M -46 -10 Q 0 4 46 -10", "M -20 40 C -10 120 -30 180 -50 238", "M 22 30 C 44 110 66 170 90 232", "M -150 210 C -60 236 60 236 150 210"];
+  const lapis = linhas.map((d, k) => `<path class="risco" d="${d}" fill="none" stroke="#3B3436" stroke-width="${k ? 1.6 : 2.4}" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/><path class="risco" d="${d}" transform="translate(2 1.5)" fill="none" stroke="#3B3436" stroke-opacity="0.35" stroke-width="1.2" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>`).join("");
+  let cs = "", n = 0;
+  for (let y = -205; y <= 240; y += 19) for (let x = -180 + (n % 2 ? 9 : 0); x <= 180; x += 21) { cs += mexilhao(x, y, (n * 53) % 360, 10, "cola"); n++; }
+  html += `      <div id="p4" class="clip papel" data-start="30.2" data-duration="10.900" data-track-index="${trilha++}"><svg class="tela" viewBox="0 0 1920 1080"><defs><clipPath id="cpv"><path d="${V}"/></clipPath></defs><g id="croqui"><g transform="translate(960 470) scale(1.6)"><g clip-path="url(#cpv)">${cs}</g>${lapis}</g></g></svg><div id="tecido"><img src="assets/fotos/detalhe.jpg"><div id="brilho"></div></div></div>\n`;
+  A(`tl.to("#p4 .risco", { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut", stagger: 0.32 }, 30.5);`);
+  A(`tl.fromTo("#croqui", { scale: 1 }, { scale: 1.06, duration: 8, ease: "none", svgOrigin: "960 470" }, 30.2);`);
+  // casca por casca, acelerando
+  const ordem = Array.from({ length: n }, (_, k) => k); for (let k = n - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [ordem[k], ordem[j]] = [ordem[j], ordem[k]]; }
+  let t = 34, passo = 0.5, k = 0;
+  while (k < n && t < 38.4) {
+    const lote = passo > 0.12 ? 1 : passo > 0.07 ? 3 : 8;
+    for (let j = 0; j < lote && k < n; j++, k++) A(`tl.fromTo("#p4 .cola:nth-of-type(${ordem[k] + 1})", { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.18, ease: "back.out(3)" }, ${f(t)});`);
+    t += passo; passo = Math.max(0.045, passo * 0.86);
+  }
+  for (; k < n; k++) A(`tl.fromTo("#p4 .cola:nth-of-type(${ordem[k] + 1})", { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.15 }, 38.3);`);
+  // vira tecido que brilha
+  A(`tl.fromTo("#tecido", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1.05, duration: 0.9, ease: "power2.inOut" }, 38.6);`);
+  A(`tl.fromTo("#tecido img", { scale: 1.0 }, { scale: 1.12, duration: 2.6, ease: "none" }, 38.6);`);
+  A(`tl.fromTo("#brilho", { x: -1400 }, { x: 1600, duration: 1.3, ease: "power2.inOut" }, 39.3);`);
+  som("lapis2.mp3", 30.4, 3.6, 0.7, { ini: 2, fi: 0.1, fo: 0.3 });
+  som("cascas.mp3", 33.9, 4.8, 0.4, { ini: 6, fi: 2.5, fo: 0.4 });
+  som("sfx:whoosh-short.mp3", 38.55, 0.57, 0.2);
+  som("sfx:impact-bass-1.mp3", 39.2, 1.8, 0.16);
+}
+
+// ===================== 5. TAPETE VERMELHO (38 – 50) =====================
+{
+  let notifs = "";
+  const N = 6;
+  for (let k = 0; k < N; k++) notifs += `<div class="notif" id="nt${k}"><div class="ic"></div><div class="tx"><i style="width:${50 + ((k * 37) % 40)}%"></i><i style="width:${70 + ((k * 23) % 25)}%"></i></div></div>`;
+  html += `      <div id="p5a" class="clip escuro" data-start="41.1" data-duration="5.900" data-track-index="${trilha++}"><div id="cel"><div id="tela"><img src="assets/fotos/marina.jpg"><div id="pilha">${notifs}</div></div></div></div>\n`;
+  A(`tl.fromTo("#cel", { y: 160, rotation: -8, scale: 0.9, opacity: 0 }, { y: 0, rotation: -3, scale: 1, opacity: 1, duration: 0.7, ease: "power3.out" }, 41.15);`);
+  A(`tl.fromTo("#tela img", { scale: 1.15 }, { scale: 1.0, duration: 5.5, ease: "none" }, 41.1);`);
+  const tN = [41.9, 42.7, 43.3, 43.8, 44.2, 44.55];
+  tN.forEach((t, k) => {
+    A(`tl.fromTo("#nt${k}", { y: -140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.6)" }, ${f(t)});`);
+    A(`tl.fromTo("#cel", { x: -7 }, { x: 7, duration: 0.04, repeat: 5, yoyo: true, ease: "none", immediateRender: false }, ${f(t)});`);
+    som("vibra.mp3", t, 0.45, 0.5, { ini: 0.2, fo: 0.08 });
+  });
+  A(`tl.to("#cel", { scale: 1.6, opacity: 0, duration: 1.2, ease: "power2.in" }, 45.7);`);
+  som("riser.mp3", 44.6, 2.4, 0.45, { ini: 7.6, fi: 0.3, fo: 0.02 });
+  // flashes
+  plano("p5b", "assets/img/fotografos.jpg", 47, 49.6, [1.15, 1.25, 0, 0, 0, 0], "50% 40%");
+  plano("p5d", "assets/fotos/joyce-frente.jpg", 49.6, 51.4, [1.9, 1.6, 0, 0, -60, -20], "50% 55%");
+  plano("p5c", "assets/img/al-grammy.jpg", 51.4, 53.1, [1.06, 1.16, 0, -40, 0, 0], "50% 50%");
+  html += `      <div id="flashes" class="clip" data-start="47" data-duration="6.100" data-track-index="${trilha++}" style="position:absolute; inset:0; background:#fff; opacity:0; z-index:40; mix-blend-mode:screen"></div>\n`;
+  const fl = [47, 47.35, 47.6, 48.05, 48.3, 48.8, 49.1, 49.6, 50.0, 50.4, 50.9, 51.4, 51.75, 52.1, 52.45];
+  fl.forEach((t, k) => {
+    A(`tl.fromTo("#flashes", { opacity: ${k === 0 || t === 49.6 || t === 51.4 ? 1 : 0.75} }, { opacity: 0, duration: ${k === 0 ? 0.5 : 0.18}, ease: "power2.out", immediateRender: false }, ${f(t)});`);
+    som(k % 3 ? "dslr.mp3" : "flashpo.mp3", t, 0.5, 0.35, { ini: (k % 3) * 0.6, fo: 0.15 });
+  });
+  plano("p5e", "assets/fotos/joyce-lado.jpg", 53.1, 55.9, [1.5, 1.3, 0, 0, 0, -40], "50% 40%");
+  som("sfx:impact-bass-1.mp3", 47, 2.1, 0.5);
+  som("paparazzi.mp3", 47, 6.0, 0.45, { ini: 1, fi: 0.05, fo: 0.4 });
+  som("plateia.mp3", 47.3, 5.8, 0.35, { ini: 2, fi: 0.6, fo: 0.4 });
+}
+
+// ===================== PERGUNTA (55.9 – 63.5): corte seco, tela escura, a pergunta =====================
+html += `      <div id="perg" class="clip pergunta" data-start="${f(FIM)}" data-duration="${f(DUR - FIM)}" data-track-index="${trilha++}"><span class="l1">Mas o que um vestido de sururu</span><span class="l2"><b>comunica</b> no tapete vermelho?</span></div>\n`;
+A(`tl.fromTo("#perg .l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 0.25)});`);
+A(`tl.fromTo("#perg .l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 1.6)});`);
+
+// ===================== LEGENDA da narração =====================
+JSON.parse(fs.readFileSync(path.join(P, "legenda.json"), "utf8")).forEach((l, k) => {
+  html += `      <div id="lg${k}" class="clip legenda" data-start="${f(l.a)}" data-duration="${f(l.b - l.a)}" data-track-index="${trilha++}"><span>${l.txt}</span></div>\n`;
+  A(`tl.fromTo("#lg${k} span", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ${f(l.a)});`);
+});
+
+fs.writeFileSync(path.join(P, "som.json"), JSON.stringify(SOM, null, 1));
+fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@300;500;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: "Inter", sans-serif; }
+      .plano { position: absolute; inset: 0; overflow: hidden; background: #000; }
+      .plano > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .tela { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .escurece { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.55)); }
+      .palavra { position: absolute; left: 0; right: 0; text-align: center; font-weight: 300; font-size: 34px; letter-spacing: 0.08em; color: #F3ECE6; z-index: 50; text-shadow: 0 2px 18px rgba(0,0,0,0.6); }
+      .palavra.baixo { top: 930px; }
+      .palavra.tinta { color: #2B2426; text-shadow: none; }
+      .grito { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-weight: 600; font-size: 64px; letter-spacing: 0.02em; color: #F3ECE6; z-index: 50; text-shadow: 0 4px 30px rgba(0,0,0,0.7); }
+      .papel { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #F3EBDF 0%, #E6DAC8 75%, #CDBFAA 100%); }
+      #tecido { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+      #tecido img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+      #brilho { position: absolute; top: -20%; left: 0; width: 360px; height: 140%; transform: rotate(18deg); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,245,235,0.55), rgba(255,255,255,0)); mix-blend-mode: screen; }
+      .escuro { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #241C22 0%, #0B0809 70%); overflow: hidden; }
+      #cel { position: absolute; left: 750px; top: 90px; width: 420px; height: 860px; border-radius: 58px; background: #0A0A0A; padding: 14px; box-shadow: 0 0 0 3px #2A2A2A, 0 40px 120px rgba(0,0,0,0.8); }
+      #tela { position: relative; width: 100%; height: 100%; border-radius: 46px; overflow: hidden; background: #111; }
+      #tela > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: brightness(0.75); }
+      #pilha { position: absolute; left: 14px; right: 14px; top: 40px; display: flex; flex-direction: column; gap: 10px; }
+      .notif, .card { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 22px; background: rgba(245,240,240,0.82); backdrop-filter: blur(8px); }
+      .notif .ic, .card .ic { width: 44px; height: 44px; border-radius: 12px; background: #1E1E1E; flex: none; }
+      .tx { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+      .tx i { display: block; height: 10px; border-radius: 5px; background: rgba(40,40,40,0.45); }
+      .card { position: absolute; width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+      .creditos { position: absolute; left: 200px; right: 200px; top: 1010px; text-align: center; font-weight: 300; font-size: 13px; line-height: 1.5; color: #B9AEB5; z-index: 61; }
+      .pergunta { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-family: "Poppins"; color: #F4ECF1; background: radial-gradient(ellipse at 50% 50%, #2E1C2C 0%, #120B11 75%); }
+      .pergunta .l1 { font-weight: 300; font-size: 76px; letter-spacing: -2px; line-height: 1.05; }
+      .pergunta .l2 { font-weight: 300; font-size: 76px; letter-spacing: -2px; line-height: 1.05; }
+      .pergunta b { font-weight: 800; color: #C9A9C1; }
+      .legenda { position: absolute; left: 0; right: 0; top: 940px; text-align: center; z-index: 62; }
+      .legenda span { display: inline-block; font-family: "Poppins"; font-weight: 500; font-size: 40px; line-height: 1.25; color: #fff; padding: 8px 22px 10px; border-radius: 14px; background: rgba(18,12,16,0.62); }
+      .grande { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font-weight: 600; font-size: 170px; letter-spacing: 0.22em; text-transform: uppercase; color: #F3ECE6; z-index: 50; text-shadow: 0 8px 40px rgba(0,0,0,0.6); }
+      #grao { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: 0.32; mix-blend-mode: overlay; }
+      #vinheta { position: absolute; inset: 0; z-index: 59; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="1920" data-height="1080">
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <linearGradient id="casca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A5260"/><stop offset="0.4" stop-color="#14161C"/><stop offset="0.78" stop-color="#262B36"/><stop offset="1" stop-color="#7C8494"/></linearGradient>
+        <filter id="ruido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+      </defs></svg>
+${html}      <div id="vinheta" class="clip" data-start="0" data-duration="55.9" data-track-index="${trilha++}"></div>
+      <svg id="grao" class="clip" data-start="0" data-duration="55.9" data-track-index="${trilha++}" viewBox="0 0 1920 1080"><rect width="1920" height="1080" filter="url(#ruido)"/></svg>
+      <audio id="som" class="clip" src="assets/som.wav" data-start="0" data-duration="${DUR}" data-track-index="${trilha++}" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+${js}      tl.set({}, {}, ${DUR});
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+`);
+console.log(`ok: ${SOM.length} sons, ${trilha} trilhas`);

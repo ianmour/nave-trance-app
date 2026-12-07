@@ -13,6 +13,6 @@ for k, s in enumerate(S):
     fl += (f"[{k}:a]atrim=start={s['ini']}:duration={d},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
            f"afade=t=in:d={fi},afade=t=out:st={d - fo:.3f}:d={fo},volume={s['vol']},adelay={ms}|{ms}[a{k}];")
 n = len(S)
-fl += "".join(f"[a{k}]" for k in range(n)) + f"amix=inputs={n}:normalize=0:duration=longest,atrim=0:57.05,afade=t=out:st=57.0:d=0.05,apad=whole_dur=60,alimiter=limit=0.89[o]"
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ins, "-filter_complex", fl, "-map", "[o]", "-t", "60", "-ar", "48000", OUT], check=True)
+fl += "".join(f"[a{k}]" for k in range(n)) + f"amix=inputs={n}:normalize=0:duration=longest,atrim=0:59.65,afade=t=out:st=59.6:d=0.05,apad=whole_dur=66,alimiter=limit=0.89[o]"
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ins, "-filter_complex", fl, "-map", "[o]", "-t", "66", "-ar", "48000", OUT], check=True)
 print("ok", n, "sons")

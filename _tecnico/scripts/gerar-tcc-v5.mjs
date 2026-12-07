@@ -54,7 +54,6 @@ A(`tl.fromTo("#grito", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, dura
   let t = 13.6, passo = 0.42;
   for (let k = 0; k < N; k++) {
     A(`tl.fromTo("#p2b .cai:nth-of-type(${k + 1})", { y: -1200, rotation: -40, opacity: 1 }, { y: 0, rotation: 0, duration: 0.42, ease: "power2.in" }, ${f(t)});`);
-    if (k % 2 === 0 || passo > 0.2) som("sfx:click-soft.mp3", t + 0.4, 0.37, 0.22);
     t += passo; passo = Math.max(0.05, passo * 0.88);
   }
 }
@@ -91,7 +90,6 @@ som("sfx:impact-bass-1.mp3", 19.2, 1.5, 0.18);
   while (k < n && t < 35.4) {
     const lote = passo > 0.12 ? 1 : passo > 0.07 ? 3 : 8;
     for (let j = 0; j < lote && k < n; j++, k++) A(`tl.fromTo("#p4 .cola:nth-of-type(${ordem[k] + 1})", { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.18, ease: "back.out(3)" }, ${f(t)});`);
-    if (passo > 0.09 || Math.round(t * 20) % 2 === 0) som("sfx:click.mp3", t, 0.37, passo > 0.2 ? 0.3 : 0.2);
     t += passo; passo = Math.max(0.045, passo * 0.86);
   }
   for (; k < n; k++) A(`tl.fromTo("#p4 .cola:nth-of-type(${ordem[k] + 1})", { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.15 }, 35.3);`);
@@ -101,6 +99,7 @@ som("sfx:impact-bass-1.mp3", 19.2, 1.5, 0.18);
   A(`tl.fromTo("#brilho", { x: -1400 }, { x: 1600, duration: 1.3, ease: "power2.inOut" }, 36.3);`);
   palavra("w4", "casca por casca", 31.3, 35.6, "baixo tinta");
   som("lapis2.mp3", 27.4, 3.6, 0.7, { ini: 2, fi: 0.1, fo: 0.3 });
+  som("cascas.mp3", 30.9, 4.8, 0.4, { ini: 6, fi: 2.5, fo: 0.4 });
   som("sfx:whoosh-short.mp3", 35.55, 0.57, 0.2);
   som("sfx:impact-bass-1.mp3", 36.2, 1.8, 0.16);
 }
@@ -154,7 +153,6 @@ som("sfx:impact-bass-1.mp3", 19.2, 1.5, 0.18);
     t += passo; passo = Math.max(0.1, passo * 0.8);
   }
   for (let k = 0; k < 10; k++) { som("notif.mp3", t, 0.5, 0.25, { fo: 0.2 }); t += 0.07; if (t > 56.85) break; }
-  som("teletipo.mp3", 50.1, 6.9, 0.35, { ini: 4, fi: 0.5, fo: 0.02 });
   som("cidade.mp3", 50.1, 6.9, 0.25, { ini: 20, fi: 0.5, fo: 0.02 });
 }
 

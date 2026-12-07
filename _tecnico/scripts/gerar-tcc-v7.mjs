@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 const P = process.argv[2] || ".";
-const DUR = 66;
+const DUR = 63.5;
+const FIM = 55.9; // corte seco para a pergunta logo depois de "Joyce Alane"
 const f = (n) => (+n).toFixed(3);
 let html = "", js = "", trilha = 1;
 const A = (s) => (js += "      " + s + "\n");
@@ -34,7 +35,6 @@ funde("p1a", 0.6, 1.4);
 plano("p1b", "assets/img/agua.jpg", 4.0, 6.3, [1.3, 1.15, 0, -120, 0, 0], "50% 70%");
 plano("p1c", "assets/img/mangue1.jpg", 6.3, 8.4, [1.12, 1.28, 0, 0, 0, -20], "50% 55%");
 plano("p1d", "assets/img/monte.jpg", 8.4, 10.2, [1.35, 1.2, -60, 0, 0, 0], "30% 70%");
-palavra("w1", "lagoa", 1.6, 6.0);
 som("agua.mp3", 0.0, 10.3, 0.55, { ini: 12, fi: 1.5, fo: 0.6 });
 som("mangue.mp3", 0.4, 9.9, 0.35, { ini: 30, fi: 2, fo: 0.6 });
 som("canoa.mp3", 1.2, 5.0, 0.6, { ini: 3, fi: 0.4, fo: 0.8 });
@@ -56,7 +56,6 @@ plano("p2a", "assets/img/rua.jpg", 10.2, 13.3, [1.1, 1.18, 40, -40, 0, 0]);
   }
 }
 plano("p2c", "assets/img/cascas2.jpg", 17.2, 19.2, [1.4, 1.2, 0, 0, 0, 0], "50% 60%");
-palavra("w2", "balde", 14.2, 18.6);
 som("cidade.mp3", 10.2, 3.1, 0.4, { ini: 5, fi: 0.05, fo: 0.3 });
 som("vendedor.mp3", 10.2, 3.1, 0.75, { ini: 2.5, fi: 0.05, fo: 0.3 });
 som("cascas.mp3", 13.3, 5.9, 0.55, { ini: 2, fi: 0.3, fo: 0.3 });
@@ -98,7 +97,6 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
   A(`tl.fromTo("#tecido", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1.05, duration: 0.9, ease: "power2.inOut" }, 38.6);`);
   A(`tl.fromTo("#tecido img", { scale: 1.0 }, { scale: 1.12, duration: 2.6, ease: "none" }, 38.6);`);
   A(`tl.fromTo("#brilho", { x: -1400 }, { x: 1600, duration: 1.3, ease: "power2.inOut" }, 39.3);`);
-  palavra("w4", "casca por casca", 34.3, 38.6, "baixo tinta");
   som("lapis2.mp3", 30.4, 3.6, 0.7, { ini: 2, fi: 0.1, fo: 0.3 });
   som("cascas.mp3", 33.9, 4.8, 0.4, { ini: 6, fi: 2.5, fo: 0.4 });
   som("sfx:whoosh-short.mp3", 38.55, 0.57, 0.2);
@@ -120,7 +118,6 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
     som("vibra.mp3", t, 0.45, 0.5, { ini: 0.2, fo: 0.08 });
   });
   A(`tl.to("#cel", { scale: 1.6, opacity: 0, duration: 1.2, ease: "power2.in" }, 45.7);`);
-  palavra("w5", "São Paulo", 42, 45.7);
   som("riser.mp3", 44.6, 2.4, 0.45, { ini: 7.6, fi: 0.3, fo: 0.02 });
   // flashes
   plano("p5b", "assets/img/fotografos.jpg", 47, 48.8, [1.15, 1.25, 0, 0, 0, 0], "50% 40%");
@@ -132,35 +129,24 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
     A(`tl.fromTo("#flashes", { opacity: ${k === 0 || t === 50 ? 1 : 0.75} }, { opacity: 0, duration: ${k === 0 ? 0.5 : 0.18}, ease: "power2.out", immediateRender: false }, ${f(t)});`);
     som(k % 3 ? "dslr.mp3" : "flashpo.mp3", t, 0.5, 0.35, { ini: (k % 3) * 0.6, fo: 0.15 });
   });
-  palavra("w6", "São Paulo → Las Vegas", 47.4, 52.7);
   plano("p5e", "assets/fotos/joyce-lado.jpg", 53.2, 55.9, [1.5, 1.3, 0, 0, 0, -40], "50% 40%");
-  som("plateia.mp3", 53.0, 3.0, 0.25, { ini: 7, fi: 0.4, fo: 0.6 });
   som("sfx:impact-bass-1.mp3", 47, 2.1, 0.5);
   som("paparazzi.mp3", 47, 6.0, 0.45, { ini: 1, fi: 0.05, fo: 0.4 });
   som("plateia.mp3", 47.3, 5.8, 0.35, { ini: 2, fi: 0.6, fo: 0.4 });
 }
 
-// ===================== 6. REPERCUSSÃO (55.9 – 59.6) =====================
-{
-  plano("p6a", "assets/img/jornal1.jpg", 55.9, 57.8, [1.15, 1.3, -60, 60, 0, 0]);
-  plano("p6b", "assets/img/jornal2.jpg", 57.8, 59.6, [1.2, 1.4, 60, -80, 0, 0]);
-  let cards = "";
-  const N = 12;
-  for (let k = 0; k < N; k++) cards += `<div class="card" id="cd${k}" style="left:${(140 + ((k * 431) % 1300)).toFixed(0)}px; top:${(110 + ((k * 277) % 700)).toFixed(0)}px"><div class="ic"></div><div class="tx"><i style="width:${55 + ((k * 31) % 40)}%"></i><i style="width:${40 + ((k * 17) % 50)}%"></i></div></div>`;
-  html += `      <div id="p6c" class="clip" data-start="56.000" data-duration="3.600" data-track-index="${trilha++}" style="position:absolute; inset:0; z-index:30">${cards}</div>\n`;
-  let t = 56.1, passo = 0.5;
-  for (let k = 0; k < N; k++) { A(`tl.fromTo("#cd${k}", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.8)" }, ${f(t)});`); t += passo; passo = Math.max(0.1, passo * 0.8); }
-  // burburinho crescendo, sem notificação; corta seco
-  som("cidade.mp3", 55.9, 3.7, 0.35, { ini: 20, fi: 1.5, fo: 0.02 });
-  som("plateia.mp3", 56.4, 3.2, 0.3, { ini: 4, fi: 2.5, fo: 0.02 });
-  som("vibra.mp3", 57.2, 0.45, 0.25, { ini: 0.2, fo: 0.08 }); som("vibra.mp3", 58.4, 0.45, 0.3, { ini: 0.2, fo: 0.08 });
-  html += `      <div id="cred" class="clip creditos" data-start="56.000" data-duration="3.600" data-track-index="${trilha++}">Fotos: Gshow (2025), Divulgação/@mariapaulafreire · Instagram @marinajhc com @saifii.br (2024) · Openverse/Flickr (CC BY 2.0): Mary Gillham Archive Project, oliver.dodd, James St. John, Michael Cory, Vox Efx, surrealis_uk, andrewmalone, nan palmero, DBerry2006, Markus Grossalber, Todd Huffman, DeltaNewsHub, m01229, massmatt · Sons: Freesound (CC0 / CC BY) · Narração: voz sintética</div>\n`;
-  A(`tl.fromTo("#cred", { opacity: 0 }, { opacity: 0.8, duration: 0.5 }, 56.0);`);
-}
+// ===================== PERGUNTA (55.9 – 63.5): corte seco, tela escura, a pergunta =====================
+html += `      <div id="perg" class="clip pergunta" data-start="${f(FIM)}" data-duration="${f(DUR - FIM)}" data-track-index="${trilha++}"><span class="l1">Mas o que um vestido de sururu</span><span class="l2"><b>comunica</b> no tapete vermelho?</span></div>\n`;
+A(`tl.fromTo("#perg .l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 0.25)});`);
+A(`tl.fromTo("#perg .l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, ${f(FIM + 1.6)});`);
+html += `      <div id="cred" class="clip creditos" data-start="${f(FIM + 4.6)}" data-duration="${f(DUR - FIM - 4.6)}" data-track-index="${trilha++}">Fotos: Gshow (2025), Divulgação/@mariapaulafreire · Instagram @marinajhc com @saifii.br (2024) · Openverse/Flickr (CC BY 2.0): Mary Gillham Archive Project, oliver.dodd, James St. John, Michael Cory, Vox Efx, surrealis_uk, andrewmalone, nan palmero, DBerry2006, Markus Grossalber, Todd Huffman, DeltaNewsHub · Sons: Freesound (CC0 / CC BY) · Narração: voz sintética</div>\n`;
+A(`tl.fromTo("#cred", { opacity: 0 }, { opacity: 0.6, duration: 0.6 }, ${f(FIM + 4.6)});`);
 
-// ===================== PERGUNTA (59.6 – 66): tela preta, a pergunta, silêncio =====================
-html += `      <div id="perg" class="clip pergunta" data-start="59.600" data-duration="6.400" data-track-index="${trilha++}">Mas o que um vestido de sururu<br>comunica no tapete vermelho?</div>\n`;
-A(`tl.fromTo("#perg", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.0, ease: "power2.out" }, 59.9);`);
+// ===================== LEGENDA da narração =====================
+JSON.parse(fs.readFileSync(path.join(P, "legenda.json"), "utf8")).forEach((l, k) => {
+  html += `      <div id="lg${k}" class="clip legenda" data-start="${f(l.a)}" data-duration="${f(l.b - l.a)}" data-track-index="${trilha++}"><span>${l.txt}</span></div>\n`;
+  A(`tl.fromTo("#lg${k} span", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ${f(l.a)});`);
+});
 
 fs.writeFileSync(path.join(P, "som.json"), JSON.stringify(SOM, null, 1));
 fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
@@ -168,7 +154,7 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@300;500;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -196,8 +182,13 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
       .tx { flex: 1; display: flex; flex-direction: column; gap: 8px; }
       .tx i { display: block; height: 10px; border-radius: 5px; background: rgba(40,40,40,0.45); }
       .card { position: absolute; width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
-      .creditos { position: absolute; left: 200px; right: 200px; top: 1010px; text-align: center; font-weight: 300; font-size: 14px; line-height: 1.5; color: #E8E0DA; z-index: 61; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
-      .pergunta { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-weight: 300; font-size: 44px; line-height: 1.4; letter-spacing: 0.02em; color: #F3ECE6; }
+      .creditos { position: absolute; left: 200px; right: 200px; top: 1010px; text-align: center; font-weight: 300; font-size: 13px; line-height: 1.5; color: #B9AEB5; z-index: 61; }
+      .pergunta { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-family: "Poppins"; color: #F4ECF1; background: radial-gradient(ellipse at 50% 50%, #2E1C2C 0%, #120B11 75%); }
+      .pergunta .l1 { font-weight: 300; font-size: 76px; letter-spacing: -2px; line-height: 1.05; }
+      .pergunta .l2 { font-weight: 300; font-size: 76px; letter-spacing: -2px; line-height: 1.05; }
+      .pergunta b { font-weight: 800; color: #C9A9C1; }
+      .legenda { position: absolute; left: 0; right: 0; top: 940px; text-align: center; z-index: 62; }
+      .legenda span { display: inline-block; font-family: "Poppins"; font-weight: 500; font-size: 40px; line-height: 1.25; color: #fff; padding: 8px 22px 10px; border-radius: 14px; background: rgba(18,12,16,0.62); }
       .grande { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font-weight: 600; font-size: 170px; letter-spacing: 0.22em; text-transform: uppercase; color: #F3ECE6; z-index: 50; text-shadow: 0 8px 40px rgba(0,0,0,0.6); }
       #grao { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: 0.32; mix-blend-mode: overlay; }
       #vinheta { position: absolute; inset: 0; z-index: 59; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%); }
@@ -209,8 +200,8 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
         <linearGradient id="casca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A5260"/><stop offset="0.4" stop-color="#14161C"/><stop offset="0.78" stop-color="#262B36"/><stop offset="1" stop-color="#7C8494"/></linearGradient>
         <filter id="ruido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
       </defs></svg>
-${html}      <div id="vinheta" class="clip" data-start="0" data-duration="59.6" data-track-index="${trilha++}"></div>
-      <svg id="grao" class="clip" data-start="0" data-duration="59.6" data-track-index="${trilha++}" viewBox="0 0 1920 1080"><rect width="1920" height="1080" filter="url(#ruido)"/></svg>
+${html}      <div id="vinheta" class="clip" data-start="0" data-duration="55.9" data-track-index="${trilha++}"></div>
+      <svg id="grao" class="clip" data-start="0" data-duration="55.9" data-track-index="${trilha++}" viewBox="0 0 1920 1080"><rect width="1920" height="1080" filter="url(#ruido)"/></svg>
       <audio id="som" class="clip" src="assets/som.wav" data-start="0" data-duration="${DUR}" data-track-index="${trilha++}" data-volume="1"></audio>
     </div>
     <script>

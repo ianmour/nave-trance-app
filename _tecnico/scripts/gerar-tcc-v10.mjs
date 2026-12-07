@@ -84,7 +84,7 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
   const lapis = linhas.map((d, k) => `<path class="risco" d="${d}" fill="none" stroke="#3B3436" stroke-width="${k ? 1.6 : 2.4}" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/><path class="risco" d="${d}" transform="translate(2 1.5)" fill="none" stroke="#3B3436" stroke-opacity="0.35" stroke-width="1.2" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>`).join("");
   let cs = "", n = 0;
   for (let y = -205; y <= 240; y += 19) for (let x = -180 + (n % 2 ? 9 : 0); x <= 180; x += 21) { cs += mexilhao(x, y, (n * 53) % 360, 10, "cola"); n++; }
-  html += `      <div id="p4" class="clip papel" data-start="30.2" data-duration="10.900" data-track-index="${trilha++}"><svg class="tela" viewBox="0 0 1920 1080"><defs><clipPath id="cpv"><path d="${V}"/></clipPath></defs><g id="croqui"><g transform="translate(960 470) scale(1.6)"><g clip-path="url(#cpv)">${cs}</g>${lapis}</g></g></svg><div id="tecido"><img src="assets/fotos/detalhe.jpg"><div id="brilho"></div></div></div>\n`;
+  html += `      <div id="p4" class="clip papel" data-start="30.2" data-duration="10.900" data-track-index="${trilha++}"><svg class="tela" viewBox="0 0 1920 1080"><defs><clipPath id="cpv"><path d="${V}"/></clipPath></defs><g id="croqui"><g transform="translate(960 470) scale(1.6)"><g clip-path="url(#cpv)">${cs}</g>${lapis}</g></g></svg><div id="tecido"><img src="assets/fotos/detalhe.jpg"></div></div>\n`;
   A(`tl.to("#p4 .risco", { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut", stagger: 0.32 }, 30.5);`);
   A(`tl.fromTo("#croqui", { scale: 1 }, { scale: 1.06, duration: 8, ease: "none", svgOrigin: "960 470" }, 30.2);`);
   // casca por casca, acelerando
@@ -99,11 +99,8 @@ som("sfx:impact-bass-1.mp3", 24.0, 1.2, 0.12);
   // vira tecido que brilha
   A(`tl.fromTo("#tecido", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1.05, duration: 0.9, ease: "power2.inOut" }, 38.6);`);
   A(`tl.fromTo("#tecido img", { scale: 1.0 }, { scale: 1.12, duration: 2.6, ease: "none" }, 38.6);`);
-  A(`tl.fromTo("#brilho", { x: -1400 }, { x: 1600, duration: 1.3, ease: "power2.inOut" }, 39.3);`);
   som("lapis2.mp3", 30.4, 3.6, 0.7, { ini: 2, fi: 0.1, fo: 0.3 });
   som("cascas.mp3", 33.9, 4.8, 0.4, { ini: 6, fi: 2.5, fo: 0.4 });
-  som("sfx:whoosh-short.mp3", 38.55, 0.57, 0.2);
-  som("sfx:impact-bass-1.mp3", 39.2, 1.8, 0.16);
 }
 
 // ===================== 5. TAPETE VERMELHO (38 – 50) =====================

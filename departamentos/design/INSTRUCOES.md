@@ -73,3 +73,4 @@ O design é feito **com código** (HTML/CSS) e exportado em **PNG de alta qualid
 Padrão de cores e símbolos próprios em `marca-ianmour/LEIA-ME.md`. Usar em toda peça "pra mim".
 - **Cargo embaixo do nome (Charlie, 20/11/2026):** na lista, escrever `Nome | COMANDO` ou `Nome | ADM`. O nome sobe um pouco e o cargo entra embaixo, em estêncil, entre dois traços. Quem não tem cargo continua idêntico ao aprovado (testado: 0 pixel de diferença).
 - **Apagar pessoa de foto (sem IA):** `_tecnico/scripts/apagar-pessoa-parede.py` reconstrói a parede lisa no lugar da pessoa. A pessoa NÃO quer recorte quando pede para "remover": tem que apagar e manter a foto inteira. Fundo complexo (gente, objetos) não dá com esse método — avisar.
+- **Tamanho mínimo de texto (pedido da pessoa, 11/12/2026):** em post 1080×1350, nenhum texto abaixo de **28px**; rótulos, fontes e assinatura em ~30–34px. Ela acha texto pequeno difícil de ler no celular.

@@ -145,8 +145,8 @@
     var h = '<h1 class="titulo">MEUS DJS</h1><p class="lead">' + meus.length + ' marcado(s)' + (nc ? ' · <b class="rosa">' + nc + ' com choque de horário</b>' : '') + '</p>';
     if (!meus.length) return h + '<div class="vazio"><span class="px">NENHUM AINDA</span>Em PALCOS, toque na estrela ao lado dos DJs que você quer ver.</div>';
     h += '<div class="lista">' + meus.map(function (d) { return linhaDJ(d, c, true); }).join('') + '</div>';
-    h += '<div class="botoes"><button class="botao largo" data-acao="agenda-todos"' + (comHora.length ? '' : ' disabled style="opacity:.5"') + '><i>' + sim('raio', 'noite') + '</i>PÔR ' + comHora.length + ' SET(S) NA AGENDA</button></div>' +
-      '<p class="dica">Lá não tem internet: os lembretes ficam na agenda do iPhone, que toca mesmo offline (30 e 10 min antes de cada set). Faça isso quando os horários estiverem completos.</p>';
+    h += '<div class="botoes"><button class="botao largo" data-acao="agenda-todos"' + (comHora.length ? '' : ' disabled style="opacity:.5"') + '><i>' + sim('raio', 'noite') + '</i>COPIAR ' + comHora.length + ' SET(S) PRO CLAUDE</button></div>' +
+      '<p class="dica">Lá não tem internet: os lembretes ficam na sua Agenda Google, que avisa no celular mesmo offline. Quando os horários estiverem completos, toque no botão acima e cole a mensagem na conversa com o Claude: ele põe todos na agenda com alarme 30 e 10 min antes. Ou toque em AGENDA em cada DJ (precisa de sinal).</p>';
     return h;
   };
 
@@ -235,7 +235,7 @@
       '<label class="campo"><span>DIA (MADRUGADA = DIA SEGUINTE)</span><select id="f-dia"><option value="">— ainda não sei —</option>' + U.dias.concat(['2027-01-05']).map(function (x) { return '<option value="' + x + '"' + (x === dj.dia ? ' selected' : '') + '>' + diaCurto(x) + '</option>'; }).join('') + '</select></label>' +
       '<div class="duas"><label class="campo"><span>COMEÇA</span><input type="time" id="f-ini" value="' + esc(dj.ini || '') + '"></label><label class="campo"><span>TERMINA</span><input type="time" id="f-fim" value="' + esc(dj.fim || '') + '"></label></div>' +
       '<div class="botoes"><button class="botao largo" data-acao="salvar-dj" data-id="' + esc(dj.id) + '">SALVAR</button>' +
-      (dj.comeco ? '<button class="botao contorno largo" data-agenda="' + dj.id + '">PÔR NA AGENDA DO IPHONE</button>' : '') +
+      (dj.comeco ? '<button class="botao contorno largo" data-agenda="' + dj.id + '">PÔR NA AGENDA GOOGLE</button>' : '') +
       (id && dj.extra ? '<button class="botao contorno" data-acao="apagar-dj" data-id="' + esc(dj.id) + '">APAGAR DJ</button>' : '') + '</div>');
   }
   function salvarDJ(id) {
@@ -287,8 +287,13 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   function eventoDJ(d) { return evento(d.id, '🎧 ' + d.nome + ' · ' + palco(d.palco).nome, d.comeco, d.fimData, palco(d.palco).nome + ' · Universo Paralello', [30, 10]); }
-  function agendaDJ(id) { var d = todosDJs().filter(function (x) { return x.id === id; })[0]; if (d && d.comeco) baixarICS('up-' + d.nome.replace(/[^\w]+/g, '-').toLowerCase() + '.ics', [eventoDJ(d)]); }
-  function agendaTodos() { var l = meusDJs().filter(function (d) { return d.comeco && d.comeco > new Date(); }); if (l.length) baixarICS('up-meus-djs.ics', l.map(eventoDJ)); }
+  function agendaDJ(id) { var d = todosDJs().filter(function (x) { return x.id === id; })[0]; if (!d || !d.comeco) return; var u = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('🎧 ' + d.nome + ' · ' + palco(d.palco).nome) + '&dates=' + utc(d.comeco) + '/' + utc(d.fimData) + '&location=' + encodeURIComponent(palco(d.palco).nome + ' · Universo Paralello'); window.open(u, '_blank'); }
+  function agendaTodos() {
+    var l = meusDJs().filter(function (d) { return d.comeco && d.comeco > new Date(); }); if (!l.length) return;
+    var txt = 'Claude, põe estes sets da UP na minha Agenda Google (alarme 30 e 10 min antes):\n' + l.map(function (d) { return '- ' + d.nome + ' · ' + palco(d.palco).nome + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '–' + hhmm(d.fimData); }).join('\n');
+    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso('COPIADO · COLE NO CLAUDE'); });
+  }
 
   /* ---------- viagem ---------- */
   function folhaViagem() {
@@ -298,9 +303,9 @@
       return '<div class="viagem-card"><span class="px">' + diaCurto(isoDia(q)) + ' · ' + hhmm(q) + (q > agora ? ' · FALTAM ' + falta(q - agora) : ' · JÁ FOI') + '</span><b>' + esc(v.titulo) + '</b>' +
         '<span class="suave" style="font-size:13px">Alarmes: ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</span></div>';
     }).join('') +
-      '<a class="botao largo" href="onibus.ics"><i>' + sim('raio', 'noite') + '</i>PÔR OS 2 ÔNIBUS NA AGENDA</a>' +
-      '<p class="dica">Faça isso AGORA, com internet. O iPhone mostra “Adicionar todos”: toque e pronto. Os alarmes tocam mesmo sem sinal. Se não abrir pelo app da Tela de Início, abra este mesmo link no Safari e toque de novo.</p>' +
-      '<h2 style="margin-top:20px">AMIGOS</h2><p>Cada um instala o app no próprio celular (Safari → Compartilhar → Adicionar à Tela de Início). As marcações de cada um ficam só no celular de cada um.</p>' +
+      '<div class="dica" style="border-color:var(--verde)"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b>, com esses alarmes.</div>' +
+      '<p class="dica">Para tocar sem sinal: abra o app Google Agenda (ou o Calendário do iPhone com a conta Gmail ligada) uma vez antes de viajar e veja se as notificações estão ativadas.</p>' +
+      '<h2 style="margin-top:20px">AMIGOS</h2><p>Cada um abre o link no <b>Chrome</b> do próprio celular → toca no ícone de compartilhar (quadrado com seta, na barra de endereço) → <b>Adicionar à Tela de Início</b>. As marcações de cada um ficam só no celular de cada um.</p>' +
       '<p>Para não digitar os horários 3 vezes: quem tiver os horários manda pros outros (AirDrop ou WhatsApp funciona sem internet por AirDrop).</p>' +
       '<div class="botoes"><button class="botao azul" data-acao="exportar">MANDAR HORÁRIOS</button><button class="botao contorno" data-acao="importar">RECEBER</button></div>' +
       '<p class="suave px" style="font-size:10px;margin-top:22px">APP UP 19 · VERSÃO ' + U.versao + ' · TUDO GUARDADO NESTE CELULAR</p>');

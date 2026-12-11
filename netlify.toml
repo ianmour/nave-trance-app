@@ -8,3 +8,14 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+# App da UP (Universo Paralello), em /up/
+[[headers]]
+  for = "/up/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/up/*.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"

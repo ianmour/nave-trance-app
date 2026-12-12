@@ -1,0 +1,70 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--l:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A);--t:#14112B;--c:#6E6985}
+*{box-sizing:border-box}body{margin:0;background:#EEECF3;font-family:Poppins,sans-serif;color:var(--t);width:1600px;padding:56px 64px}
+h1{font-size:46px;margin:0;font-weight:800}h1 span{background:var(--l);-webkit-background-clip:text;color:transparent}.sub{font-size:22px;color:var(--c);margin:6px 0 36px}
+.win{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(20,17,43,.35)}
+.bar{height:44px;background:#F4F2F8;display:flex;align-items:center;gap:8px;padding:0 18px}.bar i{width:12px;height:12px;border-radius:50%;background:#DAD5E4}.bar span{margin-left:16px;background:#fff;border-radius:8px;padding:4px 14px;font-size:13px;color:var(--c)}
+.app{display:grid;grid-template-columns:250px 1fr 300px;min-height:700px}
+.side{background:#14112B;color:#fff;padding:22px 16px}.side .lg{display:flex;gap:10px;align-items:center;margin-bottom:6px}.side .lg img{width:36px;height:36px;border-radius:10px}.side .lg b{font-size:19px}
+.side .fest{font-size:13px;opacity:.7;margin:0 0 22px 46px}
+.side a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;font-size:15px;opacity:.75;margin-bottom:3px}.side a.on{background:rgba(255,255,255,.12);opacity:1;font-weight:600}.side a em{font-style:normal;width:22px;text-align:center}
+.side .ver{margin-top:24px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;font-size:13px;opacity:.9}.side .ver b{display:block;font-size:15px}
+.main{padding:24px 26px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top h2{margin:0;font-size:28px}
+.btns{display:flex;gap:10px}.b{height:42px;padding:0 18px;border-radius:12px;display:flex;align-items:center;font-weight:600;font-size:14px;border:2px solid #E3DFEB}.b.p{background:var(--l);color:#fff;border:0}
+.days{display:flex;gap:8px;margin-bottom:14px}.days div{padding:7px 14px;border-radius:99px;background:#F1EFF5;font-size:13px;font-weight:600}.days .on{background:var(--t);color:#fff}
+.grid{display:grid;grid-template-columns:62px repeat(4,1fr);gap:6px}.h{font-size:12px;font-weight:700;color:var(--c);padding:4px 6px}.tm{font-size:12px;color:var(--c);padding-top:6px}
+.cell{min-height:52px;border-radius:12px;background:#FAF9FC;border:1.5px dashed #E8E4EF}
+.set{border-radius:12px;padding:8px 10px;font-size:13px;color:#fff;font-weight:600;min-height:52px}.set small{display:block;font-weight:400;opacity:.9;font-size:11px}
+.s1{background:#C13CFF}.s2{background:#FF5E3A}.s3{background:#00B39C}.s4{background:#7B5CFF}.edit{outline:3px solid #FFB703;outline-offset:2px}
+.tip{margin-top:12px;font-size:13px;color:var(--c)}
+.right{background:#F7F6FA;padding:22px 18px;border-left:1px solid #EEEAF3}.right h3{margin:0 0 12px;font-size:16px}
+.mini{width:220px;height:440px;margin:0 auto;border-radius:34px;background:#111;padding:8px}.mini .s{height:100%;border-radius:27px;background:#fff;overflow:hidden;padding:26px 12px;font-size:11px}
+.mini .tt{font-weight:800;font-size:17px;line-height:1.1;margin:8px 0}.mini .tt span{background:var(--l);-webkit-background-clip:text;color:transparent}
+.mini .card{background:#14112B;color:#fff;border-radius:14px;padding:10px;margin-top:8px}.mini .card b{font-size:13px;display:block}
+.mini .row{background:#F4F2F8;border-radius:10px;padding:8px;margin-top:6px}
+.chg{margin-top:14px;background:#fff;border-radius:14px;padding:12px;font-size:13px;line-height:1.6}.chg b{display:block;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.cd{background:#fff;border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(20,17,43,.06)}.cd h3{margin:0 0 4px;font-size:23px}.cd .d{color:var(--c);font-size:16px;margin-bottom:14px}
+.av{border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#F6F4FA;font-size:15px}.av b{display:block}.av small{color:var(--c)}.av.urg{background:#FFF0EC;border-left:5px solid #FF5E3A}
+.mp{height:190px;border-radius:16px;background:url(../../../app-qg/app/up/fotos/mapa-up18.jpg) center/cover;position:relative}
+.pin{position:absolute;background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.3)}.pin.drag{background:#FFB703}
+.gp{margin-top:10px;font-size:14px;color:var(--c)}
+.id{display:flex;gap:12px;align-items:center;margin-bottom:12px}.id img{width:60px;height:60px;border-radius:16px;object-fit:cover}.sw{display:flex;gap:8px;margin:10px 0}.sw i{width:38px;height:38px;border-radius:10px;display:block}
+.fl{display:flex;align-items:center;gap:0;margin-top:40px}.fs{flex:1;background:#fff;border-radius:22px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(20,17,43,.06)}.fs b{display:block;font-size:20px}.fs span{font-size:15px;color:var(--c)}.fa{width:44px;text-align:center;font-size:30px;color:#B5AFC8}
+.more{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}.more div{border:2px dashed #CFC8DE;border-radius:18px;padding:14px 16px;font-size:15px;color:#4A4560}.more b{display:block;color:var(--t);font-size:17px}
+</style></head><body>
+<h1>Painel do <span>festival</span></h1><div class="sub">Onde a organização atualiza tudo pelo computador e publica para o app</div>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>painel.festoff.app/universo-paralello-19</span></div>
+<div class="app">
+ <div class="side"><div class="lg"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><b>Painel</b></div><div class="fest">Universo Paralello 19</div>
+  <a><em>◉</em>Visão geral</a><a class="on"><em>▦</em>Programação</a><a><em>⌖</em>Mapa e palcos</a><a><em>!</em>Avisos</a><a><em>?</em>Guia do festival</a><a><em>✦</em>Cara do festival</a><a><em>%</em>Cupons e parceiros</a><a><em>☺</em>Equipe</a>
+  <div class="ver"><b>Versão 7 publicada</b>ontem, 18:40 · 8.214 baixaram</div></div>
+ <div class="main"><div class="top"><h2>Programação</h2><div class="btns"><div class="b">Importar planilha</div><div class="b">+ Novo set</div><div class="b p">Publicar mudanças (3)</div></div></div>
+  <div class="days"><div>sex 27</div><div class="on">sáb 28</div><div>dom 29</div><div>seg 30</div><div>ter 31</div></div>
+  <div class="grid"><div></div><div class="h">MAIN FLOOR</div><div class="h">303 STAGE</div><div class="h">PALCO PARALELLO</div><div class="h">BEACH CLUB</div>
+   <div class="tm">20:00</div><div class="set s1">DJ Exemplo A<small>20:00 – 21:30</small></div><div class="cell"></div><div class="set s3">Artista B<small>20:00 – 22:00</small></div><div class="cell"></div>
+   <div class="tm">21:30</div><div class="set s1 edit">Pandora<small>21:30 – 23:00 · editando</small></div><div class="set s2">DJ Exemplo C<small>21:00 – 23:00</small></div><div class="cell"></div><div class="set s4">Artista F<small>21:30 – 23:30</small></div>
+   <div class="tm">23:00</div><div class="set s1">Charlotte de Witte<small>23:00 – 00:30</small></div><div class="cell"></div><div class="set s3">Artista D<small>22:00 – 00:00</small></div><div class="cell"></div>
+   <div class="tm">00:30</div><div class="set s1">Indira Paganotto<small>00:30 – 02:00</small></div><div class="set s2">Artista E<small>23:00 – 01:00</small></div><div class="cell"></div><div class="cell"></div>
+  </div><div class="tip">Arraste um set para mudar o horário ou o palco. Nada muda no app até você publicar.</div></div>
+ <div class="right"><h3>Como fica no celular</h3><div class="mini"><div class="s"><b style="font-size:12px">FestOff · UP 19</b><div class="tt">Bora pro<br><span>rolê!</span></div><div class="card"><small>PRÓXIMO SET</small><b>Pandora · 21:30</b>Main Floor</div><div class="row"><b>Charlotte de Witte</b> · 23:00</div><div class="row"><b>Indira Paganotto</b> · 00:30</div></div></div>
+  <div class="chg"><b>O que vai mudar (3)</b>• Pandora: 21:00 → 21:30<br>• Novo set: Artista E<br>• Aviso: chuva no sábado</div></div>
+</div></div>
+<div class="cards">
+ <div class="cd"><h3>Avisos</h3><div class="d">Chegam quando a pessoa pega sinal</div>
+  <div class="av urg"><b>⚠ Main Floor pausa 30 min (chuva)</b><small>urgente · enviado às 21:12</small></div>
+  <div class="av"><b>Feira de comida abre às 10h</b><small>agendado · dom 29, 08:00</small></div>
+  <div class="av"><b>Ônibus de volta saem do portão 2</b><small>agendado · sex 03, 12:00</small></div></div>
+ <div class="cd"><h3>Mapa e palcos</h3><div class="d">Sobe o mapa, arrasta os palcos</div>
+  <div class="mp"><div class="pin" style="left:40%;top:30%">Main Floor</div><div class="pin drag" style="left:55%;top:55%">303 Stage ✥</div><div class="pin" style="left:20%;top:70%">Camping</div></div>
+  <div class="gp">GPS: marque 2 pontos conhecidos e o mapa encaixa no lugar real.</div></div>
+ <div class="cd"><h3>Cara do festival</h3><div class="d">O app "veste" o festival</div>
+  <div class="id"><img src="capa-up.jpg"><div><b>Universo Paralello 19</b><br><span style="color:#6E6985;font-size:14px">27/12 a 04/01 · Pratigi, BA</span></div></div>
+  <div class="sw"><i style="background:#F16530"></i><i style="background:#F6B932"></i><i style="background:#21A697"></i><i style="background:#7B4BD6"></i></div>
+  <div style="font-size:14px;color:#6E6985">Nome, logo, capa, cores e link/QR de divulgação.</div></div>
+</div>
+<div class="fl"><div class="fs"><b>1 · Edita</b><span>horários, mapa, avisos</span></div><div class="fa">→</div><div class="fs"><b>2 · Confere</b><span>vê como fica no celular</span></div><div class="fa">→</div><div class="fs"><b>3 · Publica</b><span>vira a versão nova do pacote</span></div><div class="fa">→</div><div class="fs"><b>4 · Chega no app</b><span>quando a pessoa tiver sinal</span></div></div>
+<div class="more"><div><b>Visão geral</b>quantas pessoas baixaram, versão atual, próximos avisos</div><div><b>Guia do festival</b>cashless, banho, saúde, horários de comida</div><div><b>Cupons e parceiros</b>ex.: cupom de 1 água, uso único, some do app depois</div><div><b>Equipe</b>quem pode editar e quem só olha</div></div>
+</body></html>

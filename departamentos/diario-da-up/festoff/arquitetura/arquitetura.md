@@ -24,3 +24,15 @@ Painel do parceiro para atualizar horários, mapa e avisos → gera nova versão
 Montar o pacote (nome, cores, logo, mapa georreferenciado, palcos, programação, guia).
 
 Imagem: `festoff-arquitetura.png` (fonte `fluxo.html`).
+
+## Painel do festival (desenhado em 12/12/2026)
+Imagem: `festoff-painel.png` (fonte `painel.html`). Site no computador (ex.: painel.festoff.app/<festival>).
+- **Menu:** Visão geral · Programação · Mapa e palcos · Avisos · Guia do festival · Cara do festival · Cupons e parceiros · Equipe.
+- **Programação:** grade dias × palcos; arrastar set muda horário/palco; importar planilha; "+ Novo set".
+- **Prévia ao lado:** como fica no celular + lista "O que vai mudar".
+- **Publicar mudanças (N):** nada muda no app até publicar → vira nova versão do pacote → chega no app quando a pessoa tiver sinal.
+- **Avisos:** urgentes (ex.: pausa por chuva) e agendados.
+- **Mapa e palcos:** subir mapa, arrastar palcos, GPS por 2 pontos conhecidos.
+- **Cara do festival:** nome, logo, capa, cores, link/QR de divulgação.
+- **Cupons e parceiros:** ex.: cupom de 1 água, uso único, some do app depois.
+- **Equipe:** quem edita e quem só olha.

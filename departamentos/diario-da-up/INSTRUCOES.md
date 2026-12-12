@@ -131,3 +131,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Desfeito: "deixa como tava, no estilo do app mesmo" → cores ianmour removidas, voltou às cores do FestOff (v20). Cache up19-v22. Publicado. Estilo gamificado ianmour NÃO vai para o app.
 - Arquitetura multi-festival (pacotes por festival, telas de escolha/página/meus festivais, entradas por link/QR/busca): `festoff/arquitetura/arquitetura.md` + `festoff-arquitetura.png`.
 - Ela aprovou a organização ("É exatamente isso. Perfeito."). Próximo passo possível: painel do festival.
+- Painel do festival desenhado: `festoff/arquitetura/festoff-painel.png` (detalhes em arquitetura.md).

@@ -71,3 +71,11 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - Resultado em `dados.js` → `UP.mapa.geo`: 2 pontos (% do mapa ↔ lat/lon), norte ≈ 28,7° à direita do "pra cima" da foto, ~1,04 m/px (1000×1500), centro -13.734499, -38.996433. Erro estimado 20–40 m.
 - No app: ponto azul aparece sozinho (sem encaixe manual); círculo de precisão; botão **Seguir** (mapa acompanha + setinha da bússola); **Acertar GPS** = 1 toque corrige o deslocamento (`D.ajusteGPS`); fora da área mostra "Você está a X km da UP, para o …" e a Bússola tem o alvo "Centro da UP".
 - Se a pessoa trocar a imagem do mapa no app, volta o encaixe manual de 2 pontos. Quando sair o mapa oficial da 19: refazer o encaixe (pontos de controle com o satélite) e atualizar `UP.mapa.geo`.
+
+## FestOff (ideia de negócio, 13/12/2026) — fica NESTA aba por enquanto
+- A pessoa quer manter Diário da UP e FestOff juntos até decidir; só separar numa aba própria quando ela pedir.
+- FestOff = versão genérica do app (qualquer festival), com marca própria, sem nada da UP (nome, logo, fotos de terceiros, foto aérea). Publicar nas lojas **depois da UP**. A UP pode ser apresentada como possível cliente (sem entregar código).
+- Custos explicados: lojas ~R$ 700 no 1º ano (Apple US$ 99/ano + Google US$ 25 uma vez); sem Mac (compilação na nuvem do GitHub); sem servidor enquanto for tudo no celular; marca no INPI ~R$ 440 com desconto de MEI (classe 9); domínio ~R$ 40/ano. Recursos ao vivo (amigos em tempo real) teriam custo de servidor, repassado ao festival.
+- Nome escolhido: **FestOff** (busca rápida não achou app igual; ela vai pesquisar no INPI: busca.inpi.gov.br/pePI → Marca → "FestOff", opção Radical).
+- Pesquisa de mercado: `departamentos/diario-da-up/festoff/pesquisa-mercado-2026-12.md`.
+- Não burlar regras das lojas (ex.: os 14 dias de teste do Google): recusado e explicado.

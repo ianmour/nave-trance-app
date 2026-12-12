@@ -11,7 +11,7 @@
   D = D || {};
   D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
-  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.ajustes = D.ajustes || []; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
+  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.ajustes = D.ajustes || []; D.listas = D.listas || {}; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
   if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   gravar();
@@ -101,6 +101,7 @@
     }
     return c;
   }
+  function quemMarcou(id) { return Object.keys(D.listas).filter(function (n) { return D.listas[n].ids.indexOf(id) >= 0; }); }
   function horaTxt(d) { return d.comeco ? diaCurto(isoDia(d.comeco)) + ' · ' + hhmm(d.comeco) + (d.semFim ? '' : '–' + hhmm(d.fimData)) : '<span class="tag cinza">horário ainda não saiu</span>'; }
   function proximo() {
     var agora = new Date(), l = meusDJs().filter(function (d) { return d.comeco && d.fimData > agora; });
@@ -277,6 +278,8 @@
     var solD = solDe(D.dia), solN = solDe(diaSeguinte(D.dia));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(solD.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(solN.nascer) + '</b> <small style="display:inline">(' + diaCurto(diaSeguinte(D.dia)) + ')</small></span></div>';
     var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
+    var deles = {}; Object.keys(D.listas).forEach(function (n) { D.listas[n].ids.forEach(function (id) { if (!D.meus[id]) (deles[id] = deles[id] || []).push(n); }); });
+    todosDJs().forEach(function (d) { if (deles[d.id] && d.comeco && diaDeFesta(d.comeco) === D.dia) ev.push({ t: d.comeco, fim: d.comeco, amigo: d, quem: deles[d.id] }); });
     ev.push({ t: solD.por, fim: solD.por, sol: 'por' }); ev.push({ t: solN.nascer, fim: solN.nascer, sol: 'nascer' });
     U.viagem.forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
     ev.sort(function (a, b) { return a.t - b.t; });
@@ -285,6 +288,7 @@
       h += '<div class="tempo">'; var ult = null;
       ev.forEach(function (e) {
         if (e.sol) { h += '<div class="passo sol"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="flex:none;font-size:20px">' + (e.sol === 'por' ? '🌅' : '☀️') + '</span><div class="corpo"><div class="nome">' + (e.sol === 'por' ? 'Pôr do sol' : 'Nascer do sol') + '</div><div class="info">' + (e.sol === 'por' ? 'Luz boa para gravar o Diário' : 'O sol já esquenta a barraca') + '</div></div></div></div>'; return; }
+        if (e.amigo) { var pa = palco(e.amigo.palco); h += '<div class="passo amigo"><div class="hora">' + hhmm(e.t) + '</div><div class="linha-amigo">👥 <b>' + esc(e.quem.join(', ')) + '</b> → ' + esc(e.amigo.nome) + ' · ' + esc(pa.nome) + '</div></div>'; return; }
         if (ult && e.t - ult >= 30 * 60000) h += '<div class="passo livre">livre ' + falta(e.t - ult) + ' · comer, água, trocar de palco</div>';
         if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';
         else h += '<div class="passo"><div class="hora">' + hhmm(e.t) + '<small>' + hhmm(e.fim) + '</small></div>' + linhaDJ(e.dj, c, true) + '</div>';
@@ -302,6 +306,7 @@
   function linhaDJ(d, c, comFoto) {
     var p = palco(d.palco), on = !!D.meus[d.id], agora = new Date(), cls = 'item' + (c && c[d.id] ? ' conflito' : '') + (d.fimData && d.fimData < agora ? ' passou' : '');
     var info = (comFoto ? esc(p.nome) + ' · ' : '') + (d.sub ? esc(d.sub) + ' · ' : '') + horaTxt(d);
+    var qm = quemMarcou(d.id); if (qm.length) info += '<br><span class="tag verde">👥 ' + (D.meus[d.id] ? 'junto com ' : '') + esc(qm.join(', ')) + '</span>';
     if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
     if (d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
     return '<div class="' + cls + '">' + (comFoto ? '<img class="foto" src="' + p.foto + '" alt="">' : '') + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
@@ -463,6 +468,17 @@
       var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon), cp = campingPos(), dist = m && cp ? distanciaM(m, cp) : null;
       return '<div class="item"><span class="redondo" style="flex:none">' + ic('pin') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">mandou ' + haQuanto(a.t) + (dist ? ' · ~' + Math.round(dist / 10) * 10 + ' m do camping' : '') + (m ? '' : ' · encaixe o GPS para ver no mapa') + '</div></div><button class="apagar" data-tirar-amigo="' + esc(n) + '" aria-label="Apagar">✕</button></div>';
     }).join('') + '</div>' : '<div class="vazio"><b>Nenhuma posição ainda</b>Quando um amigo mandar o SMS, toque em "Colar posição que recebi".</div>';
+    // programação do grupo
+    var nl = Object.keys(D.listas);
+    h += '<div class="secao" style="margin-top:22px"><h2>Programação do grupo</h2></div>';
+    h += '<div class="duas" style="margin-bottom:10px"><button class="btn" data-acao="mandar-lista">Mandar minha lista</button><button class="btn branco" data-acao="colar-lista">Colar lista</button></div>';
+    if (nl.length) {
+      var todos = meusDJs().filter(function (d) { return quemMarcou(d.id).length; });
+      h += '<div class="lista" style="margin-bottom:8px">' + nl.map(function (n) { var L = D.listas[n], juntos = L.ids.filter(function (id) { return D.meus[id]; }).length;
+        return '<div class="item"><span class="redondo" style="flex:none">' + ic('amigos') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">' + L.ids.length + ' DJ(s) na lista · ' + juntos + ' em comum com você · recebida ' + haQuanto(L.t) + '</div></div><button class="apagar" data-tirar-lista="' + esc(n) + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
+      if (todos.length) h += '<p class="cinza" style="font-size:13px;margin:10px 0 6px">Sets que vocês vão ver juntos:</p><div class="lista">' + todos.map(function (d) { return linhaDJ(d, null, true); }).join('') + '</div>';
+      h += '<p class="dica">Em <b>Meu dia</b>, os sets dos amigos aparecem na linha do tempo com 👥, e os seus mostram quem vai junto.</p>';
+    } else h += '<p class="dica">Cada um toca em <b>Mandar minha lista</b> e manda pelo WhatsApp, SMS ou AirDrop. Quem recebe copia a mensagem e toca em <b>Colar lista</b>. Precisa de sinal só na hora de mandar: faça antes de viajar e de novo quando mudar os DJs.</p>';
     // camping
     var cp = campingPos();
     h += '<div class="secao" style="margin-top:22px"><h2>Nosso camping</h2></div>';
@@ -485,6 +501,20 @@
     h += '<p class="dica">Combine com eles: se alguém se perder, manda a posição por SMS e todo mundo vai pro camping (ou pro ponto de encontro) nas horas cheias.</p>';
     return h;
   };
+  function mandarLista() {
+    var ids = Object.keys(D.meus); if (!ids.length) return aviso('Marque seus DJs primeiro');
+    var nome = (D.meuNome || '').trim(); if (!nome) { aviso('Escreva seu nome lá embaixo primeiro'); var el = $('#meu-nome'); if (el) el.focus(); return; }
+    compartilhar('UP19LISTA ' + nome + ': ' + ids.join(',') + '\n(Cole no app UP 19 > Amigos > Colar lista)', 'Copiado: mande pros amigos');
+  }
+  function folhaColarLista() {
+    abrirFolha('<h2>Colar lista</h2><p>Cole a mensagem que o amigo mandou (começa com <b>UP19LISTA</b>). Pode colar a de mais de um amigo de uma vez.</p><label class="campo"><textarea id="f-lista-amigo"></textarea></label><button class="btn largo" data-acao="ler-lista">Juntar na programação</button>');
+  }
+  function lerLista() {
+    var t = $('#f-lista-amigo').value, re = /UP19LISTA\s+([^:\n]{1,30}):\s*([A-Za-z0-9,\-]+)/g, m, n = 0;
+    while ((m = re.exec(t))) { var nome = m[1].trim(); if (nome === (D.meuNome || '').trim()) continue; D.listas[nome] = { ids: m[2].split(',').filter(Boolean), t: Date.now() }; n++; }
+    if (!n) return aviso('Não achei a lista. Cole a mensagem inteira que começa com UP19LISTA');
+    gravar(); fecharFolha(); redesenhar(); aviso(n === 1 ? 'Lista juntada' : n + ' listas juntadas');
+  }
   function lerGPSagora(ok) {
     if (gps && Date.now() - gps.t < 20000) return ok(gps);
     if (!navigator.geolocation) return aviso('Este celular não liberou o GPS');
@@ -791,6 +821,7 @@
     if (ds.tirarTake) { if (confirm('Apagar este take?')) { D.takes = D.takes.filter(function (g) { return g.id !== ds.tirarTake; }); gravar(); redesenhar(); } return; }
     if (ds.takePalco) { D.takeTmp.palco = ds.takePalco; [].forEach.call(document.querySelectorAll('[data-take-palco]'), function (b) { b.classList.toggle('on', b === t); }); return; }
     if (ds.takeNota) { D.takeTmp.nota = +ds.takeNota; [].forEach.call(document.querySelectorAll('[data-take-nota]'), function (b) { b.classList.toggle('on', b === t); }); return; }
+    if (ds.tirarLista) { if (confirm('Tirar a lista de ' + ds.tirarLista + '?')) { delete D.listas[ds.tirarLista]; gravar(); redesenhar(); } return; }
     if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
     if (ds.tipo) {
       fecharFolha();
@@ -801,6 +832,9 @@
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
       case 'guia': return abrirGuia();
+      case 'mandar-lista': return mandarLista();
+      case 'colar-lista': return folhaColarLista();
+      case 'ler-lista': return lerLista();
       case 'gasto': return anotarGasto();
       case 'carga': return folhaCarga();
       case 'meu-saldo': return folhaSaldo();

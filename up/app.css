@@ -310,3 +310,7 @@ details.guia li{margin-bottom:6px}
 .rapidos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
 .rapidos button{height:46px;border-radius:14px;background:var(--card);box-shadow:var(--sombra);font-weight:700;font-size:14px;color:var(--tinta)}
 .rapidos button:active{background:var(--laranja);color:#fff;transform:scale(.97)}
+.tag.verde{background:#E3F6F3;color:#127A6F}
+.passo.amigo{margin-bottom:8px}
+.passo.amigo .hora{top:6px}
+.linha-amigo{font-size:13px;color:#4A5272;background:#EEF0F8;border-radius:14px;padding:8px 12px}

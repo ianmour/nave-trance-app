@@ -35,5 +35,6 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
   3. Vá até um segundo lugar **longe do primeiro** (ex.: Main Floor) e repita.
   4. Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco. Precisão ~10–20 m. Para refazer, toque em Encaixar GPS de novo.
   (Também está no app: Mapa → "Como funciona".)
-- **Ver os amigos no mapa:** sem internet não dá ao vivo (explicado a ela). Proposto e **aguardando resposta**: botão "Mandar minha posição por SMS" (SMS só precisa de sinal de celular).
+- **Ver os amigos no mapa:** sem internet não dá ao vivo (explicado a ela). Feito (pedido dela): **aba Amigos** com "Mandar minha posição por SMS" (para os 2 amigos de uma vez; SMS só precisa de sinal de celular) e "Colar posição que recebi" (vira ponto laranja com o nome e "há X min" no mapa). O SMS traz também um link do Google Maps (serve quando houver internet).
+- **Camping (ponto de volta):** ela vai marcar quando chegar ("Estou no camping", pelo GPS, ou "Marcar ponto → Nosso camping" no mapa). Vira o ponto de volta, com "Como voltar". Passa para os amigos em Viagem → Mandar horários (leva também o encaixe do GPS). Se ela mandar o local aqui quando tiver internet, deixar fixo em `dados.js` para todos.
 - Ao mudar arquivos do app, subir a versão do cache em `sw.js` (`up19-vN`).

@@ -197,7 +197,7 @@ body.escuro-fundo{background:var(--tinta)}
 .pagina p.sobre{color:#5B6380;font-size:14px;margin:0 0 16px}
 
 /* ABAS */
-.abas{position:fixed;left:12px;right:12px;bottom:calc(10px + var(--seg-b));z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-radius:24px;box-shadow:var(--sombra-forte);padding:8px 6px;max-width:536px;margin:0 auto}
+.abas{position:fixed;left:12px;right:12px;bottom:calc(10px + var(--seg-b));z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-radius:24px;box-shadow:var(--sombra-forte);padding:8px 6px;max-width:536px;margin:0 auto}
 .abas button{display:grid;justify-items:center;gap:2px;color:#A7ADC0;padding:4px 0}
 .abas button i{width:22px;height:22px;display:block}
 .abas button span{font-size:10px;font-weight:500}
@@ -227,3 +227,10 @@ button.item{width:100%;text-align:left}
 .redondo svg{width:22px;height:22px}
 .btn{white-space:nowrap}
 .botoes .btn.largo{flex:1 1 100%}
+
+.abas button span{font-size:9.5px}
+.amigo-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:4;pointer-events:none}
+.amigo-pin:before{content:"";width:16px;height:16px;border-radius:99px;background:var(--laranja);border:3px solid #fff;box-shadow:0 0 0 6px rgba(241,101,48,.3)}
+.amigo-pin b{font-size:11px;background:var(--laranja);color:#fff;padding:1px 8px;border-radius:99px;margin-top:3px;white-space:nowrap}
+.amigo-pin small{font-size:9px;color:#fff;opacity:.85;white-space:nowrap}
+.pin.camping .bolha{border-color:var(--mar)}

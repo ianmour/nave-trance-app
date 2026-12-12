@@ -11,7 +11,7 @@
   D = D || {};
   D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
-  D.pos = D.pos || {}; D.calib = D.calib || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
+  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
   if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   gravar();
@@ -45,8 +45,14 @@
     return mi + ' min';
   }
   function diaDeFesta(d) { return isoDia(new Date(d.getTime() - 8 * 3600000)); } // madrugada conta como a noite anterior
-  function palco(id) { for (var i = 0; i < U.palcos.length; i++) if (U.palcos[i].id === id) return U.palcos[i]; return { id: '', nome: 'Palco a confirmar', estilo: '', cor: '#8A90A6', foto: U.fotos[0], x: 50, y: 50 }; }
-  function posPalco(p) { return D.pos[p.id] || { x: p.x, y: p.y }; }
+  function palco(id) { if (id === 'camping') { CAMPING.foto = U.fotoCamping; return CAMPING; } for (var i = 0; i < U.palcos.length; i++) if (U.palcos[i].id === id) return U.palcos[i]; return { id: '', nome: 'Palco a confirmar', estilo: '', cor: '#8A90A6', foto: U.fotos[0], x: 50, y: 50 }; }
+  function posPalco(p) { if (p.id === 'camping') return campingPos() || { x: 50, y: 50 }; return D.pos[p.id] || { x: p.x, y: p.y }; }
+  var CAMPING = { id: 'camping', nome: 'Nosso camping', estilo: 'Ponto de volta', cor: '#21A697', sobre: 'Onde a gente se encontra e volta.' };
+  function campingPos() {
+    var b = D.pinos.filter(function (p) { return p.tipo === 'barraca'; })[0]; if (b) return { x: b.x, y: b.y };
+    if (D.campingGeo) return geoParaMapa(D.campingGeo.lat, D.campingGeo.lon);
+    return null;
+  }
   var tAviso; function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
   function novoId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   var VOLTA = dataISO(U.viagem[1].quando), IDA = dataISO(U.viagem[0].quando), INICIO = dataISO(U.inicio);
@@ -68,7 +74,10 @@
     mais: '<path d="M12 5v14M5 12h14"/>',
     ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>',
     imagem: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8.5"/>',
-    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    amigos: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.8 4.5 4.4"/>',
+    sms: '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 11.5h.01M12 11.5h.01M16.5 11.5h.01" stroke-width="3"/>',
+    barraca: '<path d="M12 4 3 19.5h18z"/><path d="M12 4v15.5M9 19.5l3-5 3 5"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
 
@@ -129,8 +138,8 @@
   }
   function ondeEstou() {
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon); if (m) return { x: m.x, y: m.y, gps: true }; }
-    var b = D.pinos.filter(function (p) { return p.tipo === 'barraca'; })[0];
-    if (b) return { x: b.x, y: b.y, gps: false, nome: 'Minha barraca' };
+    var b = D.sel !== 'camping' && campingPos();
+    if (b) return { x: b.x, y: b.y, gps: false, nome: 'Camping' };
     return null;
   }
 
@@ -150,15 +159,17 @@
     if (eu) { var x1 = eu.x * 4, y1 = eu.y * 6, x2 = ps.x * 4, y2 = ps.y * 6 + 6, cx = (x1 + x2) / 2 + (y2 - y1) * .25, cy = (y1 + y2) / 2 - (x2 - x1) * .25; h += '<path class="rota" d="M' + x1 + ' ' + y1 + 'Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '" style="stroke-width:4"/>'; }
     h += '</svg>';
     U.palcos.forEach(function (p) { var q = posPalco(p); h += '<button class="pin' + (p.id === D.sel ? ' sel' : '') + '" data-pin="' + p.id + '" style="left:' + q.x + '%;top:' + q.y + '%"><span class="nome">' + esc(p.nome) + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>'; });
-    D.pinos.forEach(function (p, i) { h += '<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%">' + esc(p.nome) + '</button>'; });
+    var cp = campingPos(); if (cp) h += '<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping" style="left:' + cp.x + '%;top:' + cp.y + '%"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>';
+    Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon); if (m) h += '<span class="amigo-pin" style="left:' + m.x + '%;top:' + m.y + '%"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>'; });
+    D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; h += '<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%">' + esc(p.nome) + '</button>'; });
     if (eu && eu.gps) h += '<div class="eu" style="left:' + eu.x + '%;top:' + eu.y + '%"></div>';
     return h + '</div>';
   }
   function textoRota() {
     var sel = palco(D.sel), eu = ondeEstou();
-    if (!eu) return 'Toque em <b>GPS</b> (ou marque sua barraca) para ver o caminho';
+    if (!eu) return 'Toque em <b>GPS</b> (ou marque o camping) para ver o caminho';
     var m = distanciaM(eu, posPalco(sel));
-    return (eu.gps ? 'Você' : 'Barraca') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');
+    return (eu.gps ? 'Você' : 'Camping') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');
   }
 
   /* ---------- telas ---------- */
@@ -199,10 +210,10 @@
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
     h += '<div id="caixa-mapa">' + htmlMapa() + '</div>';
     if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
-    h += '<div class="cartoes" id="cartoes">' + U.palcos.map(function (p) {
+    h += '<div class="cartoes" id="cartoes">' + (campingPos() ? [CAMPING] : []).concat(U.palcos).map(function (p) { p = palco(p.id);
       var m = meusDJs().filter(function (d) { return d.palco === p.id; }).length;
       return '<div class="c-palco' + (p.id === D.sel ? ' sel' : '') + '" data-cartao="' + p.id + '"><img src="' + p.foto + '" alt=""><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' DJ(s) seus' : '') + '</span>' +
-        '<button class="btn" data-palco="' + p.id + '">Ver DJs do palco</button></div></div>';
+        (p.id === 'camping' ? '<button class="btn" data-aba-ir="amigos">Amigos e camping</button>' : '<button class="btn" data-palco="' + p.id + '">Ver DJs do palco</button>') + '</div></div>';
     }).join('') + '</div>';
     h += '<div class="ferramentas"><button data-acao="marcar">' + ic('pin') + 'Marcar ponto</button><button data-acao="calibrar">' + ic('gps') + 'Encaixar GPS' + (transf() ? ' ✓' : '') + '</button>' +
       '<button data-acao="ajuda-gps">' + ic('ajuda') + 'Como funciona</button><label style="cursor:pointer" class="ferr-label"><button type="button" data-acao="foto-mapa">' + ic('imagem') + 'Trocar mapa</button></label></div>';
@@ -269,6 +280,75 @@
       '<p class="dica">Precisa de sinal. Suba clipes curtos (até 1 min cada). Gravou → marque. Subiu pro Drive → toque em "Subiu".</p>' +
       listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
   };
+
+  /* ---------- amigos: posição por SMS ---------- */
+  function haQuanto(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : ''); }
+  T.amigos = function () {
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Amigos</h1><p class="sub" style="margin:0">Posição por SMS: precisa só de sinal de celular, não de internet</p></div></div>';
+    h += '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotos[9] + '" alt=""><div class="txt"><b>Ninguém se perde</b><span>Mande onde você está pros seus amigos</span></div></div>';
+    h += '<button class="btn largo laranja" data-acao="mandar-sms" style="height:56px;font-size:15px;margin-bottom:8px">' + ic('sms') + 'Mandar minha posição por SMS</button>';
+    h += '<button class="btn largo branco" data-acao="colar-pos" style="margin-bottom:18px">Colar posição que recebi</button>';
+    var nomes = Object.keys(D.posAmigos);
+    h += '<div class="secao"><h2>Onde eles estão</h2>' + (nomes.length ? '<button data-aba-ir="mapa">Ver no mapa</button>' : '') + '</div>';
+    h += nomes.length ? '<div class="lista">' + nomes.map(function (n) {
+      var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon), cp = campingPos(), dist = m && cp ? distanciaM(m, cp) : null;
+      return '<div class="item"><span class="redondo" style="flex:none">' + ic('pin') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">mandou ' + haQuanto(a.t) + (dist ? ' · ~' + Math.round(dist / 10) * 10 + ' m do camping' : '') + (m ? '' : ' · encaixe o GPS para ver no mapa') + '</div></div><button class="apagar" data-tirar-amigo="' + esc(n) + '" aria-label="Apagar">✕</button></div>';
+    }).join('') + '</div>' : '<div class="vazio"><b>Nenhuma posição ainda</b>Quando um amigo mandar o SMS, toque em "Colar posição que recebi".</div>';
+    // camping
+    var cp = campingPos();
+    h += '<div class="secao" style="margin-top:22px"><h2>Nosso camping</h2></div>';
+    h += '<div class="escuro"><div class="linha"><img class="miniatura" src="' + U.fotoCamping + '" alt=""><div><div class="rot">PONTO DE VOLTA</div><h3 style="font-size:18px">' + (cp || D.campingGeo ? 'Camping marcado ✓' : 'Ainda não marcado') + '</h3><div class="conta">' +
+      (cp || D.campingGeo ? 'Todo mundo volta pra cá se alguém se perder.' : 'Quando chegar na barraca, toque em "Estou no camping".') + '</div></div></div>' +
+      '<div class="acoes"><button class="btn" data-acao="estou-camping">' + ic('barraca') + 'Estou no camping</button>' + (cp ? '<button class="btn claro" data-rota="camping">Como voltar</button>' : '') + '</div></div>';
+    h += '<p class="dica">Marcou o camping? Toque em <b>Viagem → Mandar horários</b> para passar o camping (e o encaixe do GPS) para os amigos. Se pegar internet, mande pro Claude também: ele deixa fixo no app de todo mundo.</p>';
+    // contatos
+    h += '<div class="secao" style="margin-top:22px"><h2>Para quem mandar</h2></div>';
+    h += '<label class="campo"><span>Seu nome (aparece no mapa deles)</span><input type="text" id="meu-nome" value="' + esc(D.meuNome) + '" placeholder="Ex.: Ian"></label>';
+    h += D.amigos.map(function (a, i) {
+      return '<div class="duas"><label class="campo"><span>Amigo ' + (i + 1) + '</span><input type="text" data-amigo="' + i + ':nome" value="' + esc(a.nome) + '" placeholder="Nome"></label>' +
+        '<label class="campo"><span>Celular</span><input type="text" inputmode="tel" data-amigo="' + i + ':tel" value="' + esc(a.tel) + '" placeholder="(71) 9…"></label></div>';
+    }).join('');
+    h += '<p class="dica">Combine com eles: se alguém se perder, manda a posição por SMS e todo mundo vai pro camping (ou pro ponto de encontro) nas horas cheias.</p>';
+    return h;
+  };
+  function lerGPSagora(ok) {
+    if (gps && Date.now() - gps.t < 20000) return ok(gps);
+    if (!navigator.geolocation) return aviso('Este celular não liberou o GPS');
+    aviso('Lendo o GPS…');
+    navigator.geolocation.getCurrentPosition(function (p) { gps = { lat: p.coords.latitude, lon: p.coords.longitude, prec: p.coords.accuracy, t: Date.now() }; ok(gps); },
+      function (e) { aviso(e.code === 1 ? 'GPS bloqueado: libere a localização para o Chrome' : 'Não consegui ler o GPS. Vá para um lugar mais aberto e tente de novo.'); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+  }
+  function mandarSMS() {
+    var tels = D.amigos.map(function (a) { return (a.tel || '').replace(/[^\d+]/g, ''); }).filter(Boolean);
+    if (!tels.length) { aviso('Coloque o celular dos amigos lá embaixo'); var el = $('[data-amigo="0:tel"]'); if (el) el.focus(); return; }
+    var nome = (D.meuNome || 'Amigo').trim();
+    lerGPSagora(function (g) {
+      var la = g.lat.toFixed(5), lo = g.lon.toFixed(5), agora = new Date();
+      var txt = 'UP19 ' + nome + ': ' + la + ',' + lo + ' às ' + hhmm(agora) + '. Cole no app UP 19 > Amigos. https://maps.google.com/?q=' + la + ',' + lo;
+      var android = /Android/i.test(navigator.userAgent);
+      (window.__abrirLink || function (u) { location.href = u; })(android ? 'sms:' + tels.join(',') + '?body=' + encodeURIComponent(txt) : 'sms:/open?addresses=' + tels.join(',') + '&body=' + encodeURIComponent(txt));
+    });
+  }
+  function folhaColarPos() {
+    abrirFolha('<h2>Colar posição</h2><p>Copie o SMS que o amigo mandou (segure em cima da mensagem → Copiar) e cole aqui. Pode colar vários de uma vez.</p><label class="campo"><textarea id="f-pos" placeholder="UP19 Nome: -13.87812,-38.93045 às 14:32…"></textarea></label><button class="btn largo" data-acao="ler-pos">Mostrar no mapa</button>');
+  }
+  function lerPos() {
+    var t = $('#f-pos').value, re = /UP19\s+([^:\n]{1,30}):\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)(?:\s+às\s+(\d{1,2}):(\d{2}))?/g, m, n = 0;
+    while ((m = re.exec(t))) {
+      var quando = Date.now();
+      if (m[4]) { var d = new Date(); d.setHours(+m[4], +m[5], 0, 0); if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1); quando = d.getTime(); }
+      D.posAmigos[m[1].trim()] = { lat: +m[2], lon: +m[3], t: quando }; n++;
+    }
+    if (!n) return aviso('Não achei a posição. Cole a mensagem inteira que começa com UP19');
+    gravar(); fecharFolha(); redesenhar(); aviso(n === 1 ? 'Posição recebida' : n + ' posições recebidas');
+  }
+  function estouNoCamping() {
+    lerGPSagora(function (g) {
+      D.campingGeo = { lat: g.lat, lon: g.lon }; D.pinos = D.pinos.filter(function (p) { return p.tipo !== 'barraca'; });
+      gravar(); redesenhar();
+      aviso(transf() ? 'Camping marcado no mapa' : 'Camping guardado. Ele aparece no mapa depois que você encaixar o GPS.');
+    });
+  }
 
   /* ---------- página do palco ---------- */
   function abrirPalco(id) {
@@ -345,7 +425,7 @@
       (D.calib.length ? '<button class="btn contorno largo" data-acao="zerar-gps">Apagar encaixe e começar de novo</button>' : ''));
   }
   function folhaMarcar() {
-    var tipos = [['encontro', 'Ponto de encontro'], ['barraca', 'Minha barraca'], ['outro', 'Outro (banheiro, comida…)'], ['posicao', 'Mudar posição do palco ' + palco(D.sel).nome]];
+    var tipos = [['encontro', 'Ponto de encontro'], ['barraca', 'Nosso camping'], ['outro', 'Outro (banheiro, comida…)'], ['posicao', 'Mudar posição do palco ' + palco(D.sel).nome]];
     abrirFolha('<h2>Marcar no mapa</h2><div class="lista">' + tipos.map(function (t) { return '<button class="item" data-tipo="' + t[0] + '"><span class="corpo"><span class="nome">' + t[1] + '</span></span>' + '<span style="width:20px;color:var(--cinza)">' + ic('seta') + '</span></button>'; }).join('') + '</div>' +
       (D.pinos.length ? '<p class="cinza" style="font-size:13px">Para apagar um ponto, toque nele no mapa.</p>' : ''));
   }
@@ -355,6 +435,7 @@
     if (!modo) return false;
     var r = $('#mapa').getBoundingClientRect(), x = Math.round((ev.clientX - r.left) / r.width * 1000) / 10, y = Math.round((ev.clientY - r.top) / r.height * 1000) / 10;
     if (modo.tipo === 'pino') {
+      if (modo.sub === 'barraca') D.campingGeo = null;
       if (modo.sub === 'encontro' || modo.sub === 'barraca') D.pinos = D.pinos.filter(function (p) { return p.tipo !== modo.sub; });
       D.pinos.push({ tipo: modo.sub, nome: modo.nome, x: x, y: y }); aviso('Marcado');
     } else if (modo.tipo === 'posicao') { D.pos[D.sel] = { x: x, y: y }; aviso('Posição do palco salva'); }
@@ -387,13 +468,16 @@
     if (navigator.share) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso(ok); });
   }
-  function exportar() { compartilhar('UP19:' + JSON.stringify({ up19: 2, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }), pos: D.pos }), 'Copiado: mande pros amigos'); }
+  function exportar() { compartilhar('UP19:' + JSON.stringify({ up19: 2, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }), pos: D.pos, calib: D.calib, pinos: D.pinos, campingGeo: D.campingGeo }), 'Copiado: mande pros amigos'); }
   function folhaImportar() { abrirFolha('<h2>Receber horários</h2><p>Cole a mensagem que começa com <b>UP19:</b>. Os seus DJs marcados não mudam.</p><label class="campo"><textarea id="f-imp"></textarea></label><button class="btn largo" data-acao="fazer-importar">Receber</button>'); }
   function fazerImportar() {
     var t = $('#f-imp').value.trim(), p; try { p = JSON.parse(t.slice(t.indexOf('UP19:') + 5)); } catch (e) { return aviso('Mensagem incompleta'); }
     if (!p || !p.up19) return aviso('Mensagem inválida');
     Object.keys(p.edicoes || {}).forEach(function (k) { D.edicoes[k] = p.edicoes[k]; });
     Object.keys(p.pos || {}).forEach(function (k) { D.pos[k] = p.pos[k]; });
+    if (p.calib && p.calib.length === 2 && D.calib.length < 2) D.calib = p.calib;
+    if (p.campingGeo) D.campingGeo = p.campingGeo;
+    (p.pinos || []).forEach(function (x) { if (x.tipo === 'encontro' || x.tipo === 'barraca') D.pinos = D.pinos.filter(function (y) { return y.tipo !== x.tipo; }); if (!D.pinos.some(function (y) { return y.nome === x.nome && y.x === x.x && y.y === x.y; })) D.pinos.push(x); });
     (p.extras || []).forEach(function (x) { var m = D.extras.filter(function (y) { return y.id === x.id || (y.nome.toLowerCase() === x.nome.toLowerCase() && y.palco === x.palco); })[0]; if (m) { m.dia = x.dia; m.ini = x.ini; m.fim = x.fim; } else D.extras.push(x); });
     gravar(); fecharFolha(); redesenhar(); aviso('Horários recebidos');
   }
@@ -446,14 +530,19 @@
     if (ds.del) { var d = ds.del.split(':'); if (confirm('Apagar "' + D[d[0]][+d[1]].t + '"?')) { D[d[0]].splice(+d[1], 1); gravar(); redesenhar(); } return; }
     if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : { t: v, ok: false }); gravar(); redesenhar(); $('#novo-' + ds.add).focus(); } return; }
     if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
+    if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
     if (ds.tipo) {
       fecharFolha();
       if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };
-      else { var nome = ds.tipo === 'encontro' ? 'Encontro' : ds.tipo === 'barraca' ? 'Barraca' : (prompt('Nome do ponto (ex.: Banheiro, Comida):') || '').trim(); if (!nome) return; modo = { tipo: 'pino', sub: ds.tipo, nome: nome, texto: 'Toque no mapa onde fica: <b>' + esc(nome) + '</b>' }; }
+      else { var nome = ds.tipo === 'encontro' ? 'Encontro' : ds.tipo === 'barraca' ? 'Nosso camping' : (prompt('Nome do ponto (ex.: Banheiro, Comida):') || '').trim(); if (!nome) return; modo = { tipo: 'pino', sub: ds.tipo, nome: nome, texto: 'Toque no mapa onde fica: <b>' + esc(nome) + '</b>' }; }
       return redesenhar();
     }
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
+      case 'mandar-sms': return mandarSMS();
+      case 'colar-pos': return folhaColarPos();
+      case 'ler-pos': return lerPos();
+      case 'estou-camping': return estouNoCamping();
       case 'fechar-pagina': fecharPagina(); return redesenhar();
       case 'viagem': return folhaViagem();
       case 'novo-dj': return folhaDJ(null, ds.palcoDj);
@@ -476,7 +565,12 @@
   });
   $('#fundo-folha').addEventListener('click', fecharFolha);
   document.addEventListener('change', function (ev) { if (ev.target.id === 'foto-mapa') fotoMapa(ev.target.files[0]); });
-  document.addEventListener('input', function (ev) { if (ev.target.id === 'combinado') { D.combinado = ev.target.value; gravar(); } });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'combinado') { D.combinado = t.value; gravar(); }
+    if (t.id === 'meu-nome') { D.meuNome = t.value; gravar(); }
+    if (t.dataset && t.dataset.amigo) { var a = t.dataset.amigo.split(':'); D.amigos[+a[0]][a[1]] = t.value; gravar(); }
+  });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });
 
   /* ---------- aviso 15 min antes (com o app aberto) ---------- */

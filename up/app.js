@@ -112,9 +112,11 @@
   // Encaixe do GPS no desenho: 2 pontos (lugar no mapa + coordenada real) definem escala, giro e posição.
   var gps = null, vigia = null;
   function metros(lat, lon, ref) { var k = 111320; return { e: (lon - ref.lon) * k * Math.cos(ref.lat * Math.PI / 180), n: (lat - ref.lat) * k }; }
+  function mapaPadrao() { var img = null; try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {} return !img && U.mapa && U.mapa.geo; }
+  function pontosEncaixe() { if (D.calib.length >= 2) return D.calib; if (mapaPadrao()) return U.mapa.geo.pontos; return null; }
   function transf() {
-    if (D.calib.length < 2) return null;
-    var a = D.calib[0], b = D.calib[1], ref = { lat: a.lat, lon: a.lon };
+    var pts = pontosEncaixe(); if (!pts) return null;
+    var a = pts[0], b = pts[1], ref = { lat: a.lat, lon: a.lon };
     var wa = metros(a.lat, a.lon, ref), wb = metros(b.lat, b.lon, ref);
     // números complexos: mapa = A·geo + B (mapa em unidades 4×6; norte para cima vira y negativo)
     var za = [wa.e, -wa.n], zb = [wb.e, -wb.n], ma = [a.x * 4, a.y * 6], mb = [b.x * 4, b.y * 6];
@@ -124,23 +126,24 @@
     var B = [ma[0] - (A[0] * za[0] - A[1] * za[1]), ma[1] - (A[0] * za[1] + A[1] * za[0])];
     return { ref: ref, A: A, B: B, escala: Math.sqrt(A[0] * A[0] + A[1] * A[1]) };
   }
-  function geoParaMapa(lat, lon) {
+  function geoParaMapa(lat, lon, semAjuste) {
     var t = transf(); if (!t) return null;
-    var w = metros(lat, lon, t.ref), z = [w.e, -w.n];
-    return { x: (t.A[0] * z[0] - t.A[1] * z[1] + t.B[0]) / 4, y: (t.A[0] * z[1] + t.A[1] * z[0] + t.B[1]) / 6 };
+    var w = metros(lat, lon, t.ref), z = [w.e, -w.n], aj = (!semAjuste && D.ajusteGPS && D.calib.length < 2) ? D.ajusteGPS : { x: 0, y: 0 };
+    return { x: (t.A[0] * z[0] - t.A[1] * z[1] + t.B[0]) / 4 + aj.x, y: (t.A[0] * z[1] + t.A[1] * z[0] + t.B[1]) / 6 + aj.y };
   }
+  function foraDoMapa(m) { return !m || m.x < -2 || m.x > 102 || m.y < -2 || m.y > 102; }
   function distanciaM(p1, p2) { var t = transf(); if (!t) return null; var dx = (p1.x - p2.x) * 4, dy = (p1.y - p2.y) * 6; return Math.sqrt(dx * dx + dy * dy) / t.escala; }
   function ligarGPS(depois) {
     if (!navigator.geolocation) { aviso('Este celular não liberou o GPS'); return; }
     if (vigia !== null) { if (depois) depois(); return; }
     D.gpsLigado = true; vigia = navigator.geolocation.watchPosition(function (p) {
       var primeira = !gps; gps = { lat: p.coords.latitude, lon: p.coords.longitude, prec: p.coords.accuracy, t: Date.now() };
-      if (primeira && depois) depois(); else if (D.aba === 'mapa' && !$('#pagina:not([hidden])')) atualizarMapa(); desenharBussola();
+      if (primeira && depois) depois(); else if (D.aba === 'mapa' && !$('#pagina:not([hidden])')) { atualizarMapa(); if (D.seguir) { var eu0 = ondeEstou(); if (eu0 && eu0.gps) vis.centrar(eu0.x, eu0.y); } } desenharBussola();
     }, function (err) { if (err.code === 1) { navigator.geolocation.clearWatch(vigia); vigia = null; aviso('GPS bloqueado: libere a localização para o Chrome'); } }, { enableHighAccuracy: true, maximumAge: 5000 });
   }
   function desligarGPS() { if (vigia !== null) { try { navigator.geolocation.clearWatch(vigia); } catch (e) {} vigia = null; } }
   function ondeEstou() {
-    if (gps) { var m = geoParaMapa(gps.lat, gps.lon); if (m) return { x: m.x, y: m.y, gps: true }; }
+    if (gps) { var m = geoParaMapa(gps.lat, gps.lon); if (m && !foraDoMapa(m)) return { x: m.x, y: m.y, gps: true, prec: gps.prec }; }
     var b = D.sel !== 'camping' && campingPos();
     if (b) return { x: b.x, y: b.y, gps: false, nome: 'Camping' };
     return null;
@@ -167,11 +170,17 @@
     var cp = campingPos(); if (cp) h += '<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping" style="left:' + cp.x + '%;top:' + cp.y + '%"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>';
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon); if (m) h += '<span class="amigo-pin" style="left:' + m.x + '%;top:' + m.y + '%"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>'; });
     D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; h += '<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%">' + esc(p.nome) + '</button>'; });
-    if (eu && eu.gps) h += '<div class="eu" style="left:' + eu.x + '%;top:' + eu.y + '%"></div>';
+    if (eu && eu.gps) {
+      var tt = transf(), raio = tt && eu.prec ? Math.min(60, eu.prec) * tt.escala : 0; // em unidades do mapa (400×600)
+      if (raio > 2) h += '<svg class="camada" viewBox="0 0 400 600" preserveAspectRatio="none"><ellipse cx="' + eu.x * 4 + '" cy="' + eu.y * 6 + '" rx="' + raio + '" ry="' + raio + '" class="precisao"/></svg>';
+      var norte = (U.mapa && U.mapa.geo && mapaPadrao()) ? U.mapa.geo.norte : 0;
+      h += '<div class="eu" style="left:' + eu.x + '%;top:' + eu.y + '%">' + (bus.rumoCel !== null ? '<i class="cone" style="--h:' + (bus.rumoCel + norte) + 'deg"></i>' : '') + '</div>';
+    }
     return h + '</div>';
   }
   function textoRota() {
     var sel = palco(D.sel), eu = ondeEstou();
+    if (gps && U.mapa && U.mapa.geo && mapaPadrao()) { var mm = geoParaMapa(gps.lat, gps.lon); if (foraDoMapa(mm)) { var dd = distGeo(gps, U.mapa.geo.centro); return 'Você está a <b>' + (dd < 1000 ? Math.round(dd / 10) * 10 + ' m' : (dd / 1000).toFixed(1).replace('.', ',') + ' km') + '</b> da UP, ' + rumoNome(rumo(gps, U.mapa.geo.centro)) + ' · use a <b>Bússola</b>'; } }
     if (!eu) return 'Toque em <b>GPS</b> (ou marque o camping) para ver o caminho';
     var m = distanciaM(eu, posPalco(sel));
     return (eu.gps ? 'Você' : 'Camping') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');
@@ -223,7 +232,7 @@
       return '<div class="c-palco' + (p.id === D.sel ? ' sel' : '') + '" data-cartao="' + p.id + '"><img src="' + p.foto + '" alt=""><div class="txt"><b>' + esc(p.nome) + '</b><span>' + (p.confirmar && !D.pos[p.id] ? '<span style="color:var(--amarelo)">local a confirmar</span> · ' : '') + esc(p.estilo) + (m ? ' · ' + m + ' DJ(s) seus' : '') + '</span>' +
         (p.id === 'camping' ? '<button class="btn" data-aba-ir="amigos">Amigos e camping</button>' : '<button class="btn" data-palco="' + p.id + '">Ver DJs do palco</button>') + '</div></div>';
     }).join('') + '</div>';
-    h += '<div class="ferramentas"><button data-acao="marcar">' + ic('pin') + 'Marcar ponto</button><button data-acao="calibrar">' + ic('gps') + 'Encaixar GPS' + (transf() ? ' ✓' : '') + '</button>' +
+    h += '<div class="ferramentas"><button data-acao="marcar">' + ic('pin') + 'Marcar ponto</button><button data-acao="seguir"' + (D.seguir ? ' class="on"' : '') + '>' + ic('seta') + (D.seguir ? 'Seguindo você' : 'Seguir') + '</button><button data-acao="calibrar">' + ic('gps') + (mapaPadrao() ? 'Acertar GPS' + (D.ajusteGPS ? ' ✓' : '') : 'Encaixar GPS' + (transf() ? ' ✓' : '')) + '</button>' +
       '<button data-acao="ajuda-gps">' + ic('ajuda') + 'Como funciona</button><label style="cursor:pointer" class="ferr-label"><button type="button" data-acao="foto-mapa">' + ic('imagem') + 'Trocar mapa</button></label></div>';
     h += '<input type="file" accept="image/*" id="foto-mapa" hidden>';
     h += '<label class="campo" style="margin-top:8px"><span style="color:#AFC0E8">COMBINADO COM OS AMIGOS SE ALGUÉM SE PERDER</span><textarea id="combinado" style="min-height:80px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff" placeholder="Ex.: encontro no ponto vermelho nas horas cheias.">' + esc(D.combinado) + '</textarea></label>';
@@ -548,11 +557,13 @@
   }
   /* ---------- bússola e "me ache" (funcionam sem sinal) ---------- */
   function rad(g) { return g * Math.PI / 180; }
+  function rumoNome(r) { return 'para o ' + ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'][Math.round(r / 45) % 8]; }
   function distGeo(a, b) { var R = 6371000, dl = rad(b.lat - a.lat), dn = rad(b.lon - a.lon), x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
   function rumo(a, b) { var y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat)), x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
   function alvosBussola() {
     var l = [];
     if (D.campingGeo) l.push({ id: 'camping', nome: 'Camping', lat: D.campingGeo.lat, lon: D.campingGeo.lon });
+    if (U.mapa && U.mapa.geo) l.push({ id: 'up', nome: 'Centro da UP', lat: U.mapa.geo.centro.lat, lon: U.mapa.geo.centro.lon });
     if (D.encontroGeo) l.push({ id: 'encontro', nome: 'Ponto de encontro', lat: D.encontroGeo.lat, lon: D.encontroGeo.lon });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; l.push({ id: 'a:' + n, nome: n + ' (' + haQuanto(a.t) + ')', lat: a.lat, lon: a.lon }); });
     return l;
@@ -693,12 +704,16 @@
       '<p class="cinza" style="font-size:11px;margin-top:20px">App UP 19 · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas da UP · ' + esc((U.mapa && U.mapa.credito) || '') + '</p>');
   }
   function folhaAjudaGPS() {
-    abrirFolha('<h2>Como encaixar o GPS</h2><p>O GPS do iPhone funciona <b>sem internet</b>. Como o mapa da UP é um desenho, o app precisa saber onde o desenho fica no mundo real. É uma vez só:</p>' +
-      '<div class="lista">' + [['1', 'Vá até um lugar fácil de achar no mapa (a entrada, por exemplo).'], ['2', 'Toque em <b>Encaixar GPS</b>, espere o GPS achar você e toque no mapa exatamente onde você está.'],
-        ['3', 'Vá até um segundo lugar <b>longe do primeiro</b> (o Main Floor, por exemplo) e repita.'], ['✓', 'Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco.']].map(function (p) {
+    var passos = mapaPadrao() ? [['✓', 'O mapa já vem <b>encaixado no mundo real</b>: toque no botão de GPS (em cima, à direita) e o seu ponto azul aparece sozinho.'],
+      ['◎', 'O círculo azul claro em volta do ponto é a margem de erro do GPS naquele momento.'],
+      ['➤', '<b>Seguir:</b> o mapa acompanha você enquanto anda, e a setinha mostra para onde você está virado.'],
+      ['✎', 'Ponto azul um pouco fora do lugar? Toque em <b>Acertar GPS</b> e depois no mapa, exatamente onde você está. Um toque só.']]
+      : [['1', 'Vá até um lugar fácil de achar no mapa (a entrada, por exemplo).'], ['2', 'Toque em <b>Encaixar GPS</b>, espere o GPS achar você e toque no mapa exatamente onde você está.'],
+        ['3', 'Vá até um segundo lugar <b>longe do primeiro</b> (o Main Floor, por exemplo) e repita.'], ['✓', 'Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco.']];
+    abrirFolha('<h2>GPS no mapa</h2><p>O GPS do celular funciona <b>sem internet</b> (usa satélite).</p><div class="lista">' + passos.map(function (p) {
         return '<div class="item"><span class="redondo" style="flex:none;font-weight:700">' + p[0] + '</span><div class="corpo"><div class="info" style="color:var(--tinta);font-size:14px">' + p[1] + '</div></div></div>';
-      }).join('') + '</div><p class="dica">Precisão: uns 10 a 20 metros. Se o desenho oficial não estiver em escala certinha, pode errar um pouco mais em algumas partes. Para refazer, é só tocar em Encaixar GPS de novo.</p>' +
-      (D.calib.length ? '<button class="btn contorno largo" data-acao="zerar-gps">Apagar encaixe e começar de novo</button>' : ''));
+      }).join('') + '</div><p class="dica">' + (mapaPadrao() ? 'O encaixe foi feito comparando a foto aérea com uma foto de satélite: erro estimado de 20 a 40 m, além do erro do próprio GPS (10 a 20 m). Fora da área do mapa, o app mostra a distância até a UP. Quando sair o mapa oficial da 19, o Claude encaixa de novo.' : 'Precisão: uns 10 a 20 metros. Para refazer, toque em Encaixar GPS de novo.') + '</p>' +
+      (D.calib.length || D.ajusteGPS ? '<button class="btn contorno largo" data-acao="zerar-gps">Desfazer meu acerto</button>' : ''));
   }
   function folhaMarcar() {
     var tipos = [['encontro', 'Ponto de encontro'], ['barraca', 'Nosso camping'], ['outro', 'Outro (banheiro, comida…)'], ['posicao', 'Mudar posição do palco ' + palco(D.sel).nome]];
@@ -721,6 +736,11 @@
       aviso('Lendo o GPS…'); modo = null;
       var usar = function (pos) {
         gps = { lat: pos.coords.latitude, lon: pos.coords.longitude, prec: pos.coords.accuracy, t: Date.now() };
+        if (mapaPadrao()) { // mapa já encaixado: um toque só corrige o deslocamento
+          var cru = geoParaMapa(gps.lat, gps.lon, true);
+          if (foraDoMapa(cru)) { aviso('Você está fora da área do mapa. Faça isso dentro do festival.'); return; }
+          D.ajusteGPS = { x: x - cru.x, y: y - cru.y }; gravar(); redesenhar(); aviso('GPS acertado! O ponto azul agora fica onde você tocou.'); return;
+        }
         if (D.calib.length >= 2) D.calib = [];
         D.calib.push({ x: x, y: y, lat: gps.lat, lon: gps.lon });
         if (D.calib.length === 1) aviso('1º ponto salvo. Agora vá até outro lugar longe daqui.');
@@ -861,9 +881,10 @@
       case 'apagar-dj': if (confirm('Apagar este DJ?')) { D.apagados[ds.id] = true; delete D.meus[ds.id]; gravar(); fecharFolha(); redesenhar(); } return;
       case 'copiar-agenda': return copiarAgenda();
       case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
-      case 'calibrar': ligarGPS(); modo = { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();
+      case 'seguir': D.seguir = !D.seguir; gravar(); if (D.seguir) { ligarBussola(); ligarGPS(function () { atualizarMapa(); var e1 = ondeEstou(); if (e1 && e1.gps) vis.centrar(e1.x, e1.y); }); var e2 = ondeEstou(); if (e2 && e2.gps) vis.centrar(e2.x, e2.y); } redesenhar(); return aviso(D.seguir ? 'O mapa vai acompanhar você' : 'Mapa livre');
+      case 'calibrar': ligarGPS(); modo = mapaPadrao() ? { tipo: 'calib', texto: 'Toque no mapa <b>exatamente onde você está</b> agora' } : { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();
       case 'ajuda-gps': return folhaAjudaGPS();
-      case 'zerar-gps': D.calib = []; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
+      case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'marcar': return folhaMarcar();
       case 'cancelar': modo = null; return redesenhar();
       case 'foto-mapa': return $('#foto-mapa').click();

@@ -62,4 +62,5 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - **Guia rápido sem internet** (botão "?" no topo e cartão no Início): 8 seções com informações oficiais do site (entrada, cashless, comida, banho/camping, celular/bateria, saúde, regras, contatos). Dados em `UP.guia` no `dados.js`.
 - **Aba Gastos:** cargas na pulseira (desconta R$ 10 de ativação na 1ª), gastos por categoria (Comida, Bebida, Água, Outros), por dia, saldo estimado.
 - **Marcar take** (aba Vídeos): guarda hora, lugar (palco mais perto pelo GPS, se encaixado), DJ tocando, frase e nota (ok/bom/épico). "Mandar pro Claude" gera texto para colar aqui → usar para achar os melhores momentos e escrever as legendas do Diário da UP.
-- Ficou para depois: "Programação do grupo". Oferecido e explicado: horário de nascer/pôr do sol por dia (aguardando resposta).
+- Ficou para depois: "Programação do grupo".
+- **Nascer e pôr do sol** (pedido): calculado no próprio app (algoritmo da NOAA, coordenadas do site -13.714, -38.993). Aparece no Início (hoje) e em Meu dia (cada noite, dentro da linha do tempo). Fim de dezembro: nasce ~5h08–5h13, põe ~18h05–18h07.

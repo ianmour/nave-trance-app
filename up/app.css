@@ -307,3 +307,6 @@ details.guia li{margin-bottom:6px}
 .sol-linha b{font-weight:700}
 .sol-linha small{color:var(--cinza);font-size:11px;width:100%;margin-top:-4px}
 .passo.sol .item{background:linear-gradient(90deg,#FFF4E2,#FFFFFF)}
+.rapidos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.rapidos button{height:46px;border-radius:14px;background:var(--card);box-shadow:var(--sombra);font-weight:700;font-size:14px;color:var(--tinta)}
+.rapidos button:active{background:var(--laranja);color:#fff;transform:scale(.97)}

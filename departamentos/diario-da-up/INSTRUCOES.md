@@ -54,3 +54,5 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - DJs dela: Charlotte de Witte, Indira Paganotto, Ajja e Pandora (Main Floor); "Clayton Racha" = **Cleiton Rasta** (Palco Paralello). IDs fixos: charlotte, indira, ajja, pandora, clayton.
 - **Mapa**: vista de cima gerada do tour 360° da UP 18 (nó aéreo "500M", `pano.setPanTiltFov(0,-90,110)` numa janela 1000×1500, sem os rótulos) → `fotos/mapa-up18.jpg`. Escala ~0,95 m/pixel (conferida com 3 palcos). Posições dos palcos vieram dos pontos do tour (Circulou, Main Floor, 303 Stage, Artboat). **Tropikalien, Palco Paralello e UP Beach Club não aparecem no mapa da 18**: posição é palpite, marcada com "?" e "local a confirmar".
 - O mapa tem zoom (+/−) e abre centrado no palco escolhido.
+- **Mapa interativo (12/12):** arrastar com 1 dedo, pinça para zoom (até 5×) e girar com 2 dedos; botões +, −, girar 45° e endireitar. Palcos e nomes ficam sempre em pé e do mesmo tamanho. Foto aérea em 2000×3000.
+- **Me ache:** a pessoa pediu alerta **vermelho e SEM barulho** (pisca vermelho forte / vermelho escuro, sem som).

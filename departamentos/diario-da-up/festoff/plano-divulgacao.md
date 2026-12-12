@@ -10,9 +10,10 @@ Princípio: lá dentro não tem sinal, então o melhor momento para baixar é **
 
 ## 2. Motivos para baixar antes
 - **"Os horários saem primeiro no app"**: o festival libera a programação com horários no FestOff 1 a 2 dias antes do Instagram.
-- **Vale-água para quem instala** (ideia da dona): quem baixa o app ganha **uma água** dentro do festival. Água costuma custar ~R$ 10 lá dentro, e todo mundo precisa, então funciona muito melhor que desconto em dinheiro.
-  - **Quem paga a água:** o festival ou, melhor, **uma marca de água como patrocinadora** ("água grátis para quem baixar o app"), o que encaixa perfeitamente.
-  - **Como resgatar sem internet:** o app mostra um vale na tela com um botão "Usar". A pessoa mostra no bar, o atendente toca em "Usar" e o vale some. Um vale por celular. Não é à prova de esperto (alguém pode tirar print), mas para divulgação basta. Uma versão mais segura, com código único validado no bar, fica para depois.
+- **Cupom de água no app** (ideia da dona): quem instala o app ganha **um cupom de uso único**, que vale **1 água** (ou um desconto na água) no bar do festival. Depois de usado, o cupom **some do app**. Não é "água grátis para todo mundo": é um cupom só, por pessoa.
+  - **Por que funciona:** a festa dura até 24 horas por dia, o povo compra muita água, e cada uma custa ~R$ 10 lá dentro. Ganhar uma é um motivo forte para baixar.
+  - **Como resgatar sem internet:** o cupom aparece na tela com um botão "Usar". A pessoa mostra no bar, o atendente toca em "Usar" e o cupom some. Um cupom por celular. Não é à prova de esperto (alguém pode tirar print), mas para divulgação basta. Uma versão mais segura, com código único validado no bar, fica para depois.
+  - **Quem cobre o custo da água:** combinado com o festival (o bar dele); se aparecer uma marca de água interessada, ela pode bancar como patrocínio.
 
 ## 3. Canais do festival
 - Post fixado e stories no Instagram oficial ("Baixe antes de viajar — lá não pega 4G").

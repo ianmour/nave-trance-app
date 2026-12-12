@@ -128,3 +128,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - "Não precisa ser todo jogo… fundo branco, nomes de sempre, só a cor." Foto do app real com cores ianmour (rosa #FC3B7F, azul #0032A8, noite #0A0A14, creme) em fundo branco: `festoff-app-cores-ianmour.png` (Início, Meu dia, Gastos). Não publicado.
 - "Cadê o rosa, o azul?" → refeito com rosa/azul fortes (cartões azuis com faixa rosa, botões e chips rosa, títulos azuis, valores com contorno azul). CSS guardado em `festoff/moodboard/app-cores-ianmour.css` para aplicar se ela aprovar.
 - APLICADO de verdade: cores ianmour (rosa/azul) no app, fundo branco, textos normais. Bloco no fim de app.css; cache up19-v21. Publicado.
+- Desfeito: "deixa como tava, no estilo do app mesmo" → cores ianmour removidas, voltou às cores do FestOff (v20). Cache up19-v22. Publicado. Estilo gamificado ianmour NÃO vai para o app.

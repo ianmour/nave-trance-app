@@ -56,3 +56,10 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - O mapa tem zoom (+/−) e abre centrado no palco escolhido.
 - **Mapa interativo (12/12):** arrastar com 1 dedo, pinça para zoom (até 5×) e girar com 2 dedos; botões +, −, girar 45° e endireitar. Palcos e nomes ficam sempre em pé e do mesmo tamanho. Foto aérea em 2000×3000.
 - **Me ache:** a pessoa pediu alerta **vermelho e SEM barulho** (pisca vermelho forte / vermelho escuro, sem som).
+
+## Novidades de 13/12/2026 (pedidas pela pessoa)
+- **Economia de bateria:** GPS só fica ligado no Mapa e na Bússola; desliga ao trocar de aba ou sair do app e religa sozinho ao voltar ao mapa.
+- **Guia rápido sem internet** (botão "?" no topo e cartão no Início): 8 seções com informações oficiais do site (entrada, cashless, comida, banho/camping, celular/bateria, saúde, regras, contatos). Dados em `UP.guia` no `dados.js`.
+- **Aba Gastos:** cargas na pulseira (desconta R$ 10 de ativação na 1ª), gastos por categoria (Comida, Bebida, Água, Outros), por dia, saldo estimado.
+- **Marcar take** (aba Vídeos): guarda hora, lugar (palco mais perto pelo GPS, se encaixado), DJ tocando, frase e nota (ok/bom/épico). "Mandar pro Claude" gera texto para colar aqui → usar para achar os melhores momentos e escrever as legendas do Diário da UP.
+- Ficou para depois: "Programação do grupo". Oferecido e explicado: horário de nascer/pôr do sol por dia (aguardando resposta).

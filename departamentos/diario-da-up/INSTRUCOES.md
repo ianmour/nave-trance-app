@@ -90,3 +90,4 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 ### FestOff — 10 propostas de ícone (12/12/2026)
 Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festoff/moodboard/icones.html` → `festoff-icones.png`.
 1 Mandala de pétalas · 2 Wi-Fi em 4 direções · 3 Barras de sinal em roda · 4 Wi-Fi cortado + flor · 5 Mandala com pin de GPS · 6 Ondas de rádio onduladas · 7 Sol nascente de sinal · 8 Botão "Off" em flor · 9 Flor de Wi-Fi (6) · 10 Radar de pontos. Aguardando escolha.
+- Ela não gostou de nenhum dos 10 ("falta molho / presença, característica única, estilo"). Rodada 2 (`icones-v2.html` → `festoff-icones-v2.png`), 6 ideias com personalidade e textura: 1 Wi-Fi derretendo · 2 Olho da pista · 3 Sol no modo "Off" (mascote) · 4 Espiral hipnótica (op-art) · 5 Flor-antena (adesivo anos 70) · 6 Mandala de festival.

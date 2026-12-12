@@ -303,3 +303,7 @@ details.guia li{margin-bottom:6px}
 .cat-resumo small{display:block;font-size:11px;color:var(--cinza)}
 .cat-resumo b{font-size:13px}
 .add input#valor-gasto{max-width:42%}
+.sol-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:var(--sombra);margin:-6px 0 18px;font-size:13px;color:var(--tinta)}
+.sol-linha b{font-weight:700}
+.sol-linha small{color:var(--cinza);font-size:11px;width:100%;margin-top:-4px}
+.passo.sol .item{background:linear-gradient(90deg,#FFF4E2,#FFFFFF)}

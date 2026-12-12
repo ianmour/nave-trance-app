@@ -184,6 +184,8 @@
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button><button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div></div>';
     var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está na UP · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
     h += '<h1 class="ola">Bora pra<br><span class="arco-txt">UP 19!</span></h1><p class="sub">' + sub + '</p>';
+    var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
+    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em Pratigi' : 'no 1º dia, em Pratigi') + '</small></div>';
     var slides = [[U.fotos[1], 'Praia de Pratigi', 'O universo te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
       [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
     h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
@@ -272,13 +274,17 @@
       var n = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === x; }).length;
       return '<button class="chip' + (x === D.dia ? ' on' : '') + '" data-dia="' + x + '">' + diaCurto(x) + (n ? ' <small>' + n + '</small>' : '') + '</button>';
     }).join('') + '</div>';
+    var solD = solDe(D.dia), solN = solDe(diaSeguinte(D.dia));
+    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(solD.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(solN.nascer) + '</b> <small style="display:inline">(' + diaCurto(diaSeguinte(D.dia)) + ')</small></span></div>';
     var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
+    ev.push({ t: solD.por, fim: solD.por, sol: 'por' }); ev.push({ t: solN.nascer, fim: solN.nascer, sol: 'nascer' });
     U.viagem.forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
     ev.sort(function (a, b) { return a.t - b.t; });
-    if (!ev.length) h += '<div class="vazio"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';
-    else {
+    if (!ev.some(function (e) { return !e.sol; })) h += '<div class="vazio" style="margin-bottom:12px"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';
+    {
       h += '<div class="tempo">'; var ult = null;
       ev.forEach(function (e) {
+        if (e.sol) { h += '<div class="passo sol"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="flex:none;font-size:20px">' + (e.sol === 'por' ? '🌅' : '☀️') + '</span><div class="corpo"><div class="nome">' + (e.sol === 'por' ? 'Pôr do sol' : 'Nascer do sol') + '</div><div class="info">' + (e.sol === 'por' ? 'Luz boa para gravar o Diário' : 'O sol já esquenta a barraca') + '</div></div></div></div>'; return; }
         if (ult && e.t - ult >= 30 * 60000) h += '<div class="passo livre">livre ' + falta(e.t - ult) + ' · comer, água, trocar de palco</div>';
         if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';
         else h += '<div class="passo"><div class="hora">' + hhmm(e.t) + '<small>' + hhmm(e.fim) + '</small></div>' + linhaDJ(e.dj, c, true) + '</div>';
@@ -331,6 +337,30 @@
       '<p class="dica"><b>Marcar take:</b> logo depois de gravar, toque no botão laranja. O app guarda a hora, o palco e quem está tocando. Quando subir os clipes, toque em "Mandar pro Claude" e cole na conversa: fica mais fácil achar os melhores momentos e escrever a legenda.<br><b>Drive:</b> precisa de sinal. Suba clipes curtos (até 1 min cada).</p>' +
       listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
   };
+
+  // Cálculo do nascer/pôr do sol (algoritmo da NOAA). Retorna instantes (Date) absolutos.
+  function solDoDia(ano, mes, dia, lat, lon) {
+    var rad = Math.PI / 180, z = 90.833;
+    function calc(nascer) {
+      var N1 = Math.floor(275 * mes / 9), N2 = Math.floor((mes + 9) / 12), N3 = (1 + Math.floor((ano - 4 * Math.floor(ano / 4) + 2) / 3)), N = N1 - (N2 * N3) + dia - 30;
+      var lngH = lon / 15, t = N + ((nascer ? 6 : 18) - lngH) / 24;
+      var M = (0.9856 * t) - 3.289;
+      var L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634; L = (L + 360) % 360;
+      var RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad; RA = (RA + 360) % 360;
+      RA = RA + (Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90); RA = RA / 15;
+      var sinDec = 0.39782 * Math.sin(L * rad), cosDec = Math.cos(Math.asin(sinDec));
+      var cosH = (Math.cos(z * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+      if (cosH > 1 || cosH < -1) return null;
+      var H = nascer ? 360 - Math.acos(cosH) / rad : Math.acos(cosH) / rad; H = H / 15;
+      var T = H + RA - (0.06571 * t) - 6.622, UT = ((T - lngH) % 24 + 24) % 24;
+      var d = new Date(Date.UTC(ano, mes - 1, dia, 0, 0, 0)); return new Date(d.getTime() + UT * 3600000);
+    }
+    return { nascer: calc(true), por: calc(false) };
+  }
+
+  var LAT = -13.714, LON = -38.993; // Pratigi (coordenadas do site oficial)
+  function solDe(isoD) { var p = isoD.split('-'); return solDoDia(+p[0], +p[1], +p[2], LAT, LON); }
+  function diaSeguinte(isoD) { var d = data(isoD, '12:00'); d.setDate(d.getDate() + 1); return isoDia(d); }
 
   /* ---------- guia rápido (sem internet) ---------- */
   function abrirGuia() {

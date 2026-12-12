@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UP 19</title>
-<meta name="theme-color" content="#0A0A14">
+<meta name="theme-color" content="#F4F5F9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="UP 19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -16,29 +16,21 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="topo">
-  <div class="marca"><span class="logo" id="logo"></span><div><b class="px">UNIVERSO PARALELLO</b><span class="px suave">#19 · PRATIGI</span></div></div>
-  <button class="btn-icone px" id="abrir-viagem" aria-label="Viagem e alarmes">VIAGEM</button>
-</header>
-
-<section class="placar" id="placar"></section>
-
 <main id="tela"></main>
 
 <nav class="abas" id="abas" aria-label="Seções">
-  <button data-aba="palcos"><i data-s="play"></i><span>PALCOS</span></button>
-  <button data-aba="meus"><i data-s="faisca"></i><span>MEUS</span></button>
-  <button data-aba="roteiro"><i data-s="seta"></i><span>ROTEIRO</span></button>
-  <button data-aba="mapa"><i data-s="mira"></i><span>MAPA</span></button>
-  <button data-aba="itens"><i data-s="feito"></i><span>ITENS</span></button>
-  <button data-aba="videos"><i data-s="olho"></i><span>VÍDEOS</span></button>
+  <button data-aba="inicio" aria-label="Início"><i data-i="casa"></i><span>Início</span></button>
+  <button data-aba="mapa" aria-label="Mapa"><i data-i="mapa"></i><span>Mapa</span></button>
+  <button data-aba="prog" aria-label="Minha programação"><i data-i="lista"></i><span>Meu dia</span></button>
+  <button data-aba="itens" aria-label="Itens"><i data-i="mochila"></i><span>Itens</span></button>
+  <button data-aba="videos" aria-label="Vídeos"><i data-i="camera"></i><span>Vídeos</span></button>
 </nav>
 
 <div class="fundo-folha" id="fundo-folha" hidden></div>
 <section class="folha" id="folha" hidden role="dialog" aria-modal="true"></section>
-<div class="aviso px" id="aviso" hidden></div>
+<section class="pagina" id="pagina" hidden></section>
+<div class="aviso" id="aviso" hidden></div>
 
-<script src="simbolos.js"></script>
 <script src="dados.js"></script>
 <script src="app.js"></script>
 </body>

@@ -21,3 +21,19 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - Lembretes vão para a **Agenda Google** dela (conector Google Calendar, fuso America/Bahia), que avisa offline. Os 2 ônibus já foram criados em 11/12/2026: ida 26/12 01:00 (alarmes 3h/2h/1h/30min), volta 03/01 16:00 (4h/3h/2h/1h/30min). Sets dos DJs: ela copia a lista na aba MEUS e cola aqui; criar cada set com alarme 30 e 10 min antes.
 - **Line-up:** a rede deste computador não abre o site do festival; os DJs ainda **não** estão em `dados.js`. Quando a pessoa mandar o line-up (print ou texto), preencher `djs` em `dados.js` (id, nome, palco, dia, ini, fim) e subir a versão do cache em `sw.js` (`up19-vN`). Palcos vieram de guias da internet (Main Floor, 303 Stage, Tropikalien, Palco Paralello, UP Beach Club, Artboat, Circulou): conferir com o oficial.
 - Não testado num iPhone de verdade (só simulação): pedir para a pessoa testar o botão dos ônibus em casa.
+
+## App da UP · versão 2 (12/12/2026, visual aprovado pela pessoa: "tá perfeito")
+- **Todo mundo usa Chrome**: a pessoa no iPhone, um amigo no Android. **Nada de Safari** em lugar nenhum (nem em instruções).
+  - Instalar: iPhone/Chrome → ícone de compartilhar na barra de endereço → Adicionar à Tela de Início. Android/Chrome → menu ⋮ → Instalar app / Adicionar à tela inicial (o app também mostra botão "Instalar" no Android).
+- Visual: fundo branco, cartões arredondados (modelos que ela mandou), cores do "universo" do cartaz, letra Poppins, **logo oficial** (`fotos/logo.webp`) e **fotos reais da UP** que ela mandou (originais em `departamentos/diario-da-up/fotos-up/`; nunca usar fotos de banco genéricas — ela detestou).
+- Abas: Início (fotos, próximo set, palcos, ônibus, galeria) · Mapa (escuro, palcos com foto, rota animada, cartões dos palcos, GPS) · Meu dia (minha programação por noite, choques, avisos) · Itens · Vídeos. Página de cada palco com foto, DJs e "Como chegar".
+- DJs favoritos dela já entram marcados na 1ª abertura: Charlotte de Witte, Indira Paganotto, Ajja (Main Floor, segundo guias; confirmar), **Pandora** e **Clayton Racha** (grafia e palco não confirmados).
+- **Mapa:** o desenho atual é de EXEMPLO. Quando ela mandar o mapa oficial: pôr a imagem no app (como fundo padrão) e acertar `x`,`y` de cada palco em `dados.js`. Se o desenho não estiver em escala, ajustar.
+- **GPS sem internet (mandar esta explicação de novo quando ela pedir):**
+  1. Vá até um lugar fácil de achar no mapa (ex.: a entrada).
+  2. Toque em **Encaixar GPS**, espere o GPS achar você e toque no mapa exatamente onde você está.
+  3. Vá até um segundo lugar **longe do primeiro** (ex.: Main Floor) e repita.
+  4. Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco. Precisão ~10–20 m. Para refazer, toque em Encaixar GPS de novo.
+  (Também está no app: Mapa → "Como funciona".)
+- **Ver os amigos no mapa:** sem internet não dá ao vivo (explicado a ela). Proposto e **aguardando resposta**: botão "Mandar minha posição por SMS" (SMS só precisa de sinal de celular).
+- Ao mudar arquivos do app, subir a versão do cache em `sw.js` (`up19-vN`).

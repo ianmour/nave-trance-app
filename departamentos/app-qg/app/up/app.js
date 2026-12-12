@@ -1,34 +1,29 @@
-/* App UP 19 — tudo fica guardado no próprio celular (localStorage). Funciona sem internet depois de aberto uma vez. */
+/* App UP 19 · versão 2 (visual branco com fotos da UP). Tudo fica guardado no próprio celular e funciona sem internet. */
 (function () {
   'use strict';
-  var U = window.UP, S = window.SIMBOLOS || {};
-  var CHAVE = 'up19-dados', CHAVE_MAPA = 'up19-mapa-img';
-  var DUR_PADRAO = 90; // minutos, quando o set não tem hora de fim
+  var U = window.UP;
+  var CHAVE = 'up19-dados', CHAVE_MAPA = 'up19-mapa-img', DUR = 90;
 
   /* ---------- guardar ---------- */
-  function ler(k, padrao) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
-  function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) { aviso('NÃO CONSEGUI SALVAR · MEMÓRIA CHEIA'); } }
-  var D = ler(CHAVE, null) || {};
-  D.meus = D.meus || {};          // { djId: true }
-  D.edicoes = D.edicoes || {};    // { djId: {dia, ini, fim, nome, palco} } horários digitados aqui
-  D.extras = D.extras || [];      // DJs adicionados no celular
-  D.apagados = D.apagados || {};  // DJs extras apagados
-  D.itens = D.itens || ITENS_PADRAO();
-  D.videos = D.videos || VIDEOS_PADRAO();
-  D.pinos = D.pinos || [];
-  D.combinado = D.combinado || '';
-  D.aba = D.aba || 'palcos';
-  D.palco = D.palco || U.palcos[0].id;
+  function ler(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) { aviso('Memória cheia: não consegui salvar'); } }
+  var D = ler(CHAVE), primeiraVez = !D;
+  D = D || {};
+  D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
+  D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
+  D.pos = D.pos || {}; D.calib = D.calib || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
+  if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+  gravar();
 
-  function ITENS_PADRAO() {
-    return ['Ingresso / pulseira', 'Documento com foto', 'Cartão e um pouco de dinheiro', 'Celular e carregador', 'Power bank (carregado)',
-      'Barraca', 'Saco de dormir ou colchonete', 'Lanterna de cabeça', 'Protetor solar', 'Repelente', 'Boné ou chapéu', 'Óculos de sol',
-      'Garrafa de água', 'Roupas leves', 'Casaco leve para a madrugada', 'Capa de chuva', 'Chinelo', 'Tênis confortável', 'Toalha',
-      'Escova, pasta e itens de banho', 'Remédios pessoais', 'Protetor de ouvido', 'Cadeado pequeno', 'Saquinhos zip (celular contra areia e água)',
-      'Lenço umedecido e papel higiênico', 'Pochete', 'Espaço livre no celular para os vídeos'].map(function (t) { return { t: t, ok: false }; });
+  function ITENS() {
+    return ['Ingresso / pulseira', 'Documento com foto', 'Cartão e um pouco de dinheiro', 'Celular e carregador', 'Power bank carregado', 'Barraca',
+      'Saco de dormir ou colchonete', 'Lanterna de cabeça', 'Protetor solar', 'Repelente', 'Boné ou chapéu', 'Óculos de sol', 'Garrafa de água',
+      'Roupas leves', 'Casaco leve para a madrugada', 'Capa de chuva', 'Chinelo', 'Tênis confortável', 'Toalha', 'Escova, pasta e itens de banho',
+      'Remédios pessoais', 'Protetor de ouvido', 'Cadeado pequeno', 'Saquinhos zip (celular contra areia e água)', 'Lenço umedecido e papel higiênico',
+      'Pochete', 'Espaço livre no celular para os vídeos'].map(function (t) { return { t: t, ok: false }; });
   }
-  function VIDEOS_PADRAO() {
+  function VIDEOS() {
     return ['Saída: ônibus da excursão de madrugada', 'Chegada em Pratigi e montando a barraca', 'Tour rápido pelos palcos', 'Pôr do sol no Main Floor',
       'Rotina do dia: comida, praia, descanso', 'Trecho de um set favorito (público e luzes)', 'Virada do ano', 'Despedida e volta'].map(function (t) { return { t: t, ok: false, sub: false }; });
   }
@@ -36,370 +31,444 @@
   /* ---------- ajudantes ---------- */
   function $(s, el) { return (el || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sim(nome, cor) { return (S[nome] && S[nome].svg && S[nome].svg[cor || 'creme']) || ''; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function data(dia, hora) { if (!dia || !hora) return null; var p = dia.split('-'), h = hora.split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +h[0], +h[1]); }
-  var SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-  function diaCurto(dia) { var d = data(dia, '12:00'); return SEMANA[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+  function dataISO(s) { var p = s.split('T'); return data(p[0], p[1]); }
+  var SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function diaCurto(dia) { var d = data(dia, '12:00'); return SEM[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function isoDia(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function falta(ms) {
     var m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
-    if (d > 0) return d + 'd ' + h + 'h ' + pad(mi) + 'min';
+    if (d > 0) return d + (d > 1 ? ' dias ' : ' dia ') + h + 'h';
     if (h > 0) return h + 'h ' + pad(mi) + 'min';
     return mi + ' min';
   }
-  // "Dia de festa": o que toca de madrugada (antes das 8h) conta como a noite anterior.
-  function diaDeFesta(d) { return isoDia(new Date(d.getTime() - 8 * 3600000)); }
-  function palco(id) { for (var i = 0; i < U.palcos.length; i++) if (U.palcos[i].id === id) return U.palcos[i]; return { id: id, nome: id || 'Sem palco', cor: '#FEF1CF', estilo: '' }; }
-  var timerAviso;
-  function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(timerAviso); timerAviso = setTimeout(function () { a.hidden = true; }, 2600); }
+  function diaDeFesta(d) { return isoDia(new Date(d.getTime() - 8 * 3600000)); } // madrugada conta como a noite anterior
+  function palco(id) { for (var i = 0; i < U.palcos.length; i++) if (U.palcos[i].id === id) return U.palcos[i]; return { id: '', nome: 'Palco a confirmar', estilo: '', cor: '#8A90A6', foto: U.fotos[0], x: 50, y: 50 }; }
+  function posPalco(p) { return D.pos[p.id] || { x: p.x, y: p.y }; }
+  var tAviso; function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
   function novoId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  var VOLTA = data.apply(null, U.viagem[1].quando.split('T'));
+  var VOLTA = dataISO(U.viagem[1].quando), IDA = dataISO(U.viagem[0].quando), INICIO = dataISO(U.inicio);
 
-  /* ---------- DJs (oficiais + do celular) ---------- */
+  /* ---------- ícones (desenho próprio, traço arredondado) ---------- */
+  var IC = {
+    casa: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    mapa: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
+    lista: '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/><path d="M9 2.5v3M15 2.5v3"/>',
+    mochila: '<path d="M7 8a5 5 0 0 1 10 0v12H7z"/><path d="M9.5 8V5.5a2.5 2.5 0 0 1 5 0V8"/><path d="M7 13h10M10 13v3h4v-3"/>',
+    camera: '<rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/>',
+    onibus: '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 17.5V20M16 17.5V20"/><circle cx="8" cy="14.3" r=".9" fill="currentColor"/><circle cx="16" cy="14.3" r=".9" fill="currentColor"/>',
+    estrela: '<path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="currentColor"/>',
+    voltar: '<path d="M15 5l-7 7 7 7"/>',
+    gps: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/>',
+    pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    check: '<path d="M5 12.5 10 17.5 19 7" stroke-width="3"/>',
+    drive: '<path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16.5v-6M9.2 13l2.8-2.8 2.8 2.8"/>',
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>',
+    imagem: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8.5"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
+
+  /* ---------- DJs ---------- */
   function todosDJs() {
-    var lista = U.djs.concat(D.extras.filter(function (x) { return !D.apagados[x.id]; }));
-    return lista.map(function (o) {
-      var e = D.edicoes[o.id] || {}, dj = {
-        id: o.id, nome: e.nome || o.nome, palco: e.palco || o.palco, extra: !!o.extra,
-        dia: e.dia !== undefined ? e.dia : o.dia, ini: e.ini !== undefined ? e.ini : o.ini, fim: e.fim !== undefined ? e.fim : o.fim
-      };
+    return U.djs.concat(D.extras.filter(function (x) { return !D.apagados[x.id]; })).map(function (o) {
+      var e = D.edicoes[o.id] || {}, dj = { id: o.id, extra: !!o.extra, nome: e.nome || o.nome, palco: e.palco !== undefined ? e.palco : o.palco,
+        dia: e.dia !== undefined ? e.dia : o.dia, ini: e.ini !== undefined ? e.ini : o.ini, fim: e.fim !== undefined ? e.fim : o.fim };
       dj.comeco = data(dj.dia, dj.ini);
-      if (dj.comeco) {
-        var f = data(dj.dia, dj.fim || '');
-        if (f && f <= dj.comeco) f = new Date(f.getTime() + 86400000); // passa da meia-noite
-        dj.fimData = f || new Date(dj.comeco.getTime() + DUR_PADRAO * 60000);
-        dj.semFim = !f;
-      }
+      if (dj.comeco) { var f = data(dj.dia, dj.fim || ''); if (f && f <= dj.comeco) f = new Date(f.getTime() + 86400000); dj.fimData = f || new Date(dj.comeco.getTime() + DUR * 60000); dj.semFim = !f; }
       return dj;
     });
   }
   function porHora(a, b) { if (a.comeco && b.comeco) return a.comeco - b.comeco; if (a.comeco) return -1; if (b.comeco) return 1; return a.nome.localeCompare(b.nome); }
   function meusDJs() { return todosDJs().filter(function (d) { return D.meus[d.id]; }).sort(porHora); }
-  function conflitos(lista) {
-    var c = {}, l = lista.filter(function (d) { return d.comeco; });
-    for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) {
-      if (l[i].comeco < l[j].fimData && l[j].comeco < l[i].fimData) { (c[l[i].id] = c[l[i].id] || []).push(l[j].nome); (c[l[j].id] = c[l[j].id] || []).push(l[i].nome); }
+  function conflitos(l) {
+    var c = {}; l = l.filter(function (d) { return d.comeco; });
+    for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) if (l[i].comeco < l[j].fimData && l[j].comeco < l[i].fimData) {
+      (c[l[i].id] = c[l[i].id] || []).push(l[j].nome); (c[l[j].id] = c[l[j].id] || []).push(l[i].nome);
     }
     return c;
   }
-  function textoHora(dj) {
-    if (!dj.comeco) return '<span class="tag cinza">HORÁRIO ?</span>';
-    return '<span class="px">' + diaCurto(isoDia(dj.comeco)) + ' · ' + hhmm(dj.comeco) + (dj.semFim ? '' : '–' + hhmm(dj.fimData)) + '</span>';
+  function horaTxt(d) { return d.comeco ? diaCurto(isoDia(d.comeco)) + ' · ' + hhmm(d.comeco) + (d.semFim ? '' : '–' + hhmm(d.fimData)) : '<span class="tag cinza">horário ainda não saiu</span>'; }
+  function proximo() {
+    var agora = new Date(), l = meusDJs().filter(function (d) { return d.comeco && d.fimData > agora; });
+    return { tocando: l.filter(function (d) { return d.comeco <= agora; }), prox: l.filter(function (d) { return d.comeco > agora; })[0] };
   }
 
-  /* ---------- placar (contagem regressiva) ---------- */
-  function placar() {
-    var agora = new Date(), meus = meusDJs().filter(function (d) { return d.comeco && d.fimData > agora; });
-    var tocando = meus.filter(function (d) { return d.comeco <= agora; }), prox = meus.filter(function (d) { return d.comeco > agora; })[0];
-    var h = '<div class="placar-in">';
-    var el = $('#placar'); el.classList.remove('agora');
-    if (tocando.length) {
-      el.classList.add('agora');
-      h += '<span class="px rot">TOCANDO AGORA · ' + esc(palco(tocando[0].palco).nome) + '</span><span class="nome">' + esc(tocando.map(function (d) { return d.nome; }).join(' + ')) + '</span>' +
-        '<span class="conta">ATÉ ' + hhmm(tocando[0].fimData) + '</span>' + (prox ? '<span class="sub">Depois: ' + esc(prox.nome) + ' em ' + falta(prox.comeco - agora) + '</span>' : '');
-    } else if (prox) {
-      h += '<span class="px rot">PRÓXIMO SET · ' + esc(palco(prox.palco).nome) + '</span><span class="nome">' + esc(prox.nome) + '</span>' +
-        '<span class="conta">EM ' + falta(prox.comeco - agora) + '</span><span class="sub">' + diaCurto(isoDia(prox.comeco)) + ' às ' + hhmm(prox.comeco) + '</span>';
-    } else {
-      var marcados = meusDJs().length, semHora = meusDJs().filter(function (d) { return !d.comeco; }).length;
-      h += '<span class="px rot">PRÓXIMO SET</span><span class="nome">' + (marcados ? 'SEM HORÁRIO AINDA' : 'MARQUE SEUS DJS') + '</span>' +
-        '<span class="sub">' + (marcados ? semHora + ' DJ(s) marcados esperando horário. Toque no nome para colocar a hora.' : 'Toque na estrela ao lado do DJ em PALCOS.') + '</span>';
-    }
-    h += '</div>';
-    var ms = VOLTA - agora;
-    if (ms > 0) h += '<div class="placar-volta px"><span>ÔNIBUS DA VOLTA · 03/01 16H</span><b>' + (ms < 6 * 3600000 ? 'FALTAM ' : '') + falta(ms) + '</b></div>';
-    el.innerHTML = h;
+  /* ---------- GPS e mapa ---------- */
+  // Encaixe do GPS no desenho: 2 pontos (lugar no mapa + coordenada real) definem escala, giro e posição.
+  var gps = null, vigia = null;
+  function metros(lat, lon, ref) { var k = 111320; return { e: (lon - ref.lon) * k * Math.cos(ref.lat * Math.PI / 180), n: (lat - ref.lat) * k }; }
+  function transf() {
+    if (D.calib.length < 2) return null;
+    var a = D.calib[0], b = D.calib[1], ref = { lat: a.lat, lon: a.lon };
+    var wa = metros(a.lat, a.lon, ref), wb = metros(b.lat, b.lon, ref);
+    // números complexos: mapa = A·geo + B (mapa em unidades 4×6; norte para cima vira y negativo)
+    var za = [wa.e, -wa.n], zb = [wb.e, -wb.n], ma = [a.x * 4, a.y * 6], mb = [b.x * 4, b.y * 6];
+    var dz = [zb[0] - za[0], zb[1] - za[1]], dm = [mb[0] - ma[0], mb[1] - ma[1]], den = dz[0] * dz[0] + dz[1] * dz[1];
+    if (den < 25) return null; // pontos perto demais (menos de 5 m)
+    var A = [(dm[0] * dz[0] + dm[1] * dz[1]) / den, (dm[1] * dz[0] - dm[0] * dz[1]) / den];
+    var B = [ma[0] - (A[0] * za[0] - A[1] * za[1]), ma[1] - (A[0] * za[1] + A[1] * za[0])];
+    return { ref: ref, A: A, B: B, escala: Math.sqrt(A[0] * A[0] + A[1] * A[1]) };
+  }
+  function geoParaMapa(lat, lon) {
+    var t = transf(); if (!t) return null;
+    var w = metros(lat, lon, t.ref), z = [w.e, -w.n];
+    return { x: (t.A[0] * z[0] - t.A[1] * z[1] + t.B[0]) / 4, y: (t.A[0] * z[1] + t.A[1] * z[0] + t.B[1]) / 6 };
+  }
+  function distanciaM(p1, p2) { var t = transf(); if (!t) return null; var dx = (p1.x - p2.x) * 4, dy = (p1.y - p2.y) * 6; return Math.sqrt(dx * dx + dy * dy) / t.escala; }
+  function ligarGPS(depois) {
+    if (!navigator.geolocation) { aviso('Este celular não liberou o GPS'); return; }
+    if (vigia !== null) { if (depois) depois(); return; }
+    vigia = navigator.geolocation.watchPosition(function (p) {
+      var primeira = !gps; gps = { lat: p.coords.latitude, lon: p.coords.longitude, prec: p.coords.accuracy, t: Date.now() };
+      if (primeira && depois) depois(); else if (D.aba === 'mapa' && !$('#pagina:not([hidden])')) atualizarMapa();
+    }, function (err) { if (err.code === 1) { navigator.geolocation.clearWatch(vigia); vigia = null; aviso('GPS bloqueado: libere a localização para o Chrome'); } }, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+  function ondeEstou() {
+    if (gps) { var m = geoParaMapa(gps.lat, gps.lon); if (m) return { x: m.x, y: m.y, gps: true }; }
+    var b = D.pinos.filter(function (p) { return p.tipo === 'barraca'; })[0];
+    if (b) return { x: b.x, y: b.y, gps: false, nome: 'Minha barraca' };
+    return null;
+  }
+
+  function fundoMapa() {
+    var img = null; try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {}
+    if (img) return '<img class="fundo" src="' + img + '" alt="">';
+    // Desenho de exemplo (até sair o mapa oficial): mar, praia, coqueiral e caminhos
+    var s = '<svg class="fundo" viewBox="0 0 400 600" preserveAspectRatio="none"><rect width="400" height="600" fill="#16285A"/>' +
+      '<path d="M0 0H96C84 150 108 320 92 600H0Z" fill="#1E4C8A"/><path d="M96 0C84 150 108 320 92 600H134C146 320 124 150 138 0Z" fill="#3A4A6E"/>' +
+      '<g stroke="#7CECDB" stroke-opacity=".35" fill="none" stroke-width="1.5"><path d="M18 70q10-6 20 0t20 0"/><path d="M28 230q10-6 20 0t20 0"/><path d="M14 390q10-6 20 0t20 0"/><path d="M30 520q10-6 20 0t20 0"/></g><g fill="#1F4A3F">';
+    var r = 7; for (var i = 0; i < 110; i++) { r = (r * 9301 + 49297) % 233280; var x = 145 + (r % 250); r = (r * 9301 + 49297) % 233280; var y = 5 + (r % 590); s += '<circle cx="' + x + '" cy="' + y + '" r="' + (4 + i % 6) + '"/>'; }
+    return s + '</g><path d="M150 140C220 110 300 180 380 160M140 360C220 340 300 400 390 360M210 20V590M140 520C230 500 300 540 390 520" stroke="#2A3D70" stroke-width="10" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function htmlMapa() {
+    var sel = palco(D.sel), ps = posPalco(sel), eu = ondeEstou(), h = '<div class="mapa' + (modo ? ' marcando' : '') + '" id="mapa">' + fundoMapa();
+    h += '<svg class="camada" viewBox="0 0 400 600" preserveAspectRatio="none"><defs><linearGradient id="grad-rota" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7FE0"/><stop offset="1" stop-color="#F6B932"/></linearGradient></defs>';
+    if (eu) { var x1 = eu.x * 4, y1 = eu.y * 6, x2 = ps.x * 4, y2 = ps.y * 6 + 6, cx = (x1 + x2) / 2 + (y2 - y1) * .25, cy = (y1 + y2) / 2 - (x2 - x1) * .25; h += '<path class="rota" d="M' + x1 + ' ' + y1 + 'Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '" style="stroke-width:4"/>'; }
+    h += '</svg>';
+    U.palcos.forEach(function (p) { var q = posPalco(p); h += '<button class="pin' + (p.id === D.sel ? ' sel' : '') + '" data-pin="' + p.id + '" style="left:' + q.x + '%;top:' + q.y + '%"><span class="nome">' + esc(p.nome) + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>'; });
+    D.pinos.forEach(function (p, i) { h += '<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%">' + esc(p.nome) + '</button>'; });
+    if (eu && eu.gps) h += '<div class="eu" style="left:' + eu.x + '%;top:' + eu.y + '%"></div>';
+    return h + '</div>';
+  }
+  function textoRota() {
+    var sel = palco(D.sel), eu = ondeEstou();
+    if (!eu) return 'Toque em <b>GPS</b> (ou marque sua barraca) para ver o caminho';
+    var m = distanciaM(eu, posPalco(sel));
+    return (eu.gps ? 'Você' : 'Barraca') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');
   }
 
   /* ---------- telas ---------- */
-  var TELAS = {};
-
-  TELAS.palcos = function () {
-    var p = palco(D.palco), djs = todosDJs().filter(function (d) { return d.palco === p.id; }).sort(porHora), c = conflitos(meusDJs());
-    var h = '<h1 class="titulo">PALCOS</h1><div class="chips">' + U.palcos.map(function (x) {
-      return '<button class="chip' + (x.id === p.id ? ' on' : '') + '" data-palco="' + x.id + '"><span class="bola" style="background:' + x.cor + '"></span>' + esc(x.nome) + '</button>';
+  var T = {};
+  T.inicio = function () {
+    var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
+    h += '<div class="topo"><div class="marca"><img class="logo-up" src="fotos/logo.webp" alt="Universo Paralello"><div><b>Universo Paralello</b><small>' + U.edicao + ' · Pratigi</small></div></div>' +
+      '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div>';
+    var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está na UP · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
+    h += '<h1 class="ola">Bora pra<br><span class="arco-txt">UP 19!</span></h1><p class="sub">' + sub + '</p>';
+    var slides = [[U.fotos[1], 'Praia de Pratigi', 'O universo te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
+      [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
+    h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
+    h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
+    h += cartaoProximo(pr);
+    h += '<div class="secao"><h2>Palcos</h2><button data-aba-ir="mapa">Ver no mapa</button></div><div class="trilho">' + U.palcos.map(function (p) {
+      var n = todosDJs().filter(function (d) { return d.palco === p.id; }).length, m = meus.filter(function (d) { return d.palco === p.id; }).length;
+      return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
     }).join('') + '</div>';
-    h += '<div class="palco-cab"><span class="bloco" style="background:' + p.cor + '"></span><div><h3>' + esc(p.nome) + '</h3><small>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</small></div></div>';
-    if (!djs.length) h += '<div class="vazio"><span class="px">PALCO VAZIO</span>Adicione os DJs deste palco um por um ou cole a lista inteira de uma vez.</div>';
-    else h += '<div class="lista">' + djs.map(function (d) { return linhaDJ(d, c); }).join('') + '</div>';
-    h += '<div class="botoes"><button class="botao" data-acao="novo-dj">+ DJ</button><button class="botao azul" data-acao="colar">COLAR LISTA</button></div>' +
-      '<p class="dica">Os horários ainda não saíram. Quando saírem, toque no nome do DJ e coloque o dia e a hora. Para um set de madrugada (ex.: 2h da noite do dia 28), escolha o dia 29.</p>';
+    var volta = VOLTA - agora;
+    h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
+      '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + falta(IDA - agora) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
+    h += '<div class="secao"><h2>Clima da UP</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
     return h;
   };
-
-  function linhaDJ(d, c, mostrarPalco) {
-    var on = !!D.meus[d.id], agora = new Date(), cls = 'item' + (on ? ' marcado' : '') + (c && c[d.id] ? ' conflito' : '') + (d.fimData && d.fimData < agora ? ' passou' : '');
-    var info = textoHora(d);
-    if (mostrarPalco) info = '<span class="tag" style="background:' + palco(d.palco).cor + '">' + esc(palco(d.palco).nome) + '</span>' + info;
-    if (c && c[d.id]) info += '<br><span class="tag">CHOQUE</span>mesma hora que ' + esc(c[d.id].join(', '));
-    if (d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag rosa">DEPOIS DA VOLTA</span>você já estará no ônibus';
-    return '<div class="' + cls + '"><div class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></div>' +
-      (mostrarPalco && d.comeco ? '<button class="mini" data-agenda="' + d.id + '">AGENDA</button>' : '') +
-      '<button class="estrela' + (on ? ' on' : '') + '" data-marcar="' + d.id + '" aria-label="' + (on ? 'Desmarcar ' : 'Marcar ') + esc(d.nome) + '"><i>' + sim('faisca', on ? 'noite' : 'creme') + '</i></button></div>';
+  function cartaoProximo(pr) {
+    var agora = new Date();
+    if (pr.tocando.length) { var d = pr.tocando[0], p = palco(d.palco); return '<div class="escuro agora"><div class="linha"><img class="miniatura" src="' + p.foto + '" alt=""><div><div class="rot">TOCANDO AGORA · ' + esc(p.nome.toUpperCase()) + '</div><h3>' + esc(d.nome) + '</h3><div class="conta">até <b>' + hhmm(d.fimData) + '</b></div></div></div><div class="acoes"><button class="btn branco" data-rota="' + d.palco + '">' + ic('pin') + 'Como chegar</button></div></div>'; }
+    if (pr.prox) { var d2 = pr.prox, p2 = palco(d2.palco); return '<div class="escuro"><div class="linha"><img class="miniatura" src="' + p2.foto + '" alt=""><div><div class="rot">PRÓXIMO SET · ' + esc(p2.nome.toUpperCase()) + '</div><h3>' + esc(d2.nome) + '</h3><div class="conta">começa em <b>' + falta(d2.comeco - agora) + '</b> · ' + diaCurto(isoDia(d2.comeco)) + ' ' + hhmm(d2.comeco) + '</div></div></div><div class="acoes"><button class="btn" data-rota="' + d2.palco + '">' + ic('pin') + 'Como chegar</button><button class="btn claro" data-palco="' + d2.palco + '">Ver palco</button></div></div>'; }
+    var n = meusDJs().length;
+    return '<div class="escuro"><div class="rot">PRÓXIMO SET</div><h3>' + (n ? 'Horários ainda não saíram' : 'Marque seus DJs') + '</h3><div class="conta">' + (n ? n + ' DJ(s) na sua lista esperando horário. Toque no DJ para colocar a hora.' : 'Abra um palco e toque na estrela.') + '</div><div class="acoes"><button class="btn" data-aba-ir="prog">Ver meu dia</button></div></div>';
   }
 
-  TELAS.meus = function () {
-    var meus = meusDJs(), c = conflitos(meus), nc = Object.keys(c).length, comHora = meus.filter(function (d) { return d.comeco && d.comeco > new Date(); });
-    var h = '<h1 class="titulo">MEUS DJS</h1><p class="lead">' + meus.length + ' marcado(s)' + (nc ? ' · <b class="rosa">' + nc + ' com choque de horário</b>' : '') + '</p>';
-    if (!meus.length) return h + '<div class="vazio"><span class="px">NENHUM AINDA</span>Em PALCOS, toque na estrela ao lado dos DJs que você quer ver.</div>';
-    h += '<div class="lista">' + meus.map(function (d) { return linhaDJ(d, c, true); }).join('') + '</div>';
-    h += '<div class="botoes"><button class="botao largo" data-acao="agenda-todos"' + (comHora.length ? '' : ' disabled style="opacity:.5"') + '><i>' + sim('raio', 'noite') + '</i>COPIAR ' + comHora.length + ' SET(S) PRO CLAUDE</button></div>' +
-      '<p class="dica">Lá não tem internet: os lembretes ficam na sua Agenda Google, que avisa no celular mesmo offline. Quando os horários estiverem completos, toque no botão acima e cole a mensagem na conversa com o Claude: ele põe todos na agenda com alarme 30 e 10 min antes. Ou toque em AGENDA em cada DJ (precisa de sinal).</p>';
-    return h;
+  var modo = null; // { tipo: 'pino'|'calib'|'posicao', ... }
+  T.mapa = function () {
+    var sel = palco(D.sel), h = '<div class="mapa-tela">';
+    h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa da UP</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
+      '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
+    h += '<div id="caixa-mapa">' + htmlMapa() + '</div>';
+    if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
+    h += '<div class="cartoes" id="cartoes">' + U.palcos.map(function (p) {
+      var m = meusDJs().filter(function (d) { return d.palco === p.id; }).length;
+      return '<div class="c-palco' + (p.id === D.sel ? ' sel' : '') + '" data-cartao="' + p.id + '"><img src="' + p.foto + '" alt=""><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' DJ(s) seus' : '') + '</span>' +
+        '<button class="btn" data-palco="' + p.id + '">Ver DJs do palco</button></div></div>';
+    }).join('') + '</div>';
+    h += '<div class="ferramentas"><button data-acao="marcar">' + ic('pin') + 'Marcar ponto</button><button data-acao="calibrar">' + ic('gps') + 'Encaixar GPS' + (transf() ? ' ✓' : '') + '</button>' +
+      '<button data-acao="ajuda-gps">' + ic('ajuda') + 'Como funciona</button><label style="cursor:pointer" class="ferr-label"><button type="button" data-acao="foto-mapa">' + ic('imagem') + 'Trocar mapa</button></label></div>';
+    h += '<input type="file" accept="image/*" id="foto-mapa" hidden>';
+    h += '<label class="campo" style="margin-top:8px"><span style="color:#AFC0E8">COMBINADO COM OS AMIGOS SE ALGUÉM SE PERDER</span><textarea id="combinado" style="min-height:80px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff" placeholder="Ex.: encontro no ponto vermelho nas horas cheias.">' + esc(D.combinado) + '</textarea></label>';
+    return h + '</div>';
   };
+  function atualizarMapa() { var c = $('#caixa-mapa'); if (c) c.innerHTML = htmlMapa(); var r = $('#rota-txt'); if (r) r.innerHTML = textoRota(); }
 
-  TELAS.roteiro = function () {
-    var meus = meusDJs(), hoje = diaDeFesta(new Date());
-    if (!D.diaRoteiro) D.diaRoteiro = U.dias.indexOf(hoje) >= 0 ? hoje : U.dias[0];
-    var dia = D.diaRoteiro, c = conflitos(meus);
-    var h = '<h1 class="titulo">ROTEIRO</h1><div class="chips">' + U.dias.map(function (x) {
+  T.prog = function () {
+    var meus = meusDJs(), c = conflitos(meus), hoje = diaDeFesta(new Date()), nc = Object.keys(c).length;
+    if (!D.dia) D.dia = U.dias.indexOf(hoje) >= 0 ? hoje : U.dias[0];
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Minha programação</h1><p class="sub" style="margin:0">' + meus.length + ' DJ(s) na lista' + (nc ? ' · <b style="color:#B86A00">' + nc + ' com choque</b>' : '') + '</p></div></div>';
+    h += cartaoProximo(proximo());
+    h += '<div class="chips">' + U.dias.map(function (x) {
       var n = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === x; }).length;
-      return '<button class="chip' + (x === dia ? ' on' : '') + '" data-dia="' + x + '">' + diaCurto(x) + (n ? ' · ' + n : '') + '</button>';
+      return '<button class="chip' + (x === D.dia ? ' on' : '') + '" data-dia="' + x + '">' + diaCurto(x) + (n ? ' <small>' + n + '</small>' : '') + '</button>';
     }).join('') + '</div>';
-    var doDia = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === dia; });
-    var eventos = doDia.map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
-    U.viagem.forEach(function (v) { var q = data.apply(null, v.quando.split('T')); if (diaDeFesta(q) === dia) eventos.push({ t: q, fim: q, viagem: v }); });
-    eventos.sort(function (a, b) { return a.t - b.t; });
-    h += '<p class="lead">Noite de ' + diaCurto(dia) + ' (vai até a manhã seguinte), montado com os seus DJs.</p>';
-    if (!eventos.length) return h + '<div class="vazio"><span class="px">DIA LIVRE</span>Nenhum DJ seu com horário neste dia. Praia, descanso e explorar os palcos.</div>' + semHoraAviso(meus);
-    h += '<div class="linha-tempo">';
-    var ultimoFim = null;
-    eventos.forEach(function (e) {
-      if (ultimoFim && e.t - ultimoFim >= 30 * 60000) h += '<div class="passo livre"><div class="caixa">livre ' + falta(e.t - ultimoFim) + ' · comer, água, trocar de palco</div></div>';
-      if (e.viagem) h += '<div class="passo viagem"><span class="hora">' + hhmm(e.t) + '</span><div class="caixa"><b>' + esc(e.viagem.titulo) + '</b><div class="suave" style="font-size:13px">Esteja no ônibus no horário.</div></div></div>';
-      else {
-        var p = palco(e.dj.palco);
-        h += '<div class="passo"><span class="hora">' + hhmm(e.t) + '–' + hhmm(e.fim) + '</span><div class="caixa" style="border-left:6px solid ' + p.cor + (c[e.dj.id] ? ';border-color:var(--amarelo)' : '') + '"><b>' + esc(e.dj.nome) + '</b>' +
-          '<div class="suave" style="font-size:13px">' + esc(p.nome) + (e.dj.semFim ? ' · fim não informado' : '') + (c[e.dj.id] ? ' · <span class="rosa">choque com ' + esc(c[e.dj.id].join(', ')) + '</span>' : '') +
-          (e.dj.comeco >= VOLTA ? ' · <span class="rosa">depois da sua volta</span>' : '') + '</div></div></div>';
-      }
-      if (!ultimoFim || e.fim > ultimoFim) ultimoFim = e.fim;
-    });
-    return h + '</div>' + semHoraAviso(meus);
-  };
-  function semHoraAviso(meus) { var n = meus.filter(function (d) { return !d.comeco; }).length; return n ? '<p class="dica">' + n + ' DJ(s) seus ainda sem horário não aparecem no roteiro.</p>' : ''; }
-
-  var marcandoPino = null;
-  TELAS.mapa = function () {
-    var img = null; try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {}
-    var h = '<h1 class="titulo">MAPA</h1><p class="lead">' + (img ? 'Toque em MARCAR e depois no lugar do mapa. Toque num ponto para apagar.' : 'Ponha um print do mapa oficial (sai no site/Instagram do festival ou na entrada). Sem print, dá para marcar no rascunho.') + '</p>';
-    h += '<div class="mapa' + (marcandoPino ? ' marcando' : '') + '" id="mapa">' + (img ? '<img src="' + img + '" alt="Mapa do festival">' : '<div class="grade"><span>~ MAR ~</span></div>') +
-      D.pinos.map(function (p, i) {
-        var enc = p.tipo === 'encontro', cor = enc ? 'var(--rosa)' : (p.tipo === 'outro' ? '#FEF1CF' : palco(p.tipo).cor);
-        return '<button class="pino' + (enc ? ' encontro' : '') + '" data-pino="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;color:' + cor + ';border:0;background:none;padding:0"><b>' + esc(p.nome) + '</b><i></i></button>';
-      }).join('') + '</div>';
-    if (marcandoPino) h += '<p class="dica">Agora toque no mapa onde fica: <b>' + esc(marcandoPino.nome) + '</b> · <a href="#" data-acao="cancelar-pino" class="rosa">cancelar</a></p>';
-    h += '<div class="botoes"><button class="botao" data-acao="marcar-pino">+ MARCAR</button><label class="botao azul" style="cursor:pointer">' + (img ? 'TROCAR MAPA' : 'PÔR PRINT DO MAPA') + '<input type="file" accept="image/*" id="foto-mapa" hidden></label></div>';
-    h += '<label class="campo"><span>COMBINADO COM OS AMIGOS (SE A GENTE SE PERDER)</span><textarea id="combinado" style="min-height:90px" placeholder="Ex.: se perder, encontro no ponto rosa nas horas cheias. Bateria acabou? Esperar lá.">' + esc(D.combinado) + '</textarea></label>';
+    var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
+    U.viagem.forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
+    ev.sort(function (a, b) { return a.t - b.t; });
+    if (!ev.length) h += '<div class="vazio"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';
+    else {
+      h += '<div class="tempo">'; var ult = null;
+      ev.forEach(function (e) {
+        if (ult && e.t - ult >= 30 * 60000) h += '<div class="passo livre">livre ' + falta(e.t - ult) + ' · comer, água, trocar de palco</div>';
+        if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';
+        else h += '<div class="passo"><div class="hora">' + hhmm(e.t) + '<small>' + hhmm(e.fim) + '</small></div>' + linhaDJ(e.dj, c, true) + '</div>';
+        if (!ult || e.fim > ult) ult = e.fim;
+      });
+      h += '</div>';
+    }
+    var sem = meus.filter(function (d) { return !d.comeco; });
+    if (sem.length) h += '<div class="secao" style="margin-top:18px"><h2>Sem horário ainda</h2></div><div class="lista">' + sem.map(function (d) { return linhaDJ(d, c, true); }).join('') + '</div>';
+    var futuros = meus.filter(function (d) { return d.comeco && d.comeco > new Date(); }).length;
+    h += '<div class="botoes"><button class="btn largo" data-acao="copiar-agenda"' + (futuros ? '' : ' disabled') + '>Mandar meus ' + futuros + ' set(s) pro Claude pôr na agenda</button></div>';
+    h += '<p class="dica">Lá não tem internet: os avisos vêm da sua <b>Agenda Google</b>, que toca mesmo offline. Quando os horários saírem, toque no botão acima e cole a mensagem na conversa com o Claude. Com o app aberto, ele também avisa 15 min antes.</p>';
     return h;
   };
+  function linhaDJ(d, c, comFoto) {
+    var p = palco(d.palco), on = !!D.meus[d.id], agora = new Date(), cls = 'item' + (c && c[d.id] ? ' conflito' : '') + (d.fimData && d.fimData < agora ? ' passou' : '');
+    var info = (comFoto ? esc(p.nome) + ' · ' : '') + horaTxt(d);
+    if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
+    if (d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
+    return '<div class="' + cls + '">' + (comFoto ? '<img class="foto" src="' + p.foto + '" alt="">' : '') + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
+      '<button class="estrela' + (on ? ' on' : '') + '" data-marcar="' + d.id + '" aria-label="' + (on ? 'Tirar da' : 'Pôr na') + ' minha lista">' + ic('estrela') + '</button></div>';
+  }
 
-  function listaChecavel(nome, rotulo, extra) {
+  function listaChecavel(nome, rot, extra) {
     var arr = D[nome], ok = arr.filter(function (x) { return x.ok; }).length, pc = arr.length ? Math.round(ok / arr.length * 100) : 0;
-    var h = '<div class="barra"><b style="width:' + pc + '%"></b></div><div class="barra-rot px"><span>' + ok + '/' + arr.length + ' ' + rotulo + '</span><span>' + pc + '%</span></div>';
-    h += '<div class="add"><input type="text" id="novo-' + nome + '" placeholder="Adicionar…" enterkeyhint="done"><button class="botao" data-add="' + nome + '">+</button></div>';
-    h += '<div class="lista">' + arr.map(function (x, i) {
-      return '<div class="item' + (x.ok ? ' feito' : '') + '"><button class="check' + (x.ok ? ' on' : '') + '" data-check="' + nome + ':' + i + '" aria-label="Marcar">' + (x.ok ? sim('feito', 'noite') : '') + '</button>' +
-        '<div class="corpo"><div class="nome" style="font-weight:500;font-size:16px">' + esc(x.t) + '</div>' + (extra ? extra(x, i) : '') + '</div><button class="apagar" data-del="' + nome + ':' + i + '" aria-label="Apagar">✕</button></div>';
+    var h = '<div class="progresso"><div class="num"><b>' + ok + '<span class="cinza" style="font-size:16px;font-weight:500">/' + arr.length + '</span></b><span class="cinza">' + rot + '</span></div><div class="barra"><i style="width:' + pc + '%"></i></div></div>';
+    h += '<div class="add"><input type="text" id="novo-' + nome + '" placeholder="Adicionar…" enterkeyhint="done"><button class="btn" data-add="' + nome + '" aria-label="Adicionar">+</button></div>';
+    return h + '<div class="lista">' + arr.map(function (x, i) {
+      return '<div class="item' + (x.ok ? ' feito' : '') + '"><button class="check' + (x.ok ? ' on' : '') + '" data-check="' + nome + ':' + i + '" aria-label="Marcar">' + (x.ok ? ic('check') : '') + '</button>' +
+        '<div class="corpo"><div class="nome" style="font-weight:500">' + esc(x.t) + '</div>' + (extra ? extra(x, i) : '') + '</div><button class="apagar" data-del="' + nome + ':' + i + '" aria-label="Apagar">✕</button></div>';
     }).join('') + '</div>';
-    return h;
   }
-  TELAS.itens = function () { return '<h1 class="titulo">ITENS</h1><p class="lead">O que levar. Marque quando estiver na mochila.</p>' + listaChecavel('itens', 'NA MOCHILA'); };
-  TELAS.videos = function () {
-    return '<h1 class="titulo">VÍDEOS</h1><p class="lead">Diário da UP · o que gravar para o Instagram.</p>' +
-      '<a class="botao azul largo" href="' + U.drive + '" target="_blank" rel="noopener"><i>' + sim('play', 'creme') + '</i>ABRIR PASTA “TAKES PARA O CLAUDE”</a>' +
-      '<p class="dica">Precisa de sinal. Suba clipes curtos (até 1 min cada). Gravou → marque. Subiu pro Drive → toque em “SUBIU”.</p>' +
-      listaChecavel('videos', 'GRAVADOS', function (x, i) { return '<button class="mini" style="margin-top:6px' + (x.sub ? ';background:var(--verde);color:var(--noite);border-color:var(--verde)' : '') + '" data-sub="' + i + '">' + (x.sub ? 'SUBIU ✓' : 'SUBIU?') + '</button>'; });
+  T.itens = function () {
+    return '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotoCamping + '" alt=""><div class="txt"><b>O que levar</b><span>Marque quando estiver na mochila</span></div></div>' + listaChecavel('itens', 'na mochila');
+  };
+  T.videos = function () {
+    return '<div class="slide" style="height:170px;margin-bottom:14px"><img src="' + U.fotos[2] + '" alt=""><div class="txt"><b>Diário da UP</b><span>O que gravar para o Instagram</span></div></div>' +
+      '<a class="btn largo" href="' + U.drive + '" target="_blank" rel="noopener" style="margin-bottom:10px">' + ic('drive') + 'Abrir pasta "Takes para o Claude"</a>' +
+      '<p class="dica">Precisa de sinal. Suba clipes curtos (até 1 min cada). Gravou → marque. Subiu pro Drive → toque em "Subiu".</p>' +
+      listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
   };
 
-  /* ---------- desenhar ---------- */
-  function desenhar() {
-    placar();
-    $('#tela').innerHTML = (TELAS[D.aba] || TELAS.palcos)();
-    [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
-    var chipOn = $('#tela .chip.on'); if (chipOn) chipOn.scrollIntoView({ block: 'nearest', inline: 'center' });
+  /* ---------- página do palco ---------- */
+  function abrirPalco(id) {
+    var p = palco(id), djs = todosDJs().filter(function (d) { return d.palco === id; }).sort(porHora), c = conflitos(meusDJs()), pg = $('#pagina');
+    pg.innerHTML = '<div class="capa"><img src="' + p.foto + '" alt=""><button class="redondo voltar" data-acao="fechar-pagina" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
+      '<h1>' + esc(p.nome) + '</h1><div class="estilo"><i style="background:' + p.cor + '"></i>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</div><p class="sobre">' + esc(p.sobre || '') + '</p>' +
+      '<div class="botoes"><button class="btn largo" data-rota="' + p.id + '">' + ic('pin') + 'Como chegar</button><button class="btn contorno" data-acao="novo-dj" data-palco-dj="' + p.id + '">+ DJ</button><button class="btn contorno" data-acao="colar" data-palco-dj="' + p.id + '">Colar lista</button></div>' +
+      (djs.length ? '<div class="lista">' + djs.map(function (d) { return linhaDJ(d, c, false); }).join('') + '</div>' : '<div class="vazio"><b>Line-up deste palco ainda não entrou</b>Quando sair, o Claude coloca aqui. Ou adicione você mesmo.</div>') +
+      '<p class="dica">Toque no nome do DJ para colocar dia e horário. Set de madrugada (ex.: 2h da noite do dia 28) → escolha o dia 29.</p></div>';
+    pg.hidden = false; pg.scrollTop = 0; D.paginaPalco = id;
   }
+  function fecharPagina() { $('#pagina').hidden = true; D.paginaPalco = null; }
 
-  /* ---------- folha (janela) ---------- */
-  function abrirFolha(html) { var f = $('#folha'); f.innerHTML = '<button class="fechar" data-acao="fechar">✕</button>' + html; f.hidden = false; $('#fundo-folha').hidden = false; }
+  /* ---------- folhas ---------- */
+  function abrirFolha(h) { var f = $('#folha'); f.innerHTML = '<button class="fechar" data-acao="fechar" aria-label="Fechar">✕</button>' + h; f.hidden = false; $('#fundo-folha').hidden = false; }
   function fecharFolha() { $('#folha').hidden = true; $('#fundo-folha').hidden = true; }
 
-  function folhaDJ(id) {
-    var dj = id ? todosDJs().filter(function (d) { return d.id === id; })[0] : { id: '', nome: '', palco: D.palco, dia: '', ini: '', fim: '' };
+  function folhaDJ(id, palcoNovo) {
+    var dj = id ? todosDJs().filter(function (d) { return d.id === id; })[0] : { id: '', nome: '', palco: palcoNovo || D.sel, dia: '', ini: '', fim: '' };
     if (!dj) return;
-    abrirFolha('<h2>' + (id ? 'EDITAR DJ' : 'NOVO DJ') + '</h2>' +
-      '<label class="campo"><span>NOME</span><input type="text" id="f-nome" value="' + esc(dj.nome) + '"></label>' +
-      '<label class="campo"><span>PALCO</span><select id="f-palco">' + U.palcos.map(function (p) { return '<option value="' + p.id + '"' + (p.id === dj.palco ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="campo"><span>DIA (MADRUGADA = DIA SEGUINTE)</span><select id="f-dia"><option value="">— ainda não sei —</option>' + U.dias.concat(['2027-01-05']).map(function (x) { return '<option value="' + x + '"' + (x === dj.dia ? ' selected' : '') + '>' + diaCurto(x) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="duas"><label class="campo"><span>COMEÇA</span><input type="time" id="f-ini" value="' + esc(dj.ini || '') + '"></label><label class="campo"><span>TERMINA</span><input type="time" id="f-fim" value="' + esc(dj.fim || '') + '"></label></div>' +
-      '<div class="botoes"><button class="botao largo" data-acao="salvar-dj" data-id="' + esc(dj.id) + '">SALVAR</button>' +
-      (dj.comeco ? '<button class="botao contorno largo" data-agenda="' + dj.id + '">PÔR NA AGENDA GOOGLE</button>' : '') +
-      (id && dj.extra ? '<button class="botao contorno" data-acao="apagar-dj" data-id="' + esc(dj.id) + '">APAGAR DJ</button>' : '') + '</div>');
+    abrirFolha('<h2>' + (id ? esc(dj.nome) : 'Novo DJ') + '</h2>' +
+      '<label class="campo"><span>Nome</span><input type="text" id="f-nome" value="' + esc(dj.nome) + '"></label>' +
+      '<label class="campo"><span>Palco</span><select id="f-palco"><option value="">Palco a confirmar</option>' + U.palcos.map(function (p) { return '<option value="' + p.id + '"' + (p.id === dj.palco ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="campo"><span>Dia (madrugada = dia seguinte)</span><select id="f-dia"><option value="">Ainda não sei</option>' + U.dias.concat(['2027-01-05']).map(function (x) { return '<option value="' + x + '"' + (x === dj.dia ? ' selected' : '') + '>' + diaCurto(x) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="duas"><label class="campo"><span>Começa</span><input type="time" id="f-ini" value="' + esc(dj.ini || '') + '"></label><label class="campo"><span>Termina</span><input type="time" id="f-fim" value="' + esc(dj.fim || '') + '"></label></div>' +
+      '<div class="botoes"><button class="btn largo" data-acao="salvar-dj" data-id="' + esc(dj.id) + '">Salvar</button>' +
+      (id && dj.extra ? '<button class="btn contorno largo" data-acao="apagar-dj" data-id="' + esc(dj.id) + '">Apagar DJ</button>' : '') + '</div>');
   }
   function salvarDJ(id) {
-    var nome = $('#f-nome').value.trim(); if (!nome) { aviso('ESCREVA O NOME'); return; }
+    var nome = $('#f-nome').value.trim(); if (!nome) return aviso('Escreva o nome');
     var v = { nome: nome, palco: $('#f-palco').value, dia: $('#f-dia').value, ini: $('#f-ini').value, fim: $('#f-fim').value };
-    if (v.ini && !v.dia) { aviso('ESCOLHA O DIA'); return; }
-    if (!id) { v.id = novoId(); v.extra = true; D.extras.push(v); D.palco = v.palco; }
-    else {
-      var ex = D.extras.filter(function (x) { return x.id === id; })[0];
-      if (ex) { ex.nome = v.nome; ex.palco = v.palco; ex.dia = v.dia; ex.ini = v.ini; ex.fim = v.fim; } else D.edicoes[id] = v;
-    }
-    gravar(); fecharFolha(); desenhar(); aviso('SALVO');
+    if (v.ini && !v.dia) return aviso('Escolha o dia');
+    if (!id) { v.id = novoId(); v.extra = true; D.extras.push(v); D.meus[v.id] = true; }
+    else { var ex = D.extras.filter(function (x) { return x.id === id; })[0]; if (ex) { ex.nome = v.nome; ex.palco = v.palco; ex.dia = v.dia; ex.ini = v.ini; ex.fim = v.fim; } else D.edicoes[id] = v; }
+    gravar(); fecharFolha(); redesenhar(); aviso('Salvo');
   }
-
-  function folhaColar() {
-    abrirFolha('<h2>COLAR LISTA</h2><p class="suave">Palco: <b>' + esc(palco(D.palco).nome) + '</b>. Um DJ por linha. Se já tiver horário, pode escrever assim:<br><span class="px" style="font-size:11px">Nome do DJ - 28/12 22:00-23:30</span></p>' +
-      '<label class="campo"><textarea id="f-lista" placeholder="DJ Um&#10;DJ Dois - 29/12 02:00-03:30"></textarea></label>' +
-      '<button class="botao largo" data-acao="importar-lista">ADICIONAR</button>');
+  function folhaColar(pid) {
+    abrirFolha('<h2>Colar lista</h2><p>Palco: <b>' + esc(palco(pid).nome) + '</b>. Um DJ por linha. Com horário, assim:<br><b>Nome do DJ - 28/12 22:00-23:30</b></p>' +
+      '<label class="campo"><textarea id="f-lista" placeholder="DJ Um&#10;DJ Dois - 29/12 02:00-03:30"></textarea></label><button class="btn largo" data-acao="importar-lista" data-palco-dj="' + pid + '">Adicionar</button>');
   }
-  function importarLista() {
+  function importarLista(pid) {
     var n = 0, ex = todosDJs().map(function (d) { return d.nome.toLowerCase() + '|' + d.palco; });
     $('#f-lista').value.split(/\n/).forEach(function (l) {
       l = l.trim(); if (!l) return;
-      var m = l.match(/^(.*?)[\s\-–|·,]+(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:h](\d{2})(?:\s*[-–a]\s*(\d{1,2})[:h](\d{2}))?\s*$/i), v = { id: novoId(), extra: true, palco: D.palco, nome: l, dia: '', ini: '', fim: '' };
-      if (m) {
-        var mes = +m[3], ano = mes === 1 ? 2027 : 2026;
-        v.nome = m[1].trim(); v.dia = ano + '-' + pad(mes) + '-' + pad(+m[2]); v.ini = pad(+m[4]) + ':' + m[5]; if (m[6]) v.fim = pad(+m[6]) + ':' + m[7];
-      }
-      if (ex.indexOf(v.nome.toLowerCase() + '|' + v.palco) >= 0) return;
+      var m = l.match(/^(.*?)[\s\-–|·,]+(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:h](\d{2})(?:\s*[-–a]\s*(\d{1,2})[:h](\d{2}))?\s*$/i), v = { id: novoId(), extra: true, palco: pid, nome: l, dia: '', ini: '', fim: '' };
+      if (m) { var mes = +m[3]; v.nome = m[1].trim(); v.dia = (mes === 1 ? 2027 : 2026) + '-' + pad(mes) + '-' + pad(+m[2]); v.ini = pad(+m[4]) + ':' + m[5]; if (m[6]) v.fim = pad(+m[6]) + ':' + m[7]; }
+      if (ex.indexOf(v.nome.toLowerCase() + '|' + pid) >= 0) return;
       D.extras.push(v); n++;
     });
-    gravar(); fecharFolha(); desenhar(); aviso(n + ' DJ(S) ADICIONADO(S)');
+    gravar(); fecharFolha(); redesenhar(); aviso(n + ' DJ(s) adicionado(s)');
   }
-
-  /* ---------- agenda do iPhone (.ics com alarmes) ---------- */
-  function utc(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; }
-  function icsTexto(t) { return String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n'); }
-  function evento(uid, titulo, ini, fim, local, alarmes) {
-    return ['BEGIN:VEVENT', 'UID:' + uid + '@up19', 'DTSTAMP:' + utc(new Date()), 'DTSTART:' + utc(ini), 'DTEND:' + utc(fim), 'SUMMARY:' + icsTexto(titulo), 'LOCATION:' + icsTexto(local)]
-      .concat(alarmes.map(function (m) { return 'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:' + icsTexto(titulo) + '\r\nTRIGGER:-PT' + m + 'M\r\nEND:VALARM'; }))
-      .concat(['END:VEVENT']).join('\r\n');
-  }
-  function baixarICS(nome, eventos) {
-    var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ianmour//UP19//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(eventos).concat(['END:VCALENDAR']).join('\r\n');
-    // No iPhone, abrir um arquivo de agenda mostra a tela "Adicionar todos".
-    var a = document.createElement('a');
-    a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener';
-    if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) a.download = nome; // no computador, baixa o arquivo
-    document.body.appendChild(a); a.click(); a.remove();
-  }
-  function eventoDJ(d) { return evento(d.id, '🎧 ' + d.nome + ' · ' + palco(d.palco).nome, d.comeco, d.fimData, palco(d.palco).nome + ' · Universo Paralello', [30, 10]); }
-  function agendaDJ(id) { var d = todosDJs().filter(function (x) { return x.id === id; })[0]; if (!d || !d.comeco) return; var u = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('🎧 ' + d.nome + ' · ' + palco(d.palco).nome) + '&dates=' + utc(d.comeco) + '/' + utc(d.fimData) + '&location=' + encodeURIComponent(palco(d.palco).nome + ' · Universo Paralello'); window.open(u, '_blank'); }
-  function agendaTodos() {
-    var l = meusDJs().filter(function (d) { return d.comeco && d.comeco > new Date(); }); if (!l.length) return;
-    var txt = 'Claude, põe estes sets da UP na minha Agenda Google (alarme 30 e 10 min antes):\n' + l.map(function (d) { return '- ' + d.nome + ' · ' + palco(d.palco).nome + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '–' + hhmm(d.fimData); }).join('\n');
-    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso('COPIADO · COLE NO CLAUDE'); });
-  }
-
-  /* ---------- viagem ---------- */
   function folhaViagem() {
     var agora = new Date();
-    abrirFolha('<h2>VIAGEM</h2>' + U.viagem.map(function (v) {
-      var q = data.apply(null, v.quando.split('T'));
-      return '<div class="viagem-card"><span class="px">' + diaCurto(isoDia(q)) + ' · ' + hhmm(q) + (q > agora ? ' · FALTAM ' + falta(q - agora) : ' · JÁ FOI') + '</span><b>' + esc(v.titulo) + '</b>' +
-        '<span class="suave" style="font-size:13px">Alarmes: ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</span></div>';
+    abrirFolha('<h2>Viagem</h2>' + U.viagem.map(function (v) {
+      var q = dataISO(v.quando);
+      return '<div class="item" style="margin-bottom:10px"><span class="redondo" style="flex:none">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(v.titulo) + ' · ' + diaCurto(isoDia(q)) + ' ' + hhmm(q) + '</div><div class="info">' +
+        (q > agora ? 'faltam ' + falta(q - agora) : 'já foi') + ' · alarmes ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</div></div></div>';
     }).join('') +
-      '<div class="dica" style="border-color:var(--verde)"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b>, com esses alarmes.</div>' +
-      '<p class="dica">Para tocar sem sinal: abra o app Google Agenda (ou o Calendário do iPhone com a conta Gmail ligada) uma vez antes de viajar e veja se as notificações estão ativadas.</p>' +
-      '<h2 style="margin-top:20px">AMIGOS</h2><p>Cada um abre o link no <b>Chrome</b> do próprio celular → toca no ícone de compartilhar (quadrado com seta, na barra de endereço) → <b>Adicionar à Tela de Início</b>. As marcações de cada um ficam só no celular de cada um.</p>' +
-      '<p>Para não digitar os horários 3 vezes: quem tiver os horários manda pros outros (AirDrop ou WhatsApp funciona sem internet por AirDrop).</p>' +
-      '<div class="botoes"><button class="botao azul" data-acao="exportar">MANDAR HORÁRIOS</button><button class="botao contorno" data-acao="importar">RECEBER</button></div>' +
-      '<p class="suave px" style="font-size:10px;margin-top:22px">APP UP 19 · VERSÃO ' + U.versao + ' · TUDO GUARDADO NESTE CELULAR</p>');
+      '<p class="dica"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b> com esses alarmes. Antes de viajar, abra o app Google Agenda uma vez e veja se as notificações estão ligadas.</p>' +
+      '<h2 style="margin-top:18px">Instalar no celular (Chrome)</h2>' + (instalar ? '<button class="btn largo" data-acao="instalar" style="margin-bottom:10px">Instalar o app agora</button>' : '') +
+      '<div class="lista"><div class="item"><div class="corpo"><div class="nome">iPhone · Chrome</div><div class="info" style="font-size:13px">Ícone de compartilhar na barra de endereço → <b>Adicionar à Tela de Início</b></div></div></div>' +
+      '<div class="item"><div class="corpo"><div class="nome">Android · Chrome</div><div class="info" style="font-size:13px">Menu ⋮ (três pontinhos) → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></div></div></div></div>' +
+      '<p>Cada amigo instala no próprio celular. As marcações de cada um ficam só no celular de cada um.</p>' +
+      '<p>Para não digitar os horários 3 vezes, quem tiver os horários manda pros outros (por AirDrop, Quick Share ou WhatsApp).</p>' +
+      '<div class="botoes"><button class="btn" data-acao="exportar">Mandar horários</button><button class="btn contorno" data-acao="importar">Receber</button></div>' +
+      '<p class="cinza" style="font-size:11px;margin-top:20px">App UP 19 · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas da UP</p>');
   }
-  function exportar() {
-    var pacote = { up19: 1, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }) };
-    var txt = 'UP19:' + JSON.stringify(pacote);
-    if (navigator.share) navigator.share({ title: 'Horários UP', text: txt }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso('COPIADO · COLE NO WHATSAPP'); });
+  function folhaAjudaGPS() {
+    abrirFolha('<h2>Como encaixar o GPS</h2><p>O GPS do iPhone funciona <b>sem internet</b>. Como o mapa da UP é um desenho, o app precisa saber onde o desenho fica no mundo real. É uma vez só:</p>' +
+      '<div class="lista">' + [['1', 'Vá até um lugar fácil de achar no mapa (a entrada, por exemplo).'], ['2', 'Toque em <b>Encaixar GPS</b>, espere o GPS achar você e toque no mapa exatamente onde você está.'],
+        ['3', 'Vá até um segundo lugar <b>longe do primeiro</b> (o Main Floor, por exemplo) e repita.'], ['✓', 'Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco.']].map(function (p) {
+        return '<div class="item"><span class="redondo" style="flex:none;font-weight:700">' + p[0] + '</span><div class="corpo"><div class="info" style="color:var(--tinta);font-size:14px">' + p[1] + '</div></div></div>';
+      }).join('') + '</div><p class="dica">Precisão: uns 10 a 20 metros. Se o desenho oficial não estiver em escala certinha, pode errar um pouco mais em algumas partes. Para refazer, é só tocar em Encaixar GPS de novo.</p>' +
+      (D.calib.length ? '<button class="btn contorno largo" data-acao="zerar-gps">Apagar encaixe e começar de novo</button>' : ''));
   }
-  function folhaImportar() {
-    abrirFolha('<h2>RECEBER HORÁRIOS</h2><p class="suave">Cole aqui a mensagem que começa com <b>UP19:</b>. Os seus DJs marcados não mudam.</p><label class="campo"><textarea id="f-imp"></textarea></label><button class="botao largo" data-acao="fazer-importar">RECEBER</button>');
-  }
-  function fazerImportar() {
-    var t = $('#f-imp').value.trim(), i = t.indexOf('UP19:'), p;
-    try { p = JSON.parse(t.slice(i + 5)); } catch (e) { aviso('MENSAGEM INCOMPLETA'); return; }
-    if (!p || !p.up19) { aviso('MENSAGEM INVÁLIDA'); return; }
-    Object.keys(p.edicoes || {}).forEach(function (k) { D.edicoes[k] = p.edicoes[k]; });
-    (p.extras || []).forEach(function (x) {
-      var meu = D.extras.filter(function (y) { return y.id === x.id || (y.nome.toLowerCase() === x.nome.toLowerCase() && y.palco === x.palco); })[0];
-      if (meu) { meu.dia = x.dia; meu.ini = x.ini; meu.fim = x.fim; } else D.extras.push(x);
-    });
-    gravar(); fecharFolha(); desenhar(); aviso('HORÁRIOS RECEBIDOS');
+  function folhaMarcar() {
+    var tipos = [['encontro', 'Ponto de encontro'], ['barraca', 'Minha barraca'], ['outro', 'Outro (banheiro, comida…)'], ['posicao', 'Mudar posição do palco ' + palco(D.sel).nome]];
+    abrirFolha('<h2>Marcar no mapa</h2><div class="lista">' + tipos.map(function (t) { return '<button class="item" data-tipo="' + t[0] + '"><span class="corpo"><span class="nome">' + t[1] + '</span></span>' + '<span style="width:20px;color:var(--cinza)">' + ic('seta') + '</span></button>'; }).join('') + '</div>' +
+      (D.pinos.length ? '<p class="cinza" style="font-size:13px">Para apagar um ponto, toque nele no mapa.</p>' : ''));
   }
 
-  /* ---------- mapa ---------- */
-  function folhaPino() {
-    var tipos = [{ id: 'encontro', nome: 'ENCONTRO', cor: 'var(--rosa)' }].concat(U.palcos.map(function (p) { return { id: p.id, nome: p.nome, cor: p.cor }; }))
-      .concat([{ id: 'outro', nome: 'Outro (barraca, banheiro…)', cor: '#FEF1CF' }]);
-    abrirFolha('<h2>MARCAR NO MAPA</h2><div class="lista">' + tipos.map(function (t) {
-      return '<button class="item" style="text-align:left" data-tipo-pino="' + t.id + '"><span class="bloco" style="width:14px;height:14px;background:' + t.cor + '"></span><span class="nome">' + esc(t.nome) + '</span></button>';
-    }).join('') + '</div>');
-  }
-  function escolherTipoPino(tipo) {
-    var nome = tipo === 'encontro' ? 'ENCONTRO' : tipo === 'outro' ? (prompt('Nome do ponto (ex.: Barraca, Banheiro, Comida):') || '').trim() : palco(tipo).nome;
-    if (!nome) return;
-    marcandoPino = { tipo: tipo, nome: nome }; fecharFolha(); desenhar();
-  }
+  /* ---------- toques no mapa ---------- */
   function cliqueMapa(ev) {
-    if (!marcandoPino) return;
-    var r = $('#mapa').getBoundingClientRect();
-    var x = Math.round((ev.clientX - r.left) / r.width * 1000) / 10, y = Math.round((ev.clientY - r.top) / r.height * 1000) / 10;
-    if (marcandoPino.tipo === 'encontro') D.pinos = D.pinos.filter(function (p) { return p.tipo !== 'encontro'; });
-    D.pinos.push({ tipo: marcandoPino.tipo, nome: marcandoPino.nome, x: x, y: y });
-    marcandoPino = null; gravar(); desenhar(); aviso('MARCADO');
-  }
-  function fotoMapa(arquivo) {
-    if (!arquivo) return;
-    var leitor = new FileReader();
-    leitor.onload = function () {
-      var im = new Image();
-      im.onload = function () {
-        var max = 1400, k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-        var q = .8, url = cv.toDataURL('image/jpeg', q);
-        while (url.length > 1800000 && q > .3) { q -= .15; url = cv.toDataURL('image/jpeg', q); }
-        try { localStorage.setItem(CHAVE_MAPA, url); D.pinos = []; gravar(); aviso('MAPA GUARDADO'); } catch (e) { aviso('IMAGEM GRANDE DEMAIS'); }
-        desenhar();
+    if (!modo) return false;
+    var r = $('#mapa').getBoundingClientRect(), x = Math.round((ev.clientX - r.left) / r.width * 1000) / 10, y = Math.round((ev.clientY - r.top) / r.height * 1000) / 10;
+    if (modo.tipo === 'pino') {
+      if (modo.sub === 'encontro' || modo.sub === 'barraca') D.pinos = D.pinos.filter(function (p) { return p.tipo !== modo.sub; });
+      D.pinos.push({ tipo: modo.sub, nome: modo.nome, x: x, y: y }); aviso('Marcado');
+    } else if (modo.tipo === 'posicao') { D.pos[D.sel] = { x: x, y: y }; aviso('Posição do palco salva'); }
+    else if (modo.tipo === 'calib') {
+      // pega a posição na hora do toque (não uma antiga)
+      aviso('Lendo o GPS…'); modo = null;
+      var usar = function (pos) {
+        gps = { lat: pos.coords.latitude, lon: pos.coords.longitude, prec: pos.coords.accuracy, t: Date.now() };
+        if (D.calib.length >= 2) D.calib = [];
+        D.calib.push({ x: x, y: y, lat: gps.lat, lon: gps.lon });
+        if (D.calib.length === 1) aviso('1º ponto salvo. Agora vá até outro lugar longe daqui.');
+        else if (transf()) aviso('GPS encaixado! Seu ponto azul já aparece.'); else { D.calib = D.calib.slice(0, 1); aviso('Muito perto do 1º ponto. Vá mais longe.'); }
+        gravar(); redesenhar();
       };
-      im.src = leitor.result;
-    };
-    leitor.readAsDataURL(arquivo);
+      // leitura recente do GPS (até 15 s) vale; senão pede uma nova
+      if (gps && Date.now() - gps.t < 15000) usar({ coords: { latitude: gps.lat, longitude: gps.lon, accuracy: gps.prec } });
+      else navigator.geolocation.getCurrentPosition(usar, function () { aviso('Não consegui ler o GPS. Libere a localização e tente de novo.'); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+      return true;
+    }
+    modo = null; gravar(); redesenhar(); return true;
   }
+
+  /* ---------- agenda e amigos ---------- */
+  function copiarAgenda() {
+    var l = meusDJs().filter(function (d) { return d.comeco && d.comeco > new Date(); }); if (!l.length) return;
+    var txt = 'Claude, põe estes sets da UP na minha Agenda Google (alarme 30 e 10 min antes):\n' + l.map(function (d) { return '- ' + d.nome + ' · ' + palco(d.palco).nome + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '–' + hhmm(d.fimData); }).join('\n');
+    compartilhar(txt, 'Copiado: cole na conversa com o Claude');
+  }
+  function compartilhar(txt, ok) {
+    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso(ok); });
+  }
+  function exportar() { compartilhar('UP19:' + JSON.stringify({ up19: 2, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }), pos: D.pos }), 'Copiado: mande pros amigos'); }
+  function folhaImportar() { abrirFolha('<h2>Receber horários</h2><p>Cole a mensagem que começa com <b>UP19:</b>. Os seus DJs marcados não mudam.</p><label class="campo"><textarea id="f-imp"></textarea></label><button class="btn largo" data-acao="fazer-importar">Receber</button>'); }
+  function fazerImportar() {
+    var t = $('#f-imp').value.trim(), p; try { p = JSON.parse(t.slice(t.indexOf('UP19:') + 5)); } catch (e) { return aviso('Mensagem incompleta'); }
+    if (!p || !p.up19) return aviso('Mensagem inválida');
+    Object.keys(p.edicoes || {}).forEach(function (k) { D.edicoes[k] = p.edicoes[k]; });
+    Object.keys(p.pos || {}).forEach(function (k) { D.pos[k] = p.pos[k]; });
+    (p.extras || []).forEach(function (x) { var m = D.extras.filter(function (y) { return y.id === x.id || (y.nome.toLowerCase() === x.nome.toLowerCase() && y.palco === x.palco); })[0]; if (m) { m.dia = x.dia; m.ini = x.ini; m.fim = x.fim; } else D.extras.push(x); });
+    gravar(); fecharFolha(); redesenhar(); aviso('Horários recebidos');
+  }
+  function fotoMapa(arq) {
+    if (!arq) return; var fr = new FileReader();
+    fr.onload = function () { var im = new Image(); im.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); var q = .8, url = cv.toDataURL('image/jpeg', q);
+      while (url.length > 2200000 && q > .3) { q -= .15; url = cv.toDataURL('image/jpeg', q); }
+      try { localStorage.setItem(CHAVE_MAPA, url); D.calib = []; gravar(); aviso('Mapa guardado. Ajuste a posição dos palcos.'); } catch (e) { aviso('Imagem grande demais'); }
+      redesenhar(); }; im.src = fr.result; };
+    fr.readAsDataURL(arq);
+  }
+
+  /* ---------- desenhar ---------- */
+  function redesenhar() {
+    document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
+    $('#tela').innerHTML = (T[D.aba] || T.inicio)();
+    [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
+    if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
+    var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+    var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
+    var cart = $('#cartoes'); if (cart) {
+      var alvo = cart.querySelector('[data-cartao="' + D.sel + '"]'); if (alvo) cart.scrollLeft = alvo.offsetLeft - 20;
+      var t; cart.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () {
+        var meio = cart.scrollLeft + cart.clientWidth / 2, melhor = null, dist = 1e9;
+        [].forEach.call(cart.children, function (c) { var d = Math.abs(c.offsetLeft + c.clientWidth / 2 - meio); if (d < dist) { dist = d; melhor = c; } });
+        if (melhor && melhor.dataset.cartao !== D.sel) { D.sel = melhor.dataset.cartao; gravar(); [].forEach.call(cart.children, function (c) { c.classList.toggle('sel', c === melhor); }); atualizarMapa(); }
+      }, 120); }, { passive: true });
+    }
+  }
+  function irAba(a) { D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
+  function irRota(id) { D.sel = id; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('button,a,[data-editar]'); if (!t) { if (ev.target.closest('#mapa')) cliqueMapa(ev); return; }
+    if (ev.target.closest('#mapa') && modo) { ev.preventDefault(); cliqueMapa(ev); return; }
+    var t = ev.target.closest('button,a'); if (!t) return;
     var ds = t.dataset;
-    if (t.id === 'abrir-viagem') return folhaViagem();
-    if (ds.aba) { D.aba = ds.aba; marcandoPino = null; gravar(); desenhar(); window.scrollTo(0, 0); return; }
-    if (ds.palco) { D.palco = ds.palco; gravar(); desenhar(); return; }
-    if (ds.dia) { D.diaRoteiro = ds.dia; gravar(); desenhar(); return; }
-    if (ds.marcar) { if (D.meus[ds.marcar]) delete D.meus[ds.marcar]; else D.meus[ds.marcar] = true; gravar(); desenhar(); return; }
+    if (ds.aba) return irAba(ds.aba);
+    if (ds.abaIr) return irAba(ds.abaIr);
+    if (ds.rota) return irRota(ds.rota);
+    if (ds.pin) { if (D.sel === ds.pin) return abrirPalco(ds.pin); D.sel = ds.pin; gravar(); return redesenhar(); }
+    if (ds.palco) return abrirPalco(ds.palco);
+    if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
+    if (ds.marcar) { if (D.meus[ds.marcar]) delete D.meus[ds.marcar]; else D.meus[ds.marcar] = true; gravar(); redesenhar(); return aviso(D.meus[ds.marcar] ? 'Na sua lista' : 'Fora da sua lista'); }
     if (ds.editar) return folhaDJ(ds.editar);
-    if (ds.agenda) { ev.preventDefault(); return agendaDJ(ds.agenda); }
-    if (ds.check) { var c = ds.check.split(':'); D[c[0]][+c[1]].ok = !D[c[0]][+c[1]].ok; gravar(); desenhar(); return; }
-    if (ds.sub) { D.videos[+ds.sub].sub = !D.videos[+ds.sub].sub; gravar(); desenhar(); return; }
-    if (ds.del) { var d = ds.del.split(':'); if (confirm('Apagar “' + D[d[0]][+d[1]].t + '”?')) { D[d[0]].splice(+d[1], 1); gravar(); desenhar(); } return; }
-    if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : { t: v, ok: false }); gravar(); desenhar(); $('#novo-' + ds.add).focus(); } return; }
-    if (ds.pino !== undefined) {
-      if (marcandoPino) { cliqueMapa(ev); return; }
-      var p = D.pinos[+ds.pino]; if (confirm('Apagar o ponto “' + p.nome + '”?')) { D.pinos.splice(+ds.pino, 1); gravar(); desenhar(); } return;
+    if (ds.check) { var c = ds.check.split(':'); D[c[0]][+c[1]].ok = !D[c[0]][+c[1]].ok; gravar(); return redesenhar(); }
+    if (ds.sub) { D.videos[+ds.sub].sub = !D.videos[+ds.sub].sub; gravar(); return redesenhar(); }
+    if (ds.del) { var d = ds.del.split(':'); if (confirm('Apagar "' + D[d[0]][+d[1]].t + '"?')) { D[d[0]].splice(+d[1], 1); gravar(); redesenhar(); } return; }
+    if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : { t: v, ok: false }); gravar(); redesenhar(); $('#novo-' + ds.add).focus(); } return; }
+    if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
+    if (ds.tipo) {
+      fecharFolha();
+      if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };
+      else { var nome = ds.tipo === 'encontro' ? 'Encontro' : ds.tipo === 'barraca' ? 'Barraca' : (prompt('Nome do ponto (ex.: Banheiro, Comida):') || '').trim(); if (!nome) return; modo = { tipo: 'pino', sub: ds.tipo, nome: nome, texto: 'Toque no mapa onde fica: <b>' + esc(nome) + '</b>' }; }
+      return redesenhar();
     }
-    if (ds.tipoPino) return escolherTipoPino(ds.tipoPino);
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
-      case 'novo-dj': return folhaDJ(null);
-      case 'colar': return folhaColar();
-      case 'importar-lista': return importarLista();
+      case 'fechar-pagina': fecharPagina(); return redesenhar();
+      case 'viagem': return folhaViagem();
+      case 'novo-dj': return folhaDJ(null, ds.palcoDj);
+      case 'colar': return folhaColar(ds.palcoDj);
+      case 'importar-lista': return importarLista(ds.palcoDj);
       case 'salvar-dj': return salvarDJ(ds.id);
-      case 'apagar-dj': if (confirm('Apagar este DJ?')) { D.apagados[ds.id] = true; delete D.meus[ds.id]; gravar(); fecharFolha(); desenhar(); } return;
-      case 'agenda-todos': return agendaTodos();
-      case 'marcar-pino': return folhaPino();
-      case 'cancelar-pino': ev.preventDefault(); marcandoPino = null; return desenhar();
+      case 'apagar-dj': if (confirm('Apagar este DJ?')) { D.apagados[ds.id] = true; delete D.meus[ds.id]; gravar(); fecharFolha(); redesenhar(); } return;
+      case 'copiar-agenda': return copiarAgenda();
+      case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
+      case 'calibrar': ligarGPS(); modo = { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();
+      case 'ajuda-gps': return folhaAjudaGPS();
+      case 'zerar-gps': D.calib = []; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
+      case 'marcar': return folhaMarcar();
+      case 'cancelar': modo = null; return redesenhar();
+      case 'foto-mapa': return $('#foto-mapa').click();
       case 'exportar': return exportar();
       case 'importar': return folhaImportar();
       case 'fazer-importar': return fazerImportar();
@@ -410,11 +479,25 @@
   document.addEventListener('input', function (ev) { if (ev.target.id === 'combinado') { D.combinado = ev.target.value; gravar(); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });
 
+  /* ---------- aviso 15 min antes (com o app aberto) ---------- */
+  var avisados = {};
+  function vigiarSets() {
+    var agora = new Date();
+    meusDJs().forEach(function (d) {
+      if (!d.comeco || avisados[d.id]) return; var ms = d.comeco - agora;
+      if (ms > 0 && ms <= 15 * 60000) { avisados[d.id] = 1; aviso(d.nome + ' começa em ' + falta(ms) + ' · ' + palco(d.palco).nome); }
+    });
+  }
+
+  /* ---------- instalar (Android) ---------- */
+  var instalar = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalar = e; });
+  document.addEventListener('click', function (ev) { var t = ev.target.closest('[data-acao="instalar"]'); if (t && instalar) { instalar.prompt(); instalar = null; fecharFolha(); } });
+
   /* ---------- começar ---------- */
-  $('#logo').innerHTML = sim('raio', 'creme');
-  [].forEach.call(document.querySelectorAll('.abas i[data-s]'), function (i) { i.innerHTML = sim(i.dataset.s, 'creme'); });
-  desenhar();
-  setInterval(placar, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) desenhar(); });
+  [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
+  D.paginaPalco = null; redesenhar();
+  setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { vigiarSets(); redesenhar(); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

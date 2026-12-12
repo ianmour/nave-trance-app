@@ -1,7 +1,8 @@
-// Guarda o app inteiro no celular: depois de aberto uma vez com sinal, funciona sem internet.
-var CACHE = 'up19-v2';
-var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'simbolos.js', 'manifest.webmanifest', 'onibus.ics', 'fontes/fontes.css',
-  'fontes/anton-1Ptgg87LROyAm3K8-C8CSKlvPfE.woff2','fontes/anton-1Ptgg87LROyAm3K9-C8CSKlvPfE.woff2','fontes/anton-1Ptgg87LROyAm3Kz-C8CSKlv.woff2','fontes/archivo-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLySOxKsv4RnUPU.woff2','fontes/archivo-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxKsv4RnUPU.woff2','fontes/archivo-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxKsv4Rn.woff2','fontes/silkscreen-m8JUjfVPf62XiF7kO-i9aAhAfmKi2PmeBvYdbA.woff2','fontes/silkscreen-m8JUjfVPf62XiF7kO-i9aAhAfmyi2PmeBvY.woff2','fontes/silkscreen-m8JXjfVPf62XiF7kO-i9YL1la0GA1dOkDw.woff2','fontes/silkscreen-m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2',
+// Guarda o app inteiro (com fotos) no celular: depois de aberto uma vez com sinal, funciona sem internet.
+var CACHE = 'up19-v5';
+var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'manifest.webmanifest', 'fontes/fontes.css',
+  'fontes/poppins-400-ext.woff2','fontes/poppins-400-lat.woff2','fontes/poppins-500-ext.woff2','fontes/poppins-500-lat.woff2','fontes/poppins-600-ext.woff2','fontes/poppins-600-lat.woff2','fontes/poppins-700-ext.woff2','fontes/poppins-700-lat.woff2','fontes/poppins-800-ext.woff2','fontes/poppins-800-lat.woff2',
+  'fotos/303-stage.jpg','fotos/artboat.jpg','fotos/circulou.jpg','fotos/geral-1.jpg','fotos/geral-10.jpg','fotos/geral-11.jpg','fotos/geral-12.jpg','fotos/geral-13.jpg','fotos/geral-14.jpg','fotos/geral-16.jpg','fotos/geral-3.jpg','fotos/geral-4.jpg','fotos/geral-6.jpg','fotos/geral-7.jpg','fotos/geral-8.jpg','fotos/geral-9.jpg','fotos/logo.webp','fotos/main-floor.jpg','fotos/palco-paralello.jpg','fotos/tropikalien.jpg','fotos/up-beach-club.jpg',
   'icones/icon-192.png', 'icones/icon-512.png', 'icones/apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

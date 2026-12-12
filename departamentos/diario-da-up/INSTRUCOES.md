@@ -80,3 +80,5 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - Pesquisa de mercado: `departamentos/diario-da-up/festoff/pesquisa-mercado-2026-12.md`.
 - Não burlar regras das lojas (ex.: os 14 dias de teste do Google): recusado e explicado.
 - **Amigos (13/12):** lista com "+ Adicionar amigo" e ✕ para tirar (ela cadastrou Liz e Júlio). Ao mandar SMS, abre lista para escolher quem recebe (todos marcados; o app lembra a escolha).
+- **Modelo de dinheiro do FestOff (decidido 13/12):** essencial GRÁTIS para o público = o que o festival contratar (festival paga). Parte extra paga **individual, R$ 9,90** (sem pacote de grupo). Sugestão de divisão enviada (SMS de posição fica grátis por segurança). Falta ela decidir: R$ 9,90 por festival ou para sempre (recomendado: por festival). Sem banner, sem anúncio em tela cheia, sem vender dados. Ideias aceitas para o futuro: "Álbum do rolê" (link de Drive/Google Fotos do grupo) no lugar do Diário da UP; retrospectiva com IA como função paga.
+- O app não depende do Claude para funcionar: roda no celular de cada pessoa; Claude é a ferramenta de desenvolvimento da dona do app.

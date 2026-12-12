@@ -408,8 +408,8 @@
         (q > agora ? 'faltam ' + falta(q - agora) : 'já foi') + ' · alarmes ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</div></div></div>';
     }).join('') +
       '<p class="dica"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b> com esses alarmes. Antes de viajar, abra o app Google Agenda uma vez e veja se as notificações estão ligadas.</p>' +
-      '<h2 style="margin-top:18px">Instalar no celular (Chrome)</h2>' + (instalar ? '<button class="btn largo" data-acao="instalar" style="margin-bottom:10px">Instalar o app agora</button>' : '') +
-      '<div class="lista"><div class="item"><div class="corpo"><div class="nome">iPhone · Chrome</div><div class="info" style="font-size:13px">Ícone de compartilhar na barra de endereço → <b>Adicionar à Tela de Início</b></div></div></div>' +
+      '<h2 style="margin-top:18px">Instalar no celular</h2>' + (instalar ? '<button class="btn largo" data-acao="instalar" style="margin-bottom:10px">Instalar o app agora</button>' : '') +
+      '<div class="lista"><div class="item"><div class="corpo"><div class="nome">iPhone</div><div class="info" style="font-size:13px">Copie o link e abra <b>uma vez no Safari</b> → Compartilhar → <b>Adicionar à Tela de Início</b>. Depois o app abre sozinho, em tela cheia (o Chrome do iPhone não instala).</div></div></div>' +
       '<div class="item"><div class="corpo"><div class="nome">Android · Chrome</div><div class="info" style="font-size:13px">Menu ⋮ (três pontinhos) → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></div></div></div></div>' +
       '<p>Cada amigo instala no próprio celular. As marcações de cada um ficam só no celular de cada um.</p>' +
       '<p>Para não digitar os horários 3 vezes, quem tiver os horários manda pros outros (por AirDrop, Quick Share ou WhatsApp).</p>' +

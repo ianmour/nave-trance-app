@@ -62,6 +62,6 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - **Guia rápido sem internet** (botão "?" no topo e cartão no Início): 8 seções com informações oficiais do site (entrada, cashless, comida, banho/camping, celular/bateria, saúde, regras, contatos). Dados em `UP.guia` no `dados.js`.
 - **Aba Gastos:** cargas na pulseira (desconta R$ 10 de ativação na 1ª), gastos por categoria (Comida, Bebida, Água, Outros), por dia, saldo estimado.
 - **Marcar take** (aba Vídeos): guarda hora, lugar (palco mais perto pelo GPS, se encaixado), DJ tocando, frase e nota (ok/bom/épico). "Mandar pro Claude" gera texto para colar aqui → usar para achar os melhores momentos e escrever as legendas do Diário da UP.
-- Ficou para depois: "Programação do grupo".
+- **Programação do grupo** (feito 13/12): Amigos → "Mandar minha lista" (texto UP19LISTA Nome: ids) e "Colar lista". Em Meu dia, os DJs mostram "👥 junto com Fulano" e os sets só dos amigos aparecem na linha do tempo. Precisa dos horários para a linha do tempo; sem horário, mostra só quem vai junto.
 - **Nascer e pôr do sol** (pedido): calculado no próprio app (algoritmo da NOAA, coordenadas do site -13.714, -38.993). Aparece no Início (hoje) e em Meu dia (cada noite, dentro da linha do tempo). Fim de dezembro: nasce ~5h08–5h13, põe ~18h05–18h07.
 - **Gastos rápido (13/12):** "Meu saldo é…" (ela digita o saldo real da pulseira; vira um ajuste) e botões de gasto com um toque (R$ 5 a 50) na categoria escolhida.

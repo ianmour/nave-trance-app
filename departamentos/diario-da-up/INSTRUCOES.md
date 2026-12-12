@@ -39,3 +39,9 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - **Camping (ponto de volta):** ela vai marcar quando chegar ("Estou no camping", pelo GPS, ou "Marcar ponto → Nosso camping" no mapa). Vira o ponto de volta, com "Como voltar". Passa para os amigos em Viagem → Mandar horários (leva também o encaixe do GPS). Se ela mandar o local aqui quando tiver internet, deixar fixo em `dados.js` para todos.
 - Ao mudar arquivos do app, subir a versão do cache em `sw.js` (`up19-vN`).
 - **Documentos e ingresso:** a pessoa decidiu (12/12) NÃO guardar no app. Ficam no e-mail/app oficial + cópia no próprio celular; levar o documento físico. Não oferecer de novo.
+
+## Link do app (publicado em 12/12/2026, com autorização da pessoa)
+- **https://ianmour.github.io/nave-trance-app/up/** (GitHub Pages do repositório, que é **público**).
+- O Netlify NÃO estava ligado (nenhum deploy encontrado). Quem publica é o GitHub Pages, pelo workflow `.github/workflows/deploy.yml` do branch **main** (publica a raiz inteira).
+- **Para atualizar:** editar em `departamentos/app-qg/app/up/` (branch de trabalho), subir a versão do cache em `sw.js`, e copiar a pasta para `up/` do **main** (worktree do origin/main → copiar → commit → push para main). Conferir que as Actions "Publicar Nave Trance" terminaram com sucesso. Não mexer nos arquivos do app Nave Trance da raiz do main.
+- Este computador não abre github.io (rede bloqueada): a pessoa confere no celular.

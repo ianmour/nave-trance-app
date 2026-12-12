@@ -30,7 +30,7 @@ const half=(L,w,side)=>{const p=new Path2D();p.moveTo(0,-L);p.lineTo(side*w,-w*0
 const pt=(L,w)=>{const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,0);p.lineTo(0,0);p.closePath();return p};
 const pts=(n,off,L,w,split=true)=>{const out=[];for(let i=0;i<n;i++){const t=T(off+360*i/n);if(split){out.push([half(L,w,1),t]);out.push([half(L,w,-1),t])}else{const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,0);p.lineTo(0,w*.0+0);p.lineTo(-w,0);p.closePath();out.push([p,t])}}return out};
 const kite=(n,off,L,w,back)=>{const out=[];for(let i=0;i<n;i++){const t=T(off+360*i/n);const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,-w);p.lineTo(0,back);p.lineTo(-w,-w);p.closePath();out.push([p,t])}return out};
-const axes=(m,n,off,L,lw=1.1)=>{m.globalCompositeOperation='destination-out';m.lineWidth=lw;m.lineCap='round';for(let i=0;i<n;i++){m.save();m.setTransform(T(off+360*i/n));const p=new Path2D();p.moveTo(0,-2);p.lineTo(0,-L+3);m.stroke(p);m.restore()}m.globalCompositeOperation='source-over'};
+const axes=(m,n,off,L,lw=1.1)=>{m.globalCompositeOperation='destination-out';m.lineWidth=lw;m.lineCap='round';for(let i=0;i<n;i++){m.save();m.setTransform(T(off+360*i/n));const p=new Path2D();p.moveTo(0,-2);p.lineTo(0,-L-2);m.stroke(p);m.restore()}m.globalCompositeOperation='source-over'};
 const pet=(n,off,r,w)=>ring(n,off,()=>petal(r,w));
 const V=[
 ['1 · Rosa dos ventos clássica','4 pontas grandes e 4 médias, cada uma dividida em duas metades, como nas bússolas antigas.',make(m=>{layer(m,pts(4,45,29,7.5),G);axes(m,4,45,29);layer(m,pts(4,0,43,9.5),G);axes(m,4,0,43);layer(m,[[circ(7),T(0)]],G);cut(m,[[circ(2.8),T(0)]]);},-67.5)],

@@ -190,7 +190,7 @@
   var T = {};
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
-    h += '<div class="topo"><div class="marca"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><div><b class="marca-nome">FestOff</b><small>27/12 a 04/01 · Pratigi</small></div></div>' +
+    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>Universo Paralello 19 · trocar ▾</small></span></button></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button><button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div></div>';
     var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está no festival · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';

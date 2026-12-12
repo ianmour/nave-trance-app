@@ -503,10 +503,12 @@
     // contatos
     h += '<div class="secao" style="margin-top:22px"><h2>Para quem mandar</h2></div>';
     h += '<label class="campo"><span>Seu nome (aparece no mapa deles)</span><input type="text" id="meu-nome" value="' + esc(D.meuNome) + '" placeholder="Ex.: Ian"></label>';
-    h += D.amigos.map(function (a, i) {
-      return '<div class="duas"><label class="campo"><span>Amigo ' + (i + 1) + '</span><input type="text" data-amigo="' + i + ':nome" value="' + esc(a.nome) + '" placeholder="Nome"></label>' +
-        '<label class="campo"><span>Celular</span><input type="text" inputmode="tel" data-amigo="' + i + ':tel" value="' + esc(a.tel) + '" placeholder="(71) 9…"></label></div>';
-    }).join('');
+    h += '<div class="lista-amigos">' + D.amigos.map(function (a, i) {
+      return '<div class="amigo-linha"><div class="duas"><label class="campo"><span>Amigo ' + (i + 1) + '</span><input type="text" data-amigo="' + i + ':nome" value="' + esc(a.nome) + '" placeholder="Nome"></label>' +
+        '<label class="campo"><span>Celular</span><input type="text" inputmode="tel" data-amigo="' + i + ':tel" value="' + esc(a.tel) + '" placeholder="(71) 9…"></label></div>' +
+        '<button class="apagar" data-tirar-contato="' + i + '" aria-label="Tirar amigo">✕</button></div>';
+    }).join('') + '</div>';
+    h += '<button class="btn contorno largo" data-acao="add-amigo" style="margin-bottom:10px">+ Adicionar amigo</button>';
     h += '<p class="dica">Combine com eles: se alguém se perder, manda a posição por SMS e todo mundo vai pro camping (ou pro ponto de encontro) nas horas cheias.</p>';
     return h;
   };
@@ -532,8 +534,17 @@
       function (e) { aviso(e.code === 1 ? 'GPS bloqueado: libere a localização para o Chrome' : 'Não consegui ler o GPS. Vá para um lugar mais aberto e tente de novo.'); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
   }
   function mandarSMS() {
-    var tels = D.amigos.map(function (a) { return (a.tel || '').replace(/[^\d+]/g, ''); }).filter(Boolean);
-    if (!tels.length) { aviso('Coloque o celular dos amigos lá embaixo'); var el = $('[data-amigo="0:tel"]'); if (el) el.focus(); return; }
+    var com = D.amigos.map(function (a, i) { return { i: i, a: a, tel: (a.tel || '').replace(/[^\d+]/g, '') }; }).filter(function (x) { return x.tel; });
+    if (!com.length) { aviso('Coloque o celular dos amigos lá embaixo'); var el = $('[data-amigo$=":tel"]'); if (el) el.focus(); return; }
+    abrirFolha('<h2>Mandar para quem?</h2><p>Desmarque quem não deve receber.</p><div class="lista">' + com.map(function (x) {
+      var on = x.a.sms !== false;
+      return '<button class="item" data-sel-amigo="' + x.i + '"><span class="check' + (on ? ' on' : '') + '">' + (on ? ic('check') : '') + '</span><span class="corpo"><span class="nome">' + esc(x.a.nome || 'Amigo ' + (x.i + 1)) + '</span><span class="info" style="display:block">' + esc(x.a.tel) + '</span></span></button>';
+    }).join('') + '</div><button class="btn largo laranja" data-acao="enviar-sms" style="margin-top:14px;height:54px">' + ic('sms') + 'Mandar minha posição</button>');
+  }
+  function enviarSMS() {
+    var tels = D.amigos.filter(function (a) { return a.sms !== false; }).map(function (a) { return (a.tel || '').replace(/[^\d+]/g, ''); }).filter(Boolean);
+    if (!tels.length) return aviso('Marque pelo menos um amigo');
+    fecharFolha();
     var nome = (D.meuNome || 'Amigo').trim();
     lerGPSagora(function (g) {
       var la = g.lat.toFixed(5), lo = g.lon.toFixed(5), agora = new Date();
@@ -841,6 +852,8 @@
     if (ds.tirarTake) { if (confirm('Apagar este take?')) { D.takes = D.takes.filter(function (g) { return g.id !== ds.tirarTake; }); gravar(); redesenhar(); } return; }
     if (ds.takePalco) { D.takeTmp.palco = ds.takePalco; [].forEach.call(document.querySelectorAll('[data-take-palco]'), function (b) { b.classList.toggle('on', b === t); }); return; }
     if (ds.takeNota) { D.takeTmp.nota = +ds.takeNota; [].forEach.call(document.querySelectorAll('[data-take-nota]'), function (b) { b.classList.toggle('on', b === t); }); return; }
+    if (ds.selAmigo !== undefined) { var am = D.amigos[+ds.selAmigo]; am.sms = am.sms === false; gravar(); var ck = t.querySelector('.check'); ck.classList.toggle('on', am.sms !== false); ck.innerHTML = am.sms !== false ? ic('check') : ''; return; }
+    if (ds.tirarContato !== undefined) { var ac = D.amigos[+ds.tirarContato]; if (confirm('Tirar ' + (ac.nome || 'este amigo') + ' da lista?')) { D.amigos.splice(+ds.tirarContato, 1); gravar(); redesenhar(); } return; }
     if (ds.tirarLista) { if (confirm('Tirar a lista de ' + ds.tirarLista + '?')) { delete D.listas[ds.tirarLista]; gravar(); redesenhar(); } return; }
     if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
     if (ds.tipo) {
@@ -864,6 +877,8 @@
       case 'salvar-take': return salvarTake();
       case 'copiar-takes': return copiarTakes();
       case 'mandar-sms': return mandarSMS();
+      case 'enviar-sms': return enviarSMS();
+      case 'add-amigo': D.amigos.push({ nome: '', tel: '' }); gravar(); redesenhar(); var novos = document.querySelectorAll('[data-amigo$=":nome"]'); if (novos.length) { novos[novos.length - 1].focus(); novos[novos.length - 1].scrollIntoView({ block: 'center' }); } return;
       case 'colar-pos': return folhaColarPos();
       case 'ler-pos': return lerPos();
       case 'estou-camping': return estouNoCamping();

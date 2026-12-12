@@ -318,3 +318,6 @@ details.guia li{margin-bottom:6px}
 #caixa-mapa .precisao{fill:rgba(47,127,224,.18);stroke:rgba(47,127,224,.55);stroke-width:1;vector-effect:non-scaling-stroke}
 .eu .cone{position:absolute;left:50%;top:50%;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid rgba(47,127,224,.55);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(calc(var(--r,0deg) + var(--h,0deg)));margin-top:-2px}
 .ferramentas button.on{background:var(--azul);color:#fff}
+.amigo-linha{display:flex;align-items:flex-end;gap:6px}
+.amigo-linha .duas{flex:1}
+.amigo-linha .apagar{margin-bottom:16px}

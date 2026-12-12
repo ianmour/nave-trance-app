@@ -1,7 +1,7 @@
 {
-  "name": "UP 19 · Universo Paralello",
-  "short_name": "UP 19",
-  "description": "Programação, meus DJs, roteiro, mapa, itens e vídeos do Universo Paralello #19.",
+  "name": "FestOff",
+  "short_name": "FestOff",
+  "description": "O app do festival que funciona sem internet: programação, meus DJs, mapa, amigos e gastos.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./index.html",

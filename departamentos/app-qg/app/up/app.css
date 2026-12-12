@@ -357,3 +357,5 @@ body.com-hub{overflow:hidden}
 .hub-add{width:100%;height:50px;border-radius:16px;border:2px dashed #CFC8DE;font-weight:600;color:var(--cinza);margin-bottom:6px}
 .hub-arq{font-size:13px;color:var(--cinza);font-weight:700;letter-spacing:.04em;margin:18px auto 10px}
 .marca-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:0;background:none}
+.hub-dados{background:#F6F4FA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}.hub-dados p{margin:0;font-size:14px;color:var(--cinza)}
+.hub-dados .btn{flex:none;height:50px;width:100%}

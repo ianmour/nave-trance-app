@@ -79,3 +79,4 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - Nome escolhido: **FestOff**. Busca no INPI em 12/12/2026: "FestOff" e "Fest Off" sem resultado; "Fest" na classe 9 = 590 marcas (quase todas extintas ou de festa/festival). Único ponto de atenção: **FESTO** (Festo SE, classe 9, em vigor) — avisado uma vez; a pessoa decidiu seguir com FestOff e NÃO pagar busca profissional. Não insistir. Ela já tem cadastro no e-INPI (pessoa física). Não gerar GRU até decidir pedir o registro.
 - Pesquisa de mercado: `departamentos/diario-da-up/festoff/pesquisa-mercado-2026-12.md`.
 - Não burlar regras das lojas (ex.: os 14 dias de teste do Google): recusado e explicado.
+- **Amigos (13/12):** lista com "+ Adicionar amigo" e ✕ para tirar (ela cadastrou Liz e Júlio). Ao mandar SMS, abre lista para escolher quem recebe (todos marcados; o app lembra a escolha).

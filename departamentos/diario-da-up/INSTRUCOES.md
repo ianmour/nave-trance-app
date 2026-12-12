@@ -118,3 +118,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Gostou da 5 (Bússola) e da 2 (Mandala que aponta); pediu maior: `festoff-rosa-2-e-5.png`.
 - Pediu cada um separado e grande (`festoff-mandala-que-aponta.png`, `festoff-bussola.png`); na Bússola pediu tirar as bolinhas dos 4 pontos do círculo → feito (só o círculo).
 - Pediu a bússola grande (ícone/logo). Exportados em `festoff/logo/`: festoff-icone-bussola-1024.png (fundo branco, para lojas) e festoff-logo-bussola-transparente-2048.png (sem fundo).
+- Versão em fundo preto: `festoff/logo/festoff-icone-bussola-preto-1024.png`.

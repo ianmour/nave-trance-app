@@ -11,7 +11,7 @@
   D = D || {};
   D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
-  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
+  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.ajustes = D.ajustes || []; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
   if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   gravar();
@@ -378,13 +378,15 @@
   function reais(v) { return 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
   function numero(t) { t = String(t || '').replace(/[^\d,.]/g, ''); if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.'); var n = parseFloat(t); return isNaN(n) ? 0 : n; }
   T.gastos = function () {
-    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? 10 : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), saldo = carregado - taxa - gasto;
+    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? 10 : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), ajuste = D.ajustes.reduce(function (a, c) { return a + c.v; }, 0), saldo = carregado - taxa - gasto + ajuste;
+    var ultAj = D.ajustes.length ? D.ajustes[D.ajustes.length - 1] : null;
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Controle da pulseira cashless (anotado por você)</p></div></div>';
-    h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">Carregou ' + reais(carregado) + (taxa ? ' · taxa de ativação ' + reais(taxa) : '') + ' · gastou <b>' + reais(gasto) + '</b></div>' +
-      '<div class="acoes"><button class="btn" data-acao="carga">+ Carreguei</button></div></div>';
+    h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">' + (ultAj ? 'Conferido por você ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou <b>' + reais(gasto) + '</b>' + (carregado ? ' · carregou ' + reais(carregado) : '') + '</div>' +
+      '<div class="acoes"><button class="btn" data-acao="meu-saldo">Meu saldo é…</button><button class="btn claro" data-acao="carga">+ Carreguei</button></div></div>';
     h += '<div class="secao"><h2>Anotar gasto</h2></div>';
     if (!D.catGasto) D.catGasto = 'comida';
     h += '<div class="chips" style="margin-bottom:10px">' + CATS.map(function (c) { return '<button class="chip' + (D.catGasto === c[0] ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="rapidos">' + [5, 10, 15, 20, 25, 30, 40, 50].map(function (v) { return '<button data-rapido="' + v + '">R$ ' + v + '</button>'; }).join('') + '</div>';
     h += '<div class="add"><input type="text" inputmode="decimal" id="valor-gasto" placeholder="R$ 0,00"><input type="text" id="desc-gasto" placeholder="O quê?" style="flex:1.3"><button class="btn" data-acao="gasto" aria-label="Anotar">+</button></div>';
     // por categoria
     if (D.gastos.length) {
@@ -400,13 +402,18 @@
       });
     } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira e anote cada compra aqui.</div>';
     if (D.cargas.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas</h2></div><div class="lista">' + D.cargas.slice().reverse().map(function (c) { return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
-    h += '<p class="dica">Na 1ª carga a UP cobra R$ 10 de ativação (o app já desconta). O saldo aqui é o que você anotou: confira o saldo real nos caixas ou no autoatendimento.</p>';
+    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois escolha o tipo e toque no valor do gasto (R$ 5, 10…). Valor quebrado? Digite no campo. Na 1ª carga a UP cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
     return h;
   };
   function anotarGasto() {
     var v = numero($('#valor-gasto').value); if (!v) return aviso('Digite o valor');
     D.gastos.push({ id: novoId(), v: v, desc: $('#desc-gasto').value.trim(), cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); aviso('Anotado: ' + reais(v));
   }
+  function folhaSaldo() {
+    abrirFolha('<h2>Meu saldo é…</h2><p>Digite o valor que está na sua pulseira agora (o que aparece no caixa ou no autoatendimento). O app passa a contar a partir dele.</p><label class="campo"><input type="text" inputmode="decimal" id="valor-saldo" placeholder="Ex.: 87,50"></label><button class="btn largo" data-acao="salvar-saldo">Salvar saldo</button>');
+    setTimeout(function () { var el = $('#valor-saldo'); if (el) el.focus(); }, 250);
+  }
+  function saldoAtual() { var c = D.cargas.reduce(function (a, x) { return a + x.v; }, 0), tx = D.cargas.length ? 10 : 0, g = D.gastos.reduce(function (a, x) { return a + x.v; }, 0), aj = D.ajustes.reduce(function (a, x) { return a + x.v; }, 0); return c - tx - g + aj; }
   function folhaCarga() {
     abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?' + (D.cargas.length ? '' : ' (Na 1ª carga, a taxa de R$ 10 é descontada automaticamente.)') + '</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label><button class="btn largo" data-acao="salvar-carga">Salvar</button>');
     setTimeout(function () { var el = $('#valor-carga'); if (el) el.focus(); }, 250);
@@ -778,6 +785,7 @@
     if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
     if (ds.alvo) { bus.alvo = ds.alvo; return desenharBussola(); }
     if (ds.cat) { D.catGasto = ds.cat; gravar(); var vg = $('#valor-gasto').value, dg = $('#desc-gasto').value; redesenhar(); $('#valor-gasto').value = vg; $('#desc-gasto').value = dg; return; }
+    if (ds.rapido) { var vr = +ds.rapido, cr = CATS.filter(function (c) { return c[0] === (D.catGasto || 'outros'); })[0]; D.gastos.push({ id: novoId(), v: vr, desc: '', cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); return aviso('−' + reais(vr) + ' · ' + cr[1] + ' · saldo ' + reais(saldoAtual())); }
     if (ds.tirarGasto) { if (confirm('Apagar este gasto?')) { D.gastos = D.gastos.filter(function (g) { return g.id !== ds.tirarGasto; }); gravar(); redesenhar(); } return; }
     if (ds.tirarCarga) { if (confirm('Apagar esta carga?')) { D.cargas = D.cargas.filter(function (g) { return g.id !== ds.tirarCarga; }); gravar(); redesenhar(); } return; }
     if (ds.tirarTake) { if (confirm('Apagar este take?')) { D.takes = D.takes.filter(function (g) { return g.id !== ds.tirarTake; }); gravar(); redesenhar(); } return; }
@@ -795,6 +803,8 @@
       case 'guia': return abrirGuia();
       case 'gasto': return anotarGasto();
       case 'carga': return folhaCarga();
+      case 'meu-saldo': return folhaSaldo();
+      case 'salvar-saldo': var txs = $('#valor-saldo').value; if (!txs.trim()) return aviso('Digite o valor'); var vs = numero(txs); D.ajustes.push({ id: novoId(), v: vs - saldoAtual(), t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Saldo: ' + reais(vs));
       case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); D.cargas.push({ id: novoId(), v: vc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga anotada');
       case 'marcar-take': return folhaTake();
       case 'salvar-take': return salvarTake();

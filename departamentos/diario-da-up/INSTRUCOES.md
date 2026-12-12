@@ -64,3 +64,4 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - **Marcar take** (aba Vídeos): guarda hora, lugar (palco mais perto pelo GPS, se encaixado), DJ tocando, frase e nota (ok/bom/épico). "Mandar pro Claude" gera texto para colar aqui → usar para achar os melhores momentos e escrever as legendas do Diário da UP.
 - Ficou para depois: "Programação do grupo".
 - **Nascer e pôr do sol** (pedido): calculado no próprio app (algoritmo da NOAA, coordenadas do site -13.714, -38.993). Aparece no Início (hoje) e em Meu dia (cada noite, dentro da linha do tempo). Fim de dezembro: nasce ~5h08–5h13, põe ~18h05–18h07.
+- **Gastos rápido (13/12):** "Meu saldo é…" (ela digita o saldo real da pulseira; vira um ajuste) e botões de gasto com um toque (R$ 5 a 50) na categoria escolhida.

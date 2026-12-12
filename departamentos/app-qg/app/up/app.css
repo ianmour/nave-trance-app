@@ -314,3 +314,7 @@ details.guia li{margin-bottom:6px}
 .passo.amigo{margin-bottom:8px}
 .passo.amigo .hora{top:6px}
 .linha-amigo{font-size:13px;color:#4A5272;background:#EEF0F8;border-radius:14px;padding:8px 12px}
+/* GPS no mapa */
+#caixa-mapa .precisao{fill:rgba(47,127,224,.18);stroke:rgba(47,127,224,.55);stroke-width:1;vector-effect:non-scaling-stroke}
+.eu .cone{position:absolute;left:50%;top:50%;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid rgba(47,127,224,.55);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(calc(var(--r,0deg) + var(--h,0deg)));margin-top:-2px}
+.ferramentas button.on{background:var(--azul);color:#fff}

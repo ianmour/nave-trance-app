@@ -65,3 +65,9 @@ Leia antes: `CLAUDE.md` (regras de edição de vídeo, efeitos sonoros, sem mús
 - **Programação do grupo** (feito 13/12): Amigos → "Mandar minha lista" (texto UP19LISTA Nome: ids) e "Colar lista". Em Meu dia, os DJs mostram "👥 junto com Fulano" e os sets só dos amigos aparecem na linha do tempo. Precisa dos horários para a linha do tempo; sem horário, mostra só quem vai junto.
 - **Nascer e pôr do sol** (pedido): calculado no próprio app (algoritmo da NOAA, coordenadas do site -13.714, -38.993). Aparece no Início (hoje) e em Meu dia (cada noite, dentro da linha do tempo). Fim de dezembro: nasce ~5h08–5h13, põe ~18h05–18h07.
 - **Gastos rápido (13/12):** "Meu saldo é…" (ela digita o saldo real da pulseira; vira um ajuste) e botões de gasto com um toque (R$ 5 a 50) na categoria escolhida.
+
+## Mapa encaixado no GPS (13/12/2026)
+- O mapa aéreo (UP 18) foi **georreferenciado**: comparado com foto de satélite (Esri World Imagery, server.arcgisonline.com — só para análise, não vai no app) e com o OpenStreetMap (api.openstreetmap.org; o overpass-api.de recusava a conexão). Festival ≈ 2,5 km ao sul da vila de Pratigi.
+- Resultado em `dados.js` → `UP.mapa.geo`: 2 pontos (% do mapa ↔ lat/lon), norte ≈ 28,7° à direita do "pra cima" da foto, ~1,04 m/px (1000×1500), centro -13.734499, -38.996433. Erro estimado 20–40 m.
+- No app: ponto azul aparece sozinho (sem encaixe manual); círculo de precisão; botão **Seguir** (mapa acompanha + setinha da bússola); **Acertar GPS** = 1 toque corrige o deslocamento (`D.ajusteGPS`); fora da área mostra "Você está a X km da UP, para o …" e a Bússola tem o alvo "Centro da UP".
+- Se a pessoa trocar a imagem do mapa no app, volta o encaixe manual de 2 pontos. Quando sair o mapa oficial da 19: refazer o encaixe (pontos de controle com o satélite) e atualizar `UP.mapa.geo`.

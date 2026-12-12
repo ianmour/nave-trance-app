@@ -16,7 +16,11 @@ window.UP = {
 
   // Mapa: vista aérea de cima (drone a ~500 m) do tour 360° da UP 18 (Real Vision), ~0,95 m por pixel numa imagem de 1000×1500.
   // Até sair o mapa oficial da 19, as posições são as da edição passada.
-  mapa: { img: 'fotos/mapa-up18.jpg', credito: 'Mapa: vista aérea do tour 360° da UP 18 (Real Vision)' },
+  mapa: { img: 'fotos/mapa-up18.jpg', credito: 'Mapa: vista aérea do tour 360° da UP 18 (Real Vision)',
+    // Encaixe no mundo real (feito comparando com foto de satélite e OpenStreetMap; erro estimado 20–40 m).
+    // Dois pontos do mapa (em %) com latitude/longitude. Norte fica ~29° à direita do "pra cima" da foto. ~1,04 m por pixel (1000×1500).
+    geo: { pontos: [{ x: 20, y: 20, lat: -13.729486, lon: -38.996881 }, { x: 80, y: 80, lat: -13.739511, lon: -38.995986 }],
+      norte: 28.7, centro: { lat: -13.734499, lon: -38.996433 } } },
 
   // x, y = posição no mapa (0 a 100). confirmar = palco que não aparece no mapa da edição passada.
   palcos: [

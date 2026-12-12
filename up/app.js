@@ -155,7 +155,7 @@
     return s + '</g><path d="M150 140C220 110 300 180 380 160M140 360C220 340 300 400 390 360M210 20V590M140 520C230 500 300 540 390 520" stroke="#2A3D70" stroke-width="10" fill="none" stroke-linecap="round"/></svg>';
   }
   function htmlMapa() {
-    var sel = palco(D.sel), ps = posPalco(sel), eu = ondeEstou(), h = '<div class="mapa' + (modo ? ' marcando' : '') + '" id="mapa" style="width:' + (D.zoom || 2) * 100 + '%">' + fundoMapa();
+    var sel = palco(D.sel), ps = posPalco(sel), eu = ondeEstou(), h = '<div class="mapa' + (modo ? ' marcando' : '') + '" id="mapa">' + fundoMapa();
     h += '<svg class="camada" viewBox="0 0 400 600" preserveAspectRatio="none"><defs><linearGradient id="grad-rota" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7FE0"/><stop offset="1" stop-color="#F6B932"/></linearGradient></defs>';
     if (eu) { var x1 = eu.x * 4, y1 = eu.y * 6, x2 = ps.x * 4, y2 = ps.y * 6 + 6, cx = (x1 + x2) / 2 + (y2 - y1) * .25, cy = (y1 + y2) / 2 - (x2 - x1) * .25; h += '<path class="rota" d="M' + x1 + ' ' + y1 + 'Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '" style="stroke-width:4"/>'; }
     h += '</svg>';
@@ -210,7 +210,7 @@
     var sel = palco(D.sel), h = '<div class="mapa-tela">';
     h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa da UP</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
-    h += '<div class="moldura"><div class="mapa-caixa" id="caixa-mapa">' + htmlMapa() + '</div><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button></div></div>';
+    h += '<div class="visor" id="visor"><div id="caixa-mapa">' + htmlMapa() + '</div><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-girar="1" aria-label="Girar">⟳</button><button data-norte="1" aria-label="Endireitar" id="btn-norte">⬆</button></div></div>';
     if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
     h += '<div class="cartoes" id="cartoes">' + (campingPos() ? [CAMPING] : []).concat(U.palcos).map(function (p) { p = palco(p.id);
       var m = meusDJs().filter(function (d) { return d.palco === p.id; }).length;
@@ -223,11 +223,40 @@
     h += '<label class="campo" style="margin-top:8px"><span style="color:#AFC0E8">COMBINADO COM OS AMIGOS SE ALGUÉM SE PERDER</span><textarea id="combinado" style="min-height:80px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff" placeholder="Ex.: encontro no ponto vermelho nas horas cheias.">' + esc(D.combinado) + '</textarea></label>';
     return h + '</div>';
   };
-  function atualizarMapa() { var c = $('#caixa-mapa'); if (c) { var sl = c.scrollLeft, st = c.scrollTop; c.innerHTML = htmlMapa(); c.scrollLeft = sl; c.scrollTop = st; } var r = $('#rota-txt'); if (r) r.innerHTML = textoRota(); }
-  function centrarMapa() {
-    var c = $('#caixa-mapa'), m = $('#mapa'); if (!c || !m) return;
-    var q = posPalco(palco(D.sel)), x = m.clientWidth * q.x / 100, y = m.clientHeight * q.y / 100;
-    c.scrollLeft = x - c.clientWidth / 2; c.scrollTop = y - c.clientHeight / 2;
+  function atualizarMapa() { var c = $('#caixa-mapa'); if (c) { c.innerHTML = htmlMapa(); vis.aplicar(); } var r = $('#rota-txt'); if (r) r.innerHTML = textoRota(); }
+  /* ---------- visor do mapa: arrastar, pinça (zoom) e girar com dois dedos ---------- */
+  var vis = { s: 2.2, r: 0, tx: 0, ty: 0, W: 0, H: 0, arrastou: false,
+    caixa: function () { return $('#caixa-mapa'); }, visor: function () { return $('#visor'); },
+    medir: function () { var v = this.visor(), c = this.caixa(); if (!v || !c) return false; this.W = v.clientWidth; this.H = this.W * 1.5; c.style.width = this.W + 'px'; c.style.height = this.H + 'px'; return true; },
+    aplicar: function () { var c = this.caixa(); if (!c) return; c.style.transform = 'translate(' + this.tx + 'px,' + this.ty + 'px) rotate(' + this.r + 'deg) scale(' + this.s + ')'; c.style.setProperty('--s', this.s); c.style.setProperty('--r', this.r + 'deg'); var n = $('#btn-norte'); if (n) n.style.transform = 'rotate(' + this.r + 'deg)'; },
+    // ponto do mapa (px locais) -> tela do visor
+    paraTela: function (lx, ly) { var a = this.r * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return { x: this.tx + this.s * (c * lx - sn * ly), y: this.ty + this.s * (sn * lx + c * ly) }; },
+    paraMapa: function (px, py) { var a = -this.r * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), dx = (px - this.tx) / this.s, dy = (py - this.ty) / this.s; return { x: c * dx - sn * dy, y: sn * dx + c * dy }; },
+    centrar: function (u, v) { if (!this.medir()) return; var vz = this.visor(), lx = u / 100 * this.W, ly = v / 100 * this.H, a = this.r * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+      this.tx = vz.clientWidth / 2 - this.s * (c * lx - sn * ly); this.ty = vz.clientHeight / 2 - this.s * (sn * lx + c * ly); this.aplicar(); },
+    // gira/amplia em volta de um ponto da tela, mantendo esse ponto parado
+    mexer: function (px, py, fator, giro) { var m = this.paraMapa(px, py); this.s = Math.max(.8, Math.min(5, this.s * fator)); this.r = (this.r + giro) % 360; var t = this.paraTela(m.x, m.y); this.tx += px - t.x; this.ty += py - t.y; this.aplicar(); }
+  };
+  function centrarMapa() { var q = posPalco(palco(D.sel)); vis.centrar(q.x, q.y); }
+  function ligarVisor() {
+    var v = vis.visor(); if (!v || v.dataset.ligado) return; v.dataset.ligado = 1;
+    var dedos = {}, ant = null, inicio = null;
+    function estado() { var ids = Object.keys(dedos), r = v.getBoundingClientRect(); if (!ids.length) return null;
+      if (ids.length === 1) { var a = dedos[ids[0]]; return { n: 1, x: a.x - r.left, y: a.y - r.top }; }
+      var p1 = dedos[ids[0]], p2 = dedos[ids[1]];
+      return { n: 2, x: (p1.x + p2.x) / 2 - r.left, y: (p1.y + p2.y) / 2 - r.top, d: Math.hypot(p2.x - p1.x, p2.y - p1.y), a: Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI }; }
+    v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom')) return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY }; ant = estado(); if (Object.keys(dedos).length === 1) { inicio = { x: e.clientX, y: e.clientY }; vis.arrastou = false; } });
+    v.addEventListener('pointermove', function (e) {
+      if (!dedos[e.pointerId]) return; if (e.pointerType === 'mouse' && !e.buttons) { soltar(e); return; } dedos[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var agora = estado(); if (!agora) return; if (!ant || agora.n !== ant.n) { ant = agora; return; }
+      if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 8) vis.arrastou = true;
+      vis.tx += agora.x - ant.x; vis.ty += agora.y - ant.y;
+      if (agora.n === 2) { var dg = agora.a - ant.a; if (dg > 180) dg -= 360; if (dg < -180) dg += 360; vis.mexer(agora.x, agora.y, agora.d / ant.d, dg); vis.arrastou = true; } else vis.aplicar();
+      ant = agora; e.preventDefault();
+    }, { passive: false });
+    function soltar(e) { delete dedos[e.pointerId]; ant = estado(); if (!Object.keys(dedos).length) setTimeout(function () { vis.arrastou = false; }, 60); }
+    v.addEventListener('pointerup', soltar); v.addEventListener('pointercancel', soltar); v.addEventListener('pointerleave', soltar);
+    v.addEventListener('wheel', function (e) { e.preventDefault(); var r = v.getBoundingClientRect(); vis.mexer(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15, 0); }, { passive: false });
   }
 
   T.prog = function () {
@@ -321,7 +350,7 @@
     h += '<div class="secao" style="margin-top:22px"><h2>Sem sinal nenhum</h2></div>';
     h += '<div class="duas" style="margin-bottom:10px"><button class="btn" data-acao="bussola">' + ic('seta') + 'Bússola</button><button class="btn laranja" data-acao="me-ache">Me ache</button></div>';
     h += '<button class="btn largo branco" data-acao="estou-encontro" style="margin-bottom:6px">' + ic('pin') + (D.encontroGeo ? 'Ponto de encontro guardado ✓ (trocar)' : 'Estou no ponto de encontro') + '</button>';
-    h += '<p class="dica"><b>Bússola:</b> seta até o camping, o ponto de encontro ou o último lugar de cada amigo, com a distância. Usa só GPS e bússola, sem sinal e sem internet.<br><b>Me ache:</b> a tela pisca forte e o celular apita, para os amigos te verem de longe.</p>';
+    h += '<p class="dica"><b>Bússola:</b> seta até o camping, o ponto de encontro ou o último lugar de cada amigo, com a distância. Usa só GPS e bússola, sem sinal e sem internet.<br><b>Me ache:</b> a tela pisca em vermelho forte (sem barulho), para os amigos te verem de longe.</p>';
     // contatos
     h += '<div class="secao" style="margin-top:22px"><h2>Para quem mandar</h2></div>';
     h += '<label class="campo"><span>Seu nome (aparece no mapa deles)</span><input type="text" id="meu-nome" value="' + esc(D.meuNome) + '" placeholder="Ex.: Ian"></label>';
@@ -420,14 +449,10 @@
   var meAche = { t: null, som: null, trava: null };
   function abrirMeAche() {
     var pg = $('#pagina'); pg.hidden = false; pg.classList.add('tela-meache');
-    var cores = ['#F16530', '#21A697', '#F6B932', '#7B4BD6', '#FFFFFF'], i = 0;
+    var cores = ['#FF1E1E', '#7A0000'], i = 0; // alerta vermelho, sem som
     pg.innerHTML = '<div class="meache"><div class="meache-txt"><b>' + esc(D.meuNome || 'Estou aqui!') + '</b><span>Levante o celular · toque para parar</span></div></div>';
     var el = pg.firstChild;
-    meAche.t = setInterval(function () { el.style.background = cores[i++ % cores.length]; }, 350);
-    try { // apito curto a cada segundo (funciona sem internet)
-      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-      meAche.som = { ac: ac, t: setInterval(function () { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 2600; g.gain.value = .25; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .18); }, 900) };
-    } catch (e) {}
+    meAche.t = setInterval(function () { el.style.background = cores[i++ % cores.length]; }, 400);
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { meAche.trava = w; }).catch(function () {}); } catch (e) {}
   }
   function fecharEspecial() {
@@ -530,7 +555,8 @@
   /* ---------- toques no mapa ---------- */
   function cliqueMapa(ev) {
     if (!modo) return false;
-    var r = $('#mapa').getBoundingClientRect(), x = Math.round((ev.clientX - r.left) / r.width * 1000) / 10, y = Math.round((ev.clientY - r.top) / r.height * 1000) / 10;
+    var rv = vis.visor().getBoundingClientRect(), lm = vis.paraMapa(ev.clientX - rv.left, ev.clientY - rv.top), x = Math.round(lm.x / vis.W * 1000) / 10, y = Math.round(lm.y / vis.H * 1000) / 10;
+    if (x < 0 || x > 100 || y < 0 || y > 100) return true;
     if (modo.tipo === 'pino') {
       if (modo.sub === 'barraca') D.campingGeo = null;
       if (modo.sub === 'encontro' || modo.sub === 'barraca') D.pinos = D.pinos.filter(function (p) { return p.tipo !== modo.sub; });
@@ -598,21 +624,22 @@
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
     var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
     var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
-    if ($('#caixa-mapa')) { var im = $('#mapa img.fundo'); if (im && !im.complete) im.onload = centrarMapa; centrarMapa(); }
+    if ($('#visor')) { ligarVisor(); if (vis.W && !vis.recentrar) { vis.medir(); vis.aplicar(); } else { vis.recentrar = false; centrarMapa(); } }
     var cart = $('#cartoes'); if (cart) {
-      var alvo = cart.querySelector('[data-cartao="' + D.sel + '"]'); if (alvo) cart.scrollLeft = alvo.offsetLeft - 20;
-      var t; cart.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () {
+      var alvo = cart.querySelector('[data-cartao="' + D.sel + '"]'); var autoAte = Date.now() + 400; if (alvo) cart.scrollLeft = alvo.offsetLeft - 20;
+      var t; cart.addEventListener('scroll', function () { if (Date.now() < autoAte) return; clearTimeout(t); t = setTimeout(function () {
         var meio = cart.scrollLeft + cart.clientWidth / 2, melhor = null, dist = 1e9;
         [].forEach.call(cart.children, function (c) { var d = Math.abs(c.offsetLeft + c.clientWidth / 2 - meio); if (d < dist) { dist = d; melhor = c; } });
         if (melhor && melhor.dataset.cartao !== D.sel) { D.sel = melhor.dataset.cartao; gravar(); [].forEach.call(cart.children, function (c) { c.classList.toggle('sel', c === melhor); }); atualizarMapa(); centrarMapa(); }
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
-  function irRota(id) { D.sel = id; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
+  function irAba(a) { if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
+  function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
   document.addEventListener('click', function (ev) {
+    if (ev.target.closest('#visor') && vis.arrastou) { ev.preventDefault(); return; }
     if (ev.target.closest('#mapa') && modo) { ev.preventDefault(); cliqueMapa(ev); return; }
     if (ev.target.closest('.meache')) return fecharEspecial();
     var t = ev.target.closest('button,a'); if (!t) return;
@@ -620,7 +647,8 @@
     if (ds.aba) return irAba(ds.aba);
     if (ds.abaIr) return irAba(ds.abaIr);
     if (ds.rota) return irRota(ds.rota);
-    if (ds.zoom) { var c0 = $('#caixa-mapa'), m0 = $('#mapa'), cx = (c0.scrollLeft + c0.clientWidth / 2) / m0.clientWidth, cy = (c0.scrollTop + c0.clientHeight / 2) / m0.clientHeight; D.zoom = Math.max(1, Math.min(4, (D.zoom || 2) + (+ds.zoom))); gravar(); atualizarMapa(); var m1 = $('#mapa'); c0.scrollLeft = cx * m1.clientWidth - c0.clientWidth / 2; c0.scrollTop = cy * m1.clientHeight - c0.clientHeight / 2; return; }
+    if (ds.zoom || ds.girar || ds.norte) { var vz = vis.visor(), cx = vz.clientWidth / 2, cy = vz.clientHeight / 2;
+      if (ds.zoom) vis.mexer(cx, cy, +ds.zoom > 0 ? 1.6 : 1 / 1.6, 0); else if (ds.girar) vis.mexer(cx, cy, 1, 45); else vis.mexer(cx, cy, 1, -vis.r); return; }
     if (ds.pin) { if (D.sel === ds.pin) return abrirPalco(ds.pin); D.sel = ds.pin; gravar(); return redesenhar(); }
     if (ds.palco) return abrirPalco(ds.palco);
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }

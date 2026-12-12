@@ -11,7 +11,7 @@
   D = D || {};
   D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
-  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
+  D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
   if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   gravar();
@@ -76,6 +76,7 @@
     imagem: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8.5"/>',
     seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     amigos: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.8 4.5 4.4"/>',
+    dinheiro: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
     sms: '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 11.5h.01M12 11.5h.01M16.5 11.5h.01" stroke-width="3"/>',
     barraca: '<path d="M12 4 3 19.5h18z"/><path d="M12 4v15.5M9 19.5l3-5 3 5"/>'
   };
@@ -131,11 +132,12 @@
   function ligarGPS(depois) {
     if (!navigator.geolocation) { aviso('Este celular não liberou o GPS'); return; }
     if (vigia !== null) { if (depois) depois(); return; }
-    vigia = navigator.geolocation.watchPosition(function (p) {
+    D.gpsLigado = true; vigia = navigator.geolocation.watchPosition(function (p) {
       var primeira = !gps; gps = { lat: p.coords.latitude, lon: p.coords.longitude, prec: p.coords.accuracy, t: Date.now() };
       if (primeira && depois) depois(); else if (D.aba === 'mapa' && !$('#pagina:not([hidden])')) atualizarMapa(); desenharBussola();
     }, function (err) { if (err.code === 1) { navigator.geolocation.clearWatch(vigia); vigia = null; aviso('GPS bloqueado: libere a localização para o Chrome'); } }, { enableHighAccuracy: true, maximumAge: 5000 });
   }
+  function desligarGPS() { if (vigia !== null) { try { navigator.geolocation.clearWatch(vigia); } catch (e) {} vigia = null; } }
   function ondeEstou() {
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon); if (m) return { x: m.x, y: m.y, gps: true }; }
     var b = D.sel !== 'camping' && campingPos();
@@ -179,7 +181,7 @@
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><img class="logo-up" src="fotos/logo.webp" alt="Universo Paralello"><div><b>Universo Paralello</b><small>' + U.edicao + ' · Pratigi</small></div></div>' +
-      '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div>';
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button><button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div></div>';
     var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está na UP · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
     h += '<h1 class="ola">Bora pra<br><span class="arco-txt">UP 19!</span></h1><p class="sub">' + sub + '</p>';
     var slides = [[U.fotos[1], 'Praia de Pratigi', 'O universo te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
@@ -187,6 +189,7 @@
     h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
     h += cartaoProximo(pr);
+    h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido da UP</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
     h += '<div class="secao"><h2>Palcos</h2><button data-aba-ir="mapa">Ver no mapa</button></div><div class="trilho">' + U.palcos.map(function (p) {
       var n = todosDJs().filter(function (d) { return d.palco === p.id; }).length, m = meus.filter(function (d) { return d.palco === p.id; }).length;
       return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
@@ -321,10 +324,94 @@
   };
   T.videos = function () {
     return '<div class="slide" style="height:170px;margin-bottom:14px"><img src="' + U.fotos[2] + '" alt=""><div class="txt"><b>Diário da UP</b><span>O que gravar para o Instagram</span></div></div>' +
+      '<button class="btn largo laranja" data-acao="marcar-take" style="height:58px;font-size:16px;margin-bottom:8px">' + ic('camera') + 'Marcar take agora</button>' +
+      (D.takes.length ? '<div class="secao" style="margin-top:14px"><h2>Takes marcados · ' + D.takes.length + '</h2><button data-acao="copiar-takes">Mandar pro Claude</button></div><div class="lista" style="margin-bottom:16px">' + D.takes.slice().reverse().map(function (k) { var d = new Date(k.t);
+        return '<div class="item"><span class="redondo" style="flex:none;font-size:18px">' + ['', '🙂', '🔥', '🤯'][k.nota] + '</span><div class="corpo"><div class="nome" style="font-weight:500">' + esc(k.frase || 'Take sem descrição') + '</div><div class="info">' + diaCurto(isoDia(d)) + ' · ' + hhmm(d) + ' · ' + esc(nomeLugar(k.palco)) + (k.dj ? ' · ' + esc(k.dj) : '') + '</div></div><button class="apagar" data-tirar-take="' + k.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>' : '') +
       '<a class="btn largo" href="' + U.drive + '" target="_blank" rel="noopener" style="margin-bottom:10px">' + ic('drive') + 'Abrir pasta "Takes para o Claude"</a>' +
-      '<p class="dica">Precisa de sinal. Suba clipes curtos (até 1 min cada). Gravou → marque. Subiu pro Drive → toque em "Subiu".</p>' +
+      '<p class="dica"><b>Marcar take:</b> logo depois de gravar, toque no botão laranja. O app guarda a hora, o palco e quem está tocando. Quando subir os clipes, toque em "Mandar pro Claude" e cole na conversa: fica mais fácil achar os melhores momentos e escrever a legenda.<br><b>Drive:</b> precisa de sinal. Suba clipes curtos (até 1 min cada).</p>' +
       listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
   };
+
+  /* ---------- guia rápido (sem internet) ---------- */
+  function abrirGuia() {
+    var pg = $('#pagina'); pg.classList.add('tela-guia');
+    pg.innerHTML = '<div class="capa" style="height:30vh;min-height:200px"><img src="' + U.fotos[1] + '" alt=""><button class="redondo voltar" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
+      '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site da UP, guardadas no celular para ler sem sinal.</p>' +
+      (U.guia || []).map(function (g, i) {
+        return '<details class="guia"' + (i === 0 ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+      }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p></div>';
+    pg.hidden = false; pg.scrollTop = 0;
+  }
+
+  /* ---------- gastos (cashless) ---------- */
+  var CATS = [['comida', 'Comida'], ['bebida', 'Bebida'], ['agua', 'Água'], ['outros', 'Outros']];
+  function reais(v) { return 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
+  function numero(t) { t = String(t || '').replace(/[^\d,.]/g, ''); if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.'); var n = parseFloat(t); return isNaN(n) ? 0 : n; }
+  T.gastos = function () {
+    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? 10 : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), saldo = carregado - taxa - gasto;
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Controle da pulseira cashless (anotado por você)</p></div></div>';
+    h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">Carregou ' + reais(carregado) + (taxa ? ' · taxa de ativação ' + reais(taxa) : '') + ' · gastou <b>' + reais(gasto) + '</b></div>' +
+      '<div class="acoes"><button class="btn" data-acao="carga">+ Carreguei</button></div></div>';
+    h += '<div class="secao"><h2>Anotar gasto</h2></div>';
+    if (!D.catGasto) D.catGasto = 'comida';
+    h += '<div class="chips" style="margin-bottom:10px">' + CATS.map(function (c) { return '<button class="chip' + (D.catGasto === c[0] ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="add"><input type="text" inputmode="decimal" id="valor-gasto" placeholder="R$ 0,00"><input type="text" id="desc-gasto" placeholder="O quê?" style="flex:1.3"><button class="btn" data-acao="gasto" aria-label="Anotar">+</button></div>';
+    // por categoria
+    if (D.gastos.length) {
+      h += '<div class="cat-resumo">' + CATS.map(function (c) { var t = D.gastos.filter(function (g) { return g.cat === c[0]; }).reduce(function (a, g) { return a + g.v; }, 0); return '<div><small>' + c[1] + '</small><b>' + reais(t) + '</b></div>'; }).join('') + '</div>';
+      // por dia
+      var dias = {}; D.gastos.forEach(function (g) { var d = isoDia(new Date(g.t)); (dias[d] = dias[d] || []).push(g); });
+      Object.keys(dias).sort().reverse().forEach(function (d) {
+        var tot = dias[d].reduce(function (a, g) { return a + g.v; }, 0);
+        h += '<div class="secao" style="margin-top:16px"><h2 style="font-size:15px">' + diaCurto(d) + '</h2><span class="cinza" style="font-size:13px">' + reais(tot) + '</span></div><div class="lista">' +
+          dias[d].slice().reverse().map(function (g) { var cat = CATS.filter(function (c) { return c[0] === g.cat; })[0];
+            return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">' + esc(g.desc || cat[1]) + '</div><div class="info">' + cat[1] + ' · ' + hhmm(new Date(g.t)) + '</div></div><b style="white-space:nowrap">' + reais(g.v) + '</b><button class="apagar" data-tirar-gasto="' + g.id + '" aria-label="Apagar">✕</button></div>';
+          }).join('') + '</div>';
+      });
+    } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira e anote cada compra aqui.</div>';
+    if (D.cargas.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas</h2></div><div class="lista">' + D.cargas.slice().reverse().map(function (c) { return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
+    h += '<p class="dica">Na 1ª carga a UP cobra R$ 10 de ativação (o app já desconta). O saldo aqui é o que você anotou: confira o saldo real nos caixas ou no autoatendimento.</p>';
+    return h;
+  };
+  function anotarGasto() {
+    var v = numero($('#valor-gasto').value); if (!v) return aviso('Digite o valor');
+    D.gastos.push({ id: novoId(), v: v, desc: $('#desc-gasto').value.trim(), cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); aviso('Anotado: ' + reais(v));
+  }
+  function folhaCarga() {
+    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?' + (D.cargas.length ? '' : ' (Na 1ª carga, a taxa de R$ 10 é descontada automaticamente.)') + '</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label><button class="btn largo" data-acao="salvar-carga">Salvar</button>');
+    setTimeout(function () { var el = $('#valor-carga'); if (el) el.focus(); }, 250);
+  }
+
+  /* ---------- marcar take (Diário da UP) ---------- */
+  function palcoMaisPerto() {
+    var eu = gps ? geoParaMapa(gps.lat, gps.lon) : null; if (!eu) return null;
+    var melhor = null, dm = 1e9; U.palcos.forEach(function (p) { var q = posPalco(p), d = distanciaM(eu, q); if (d !== null && d < dm) { dm = d; melhor = p; } });
+    return dm < 150 ? melhor : null;
+  }
+  function tocandoEm(pid, quando) { var t = quando || new Date(); return todosDJs().filter(function (d) { return d.palco === pid && d.comeco && d.comeco <= t && d.fimData > t; })[0]; }
+  function folhaTake() {
+    var agora = new Date(), perto = palcoMaisPerto(), pid = (perto && perto.id) || D.ultimoPalcoTake || 'main';
+    D.takeTmp = { t: agora.getTime(), palco: pid };
+    abrirFolha('<h2>Marcar take</h2><p class="cinza" style="margin-top:-6px">' + diaCurto(isoDia(agora)) + ' · ' + hhmm(agora) + (perto ? ' · você está perto do ' + esc(perto.nome) : '') + '</p>' +
+      '<label class="campo"><span>Onde?</span></label><div class="chips" style="flex-wrap:wrap;overflow:visible">' + U.palcos.concat([{ id: 'camping', nome: 'Camping' }, { id: 'praia', nome: 'Praia' }, { id: 'outro', nome: 'Outro lugar' }]).map(function (p) { return '<button class="chip' + (p.id === pid ? ' on' : '') + '" data-take-palco="' + p.id + '">' + esc(p.nome) + '</button>'; }).join('') + '</div>' +
+      '<label class="campo"><span>O que tem nesse vídeo? (curtinho)</span><input type="text" id="take-frase" placeholder="Ex.: pôr do sol, Charlotte começando, galera pulando"></label>' +
+      '<label class="campo"><span>Nota do momento</span></label><div class="chips">' + [1, 2, 3].map(function (n) { return '<button class="chip' + (n === 2 ? ' on' : '') + '" data-take-nota="' + n + '">' + ['', '🙂 ok', '🔥 bom', '🤯 épico'][n] + '</button>'; }).join('') + '</div>' +
+      '<button class="btn largo laranja" data-acao="salvar-take" style="margin-top:8px">Salvar take</button>');
+    D.takeTmp.nota = 2;
+    setTimeout(function () { var el = $('#take-frase'); if (el) el.focus(); }, 250);
+  }
+  function salvarTake() {
+    var tk = D.takeTmp; if (!tk) return;
+    var dj = tocandoEm(tk.palco, new Date(tk.t));
+    D.takes.push({ id: novoId(), t: tk.t, palco: tk.palco, frase: ($('#take-frase').value || '').trim(), nota: tk.nota || 2, dj: dj ? dj.nome : '' });
+    D.ultimoPalcoTake = tk.palco; D.takeTmp = null; gravar(); fecharFolha(); redesenhar(); aviso('Take marcado');
+  }
+  function nomeLugar(id) { return id === 'camping' ? 'Camping' : id === 'praia' ? 'Praia' : id === 'outro' ? 'Outro lugar' : palco(id).nome; }
+  function copiarTakes() {
+    if (!D.takes.length) return;
+    var txt = 'Claude, anotações dos takes do Diário da UP:\n' + D.takes.map(function (k) { var d = new Date(k.t); return '- ' + diaCurto(isoDia(d)) + ' ' + hhmm(d) + ' · ' + nomeLugar(k.palco) + (k.dj ? ' · tocando ' + k.dj : '') + ' · ' + ['', 'ok', 'bom', 'ÉPICO'][k.nota] + (k.frase ? ' · ' + k.frase : ''); }).join('\n');
+    compartilhar(txt, 'Copiado: cole na conversa com o Claude');
+  }
 
   /* ---------- amigos: posição por SMS ---------- */
   function haQuanto(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : ''); }
@@ -456,7 +543,7 @@
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { meAche.trava = w; }).catch(function () {}); } catch (e) {}
   }
   function fecharEspecial() {
-    var pg = $('#pagina'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache'); pg.innerHTML = '';
+    var pg = $('#pagina'); var eraBussola = pg.classList.contains('tela-bussola'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache', 'tela-guia'); pg.innerHTML = ''; if (eraBussola && D.aba !== 'mapa') desligarGPS();
     clearInterval(meAche.t); if (meAche.som) { clearInterval(meAche.som.t); try { meAche.som.ac.close(); } catch (e) {} meAche.som = null; }
     if (meAche.trava) { try { meAche.trava.release(); } catch (e) {} meAche.trava = null; }
   }
@@ -634,7 +721,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
+  function irAba(a) { if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
@@ -660,6 +747,12 @@
     if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : { t: v, ok: false }); gravar(); redesenhar(); $('#novo-' + ds.add).focus(); } return; }
     if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
     if (ds.alvo) { bus.alvo = ds.alvo; return desenharBussola(); }
+    if (ds.cat) { D.catGasto = ds.cat; gravar(); var vg = $('#valor-gasto').value, dg = $('#desc-gasto').value; redesenhar(); $('#valor-gasto').value = vg; $('#desc-gasto').value = dg; return; }
+    if (ds.tirarGasto) { if (confirm('Apagar este gasto?')) { D.gastos = D.gastos.filter(function (g) { return g.id !== ds.tirarGasto; }); gravar(); redesenhar(); } return; }
+    if (ds.tirarCarga) { if (confirm('Apagar esta carga?')) { D.cargas = D.cargas.filter(function (g) { return g.id !== ds.tirarCarga; }); gravar(); redesenhar(); } return; }
+    if (ds.tirarTake) { if (confirm('Apagar este take?')) { D.takes = D.takes.filter(function (g) { return g.id !== ds.tirarTake; }); gravar(); redesenhar(); } return; }
+    if (ds.takePalco) { D.takeTmp.palco = ds.takePalco; [].forEach.call(document.querySelectorAll('[data-take-palco]'), function (b) { b.classList.toggle('on', b === t); }); return; }
+    if (ds.takeNota) { D.takeTmp.nota = +ds.takeNota; [].forEach.call(document.querySelectorAll('[data-take-nota]'), function (b) { b.classList.toggle('on', b === t); }); return; }
     if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
     if (ds.tipo) {
       fecharFolha();
@@ -669,6 +762,13 @@
     }
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
+      case 'guia': return abrirGuia();
+      case 'gasto': return anotarGasto();
+      case 'carga': return folhaCarga();
+      case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); D.cargas.push({ id: novoId(), v: vc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga anotada');
+      case 'marcar-take': return folhaTake();
+      case 'salvar-take': return salvarTake();
+      case 'copiar-takes': return copiarTakes();
       case 'mandar-sms': return mandarSMS();
       case 'colar-pos': return folhaColarPos();
       case 'ler-pos': return lerPos();
@@ -707,7 +807,7 @@
     if (t.id === 'busca') buscar(t.value);
     if (t.dataset && t.dataset.amigo) { var a = t.dataset.amigo.split(':'); D.amigos[+a[0]][a[1]] = t.value; gravar(); }
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.target.id === 'valor-gasto' || ev.target.id === 'desc-gasto')) { anotarGasto(); return; } if (ev.key === 'Enter' && ev.target.id === 'take-frase') { salvarTake(); return; } if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });
 
   /* ---------- aviso 15 min antes (com o app aberto) ---------- */
   var avisados = {};
@@ -728,6 +828,6 @@
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { vigiarSets(); redesenhar(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

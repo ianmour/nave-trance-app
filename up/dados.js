@@ -1,7 +1,7 @@
 // Dados fixos do app da UP. É AQUI que o Claude atualiza palcos, DJs, horários e o mapa.
 // O que cada pessoa marca no celular (meus DJs, horários digitados, itens, vídeos, GPS) fica só no aparelho dela.
 window.UP = {
-  versao: '2.3',
+  versao: '2.4',
   festival: 'Universo Paralello',
   edicao: '19ª edição',
   local: 'Praia de Pratigi · Ituberá, BA',
@@ -42,6 +42,50 @@ window.UP = {
     { nome: 'Camping Artistas', x: 43.8, y: 81.0 }
   ],
 
+
+  // Guia rápido (informações do site oficial universoparalello.org, guia 2025/2026). Funciona sem internet.
+  guia: [
+    { titulo: 'Entrada e ingresso', icone: 'ingresso', itens: [
+      'Ingresso é o QR Code no celular: baixe antes (print ou PDF), porque o sinal é instável.',
+      'Documento com foto: físico ou digital (CNH Digital / gov.br).',
+      'Chegue cedo: a fila é grande, tem pouca sombra e quem chega primeiro pega os melhores lugares do camping.'] },
+    { titulo: 'Dinheiro e cashless', icone: 'cartao', itens: [
+      'Comida e bebida são pagas com a Pulseira Cashless (entregue na bilheteria).',
+      'Ativação com o seu CPF. Na 1ª carga é cobrada uma taxa de R$ 10 (ex.: carrega R$ 100, ficam R$ 90).',
+      'Dá para carregar nos caixas fixos, nos caixas volantes e nos autoatendimentos.',
+      'Perdeu a pulseira? Vá rápido ao Info Point e peça o bloqueio com o CPF.',
+      'Não há caixa eletrônico 24h. Leve um pouco de dinheiro vivo para emergência.'] },
+    { titulo: 'Comida e bebida', icone: 'comida', itens: [
+      'A Praça de Alimentação funciona direto, dia e noite, do dia 27 ao dia 04 (só cashless).',
+      'Cozinha Comunitária: tem panelas, colheres e fogão a lenha, para quem quer economizar.',
+      'Bebida alcoólica não entra (só 1 espumante para a virada). Comida e snacks pessoais, sim.',
+      'Água: até 15 litros por recipiente plástico transparente. Leve seu copo.'] },
+    { titulo: 'Banho e camping', icone: 'barraca', itens: [
+      'A água dos chuveiros vem de poços: não use para escovar os dentes.',
+      'Leve nécessaire transparente com alça e gancho em "S".',
+      'O camping não tem iluminação: lanterna é essencial.',
+      'O sol bate forte desde as 5h da manhã (pode chegar a 45 °C dentro da barraca).',
+      'Guarda-volumes existe, mas é pago à parte.'] },
+    { titulo: 'Celular e bateria', icone: 'bateria', itens: [
+      'Sinal escasso; em alguns pontos a Vivo pega. Tem Wi-Fi pago (3 a 7 dias) e pontos de recarga pagos.',
+      'Leve power bank e cabo reserva.',
+      'Para durar mais: ligue o Modo Pouca Energia, baixe o brilho e deixe em Modo Avião quando não precisar de sinal (o GPS continua funcionando).',
+      'Neste app, o GPS só fica ligado no Mapa e na Bússola: nas outras abas ele desliga sozinho.'] },
+    { titulo: 'Saúde', icone: 'saude', itens: [
+      'Existe posto médico no festival (quem usa insulina deve procurar o posto com a receita).',
+      'Beba água e isotônico: evita câimbras e coisas piores no calor.',
+      'Protetor solar FPS alto (pelo menos 2 frascos), boné ou chapéu e canga.',
+      'SOS Natural e Zona de Terapias: espaços de cuidado do Circulou.',
+      'Emergência: 192 (SAMU), 193 (Bombeiros), 190 (Polícia).'] },
+    { titulo: 'Regras de convivência', icone: 'coracao', itens: [
+      'Não é não: consentimento sempre.',
+      'Respeite o espaço das pessoas e não empurre na pista.',
+      'Cadeiras ficam nas bordas da pista.',
+      'Recolha seu lixo: você é visitante de uma área natural.'] },
+    { titulo: 'Contatos oficiais', icone: 'info', itens: [
+      'Info Point do festival (dúvidas, achados e perdidos, bloqueio da pulseira).',
+      'Instagram: @universoparalello · E-mail: info@universoparalello.org'] }
+  ],
   fotos: ['fotos/geral-1.jpg', 'fotos/geral-12.jpg', 'fotos/geral-9.jpg', 'fotos/geral-3.jpg', 'fotos/geral-7.jpg', 'fotos/geral-11.jpg',
     'fotos/geral-13.jpg', 'fotos/geral-6.jpg', 'fotos/geral-10.jpg', 'fotos/geral-16.jpg', 'fotos/geral-4.jpg', 'fotos/geral-8.jpg', 'fotos/geral-14.jpg'],
   fotoCamping: 'fotos/geral-14.jpg',

@@ -117,3 +117,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - "Me lembra muito uma rosa dos ventos… esquece o off… transforma lembrando rosa dos ventos — dar direção, dar sentido, dar nexo." `rosa-ventos.html` → `festoff-rosa-ventos.png`: 1 clássica · 2 mandala que aponta · 3 norte em destaque · 4 16 pontas · 5 bússola. Fundo branco + degradê caleidoscópio.
 - Gostou da 5 (Bússola) e da 2 (Mandala que aponta); pediu maior: `festoff-rosa-2-e-5.png`.
 - Pediu cada um separado e grande (`festoff-mandala-que-aponta.png`, `festoff-bussola.png`); na Bússola pediu tirar as bolinhas dos 4 pontos do círculo → feito (só o círculo).
+- Pediu a bússola grande (ícone/logo). Exportados em `festoff/logo/`: festoff-icone-bussola-1024.png (fundo branco, para lojas) e festoff-logo-bussola-transparente-2048.png (sem fundo).

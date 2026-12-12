@@ -1,4 +1,4 @@
-/* App UP 19 · versão 2 (visual branco com fotos da UP). Tudo fica guardado no próprio celular e funciona sem internet. */
+/* FestOff (rodando o festival UP 19) · visual branco com as cores do FestOff. Tudo fica guardado no próprio celular e funciona sem internet. */
 (function () {
   'use strict';
   var U = window.UP;
@@ -152,7 +152,7 @@
   function fundoMapa() {
     var img = null; try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {}
     if (img) return '<img class="fundo" src="' + img + '" alt="">';
-    if (U.mapa && U.mapa.img) return '<img class="fundo" src="' + U.mapa.img + '" alt="Vista aérea da UP">';
+    if (U.mapa && U.mapa.img) return '<img class="fundo" src="' + U.mapa.img + '" alt="Vista aérea do festival">';
     // Desenho de exemplo (até sair o mapa oficial): mar, praia, coqueiral e caminhos
     var s = '<svg class="fundo" viewBox="0 0 400 600" preserveAspectRatio="none"><rect width="400" height="600" fill="#16285A"/>' +
       '<path d="M0 0H96C84 150 108 320 92 600H0Z" fill="#1E4C8A"/><path d="M96 0C84 150 108 320 92 600H134C146 320 124 150 138 0Z" fill="#3A4A6E"/>' +
@@ -190,18 +190,18 @@
   var T = {};
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
-    h += '<div class="topo"><div class="marca"><img class="logo-up" src="fotos/logo.webp" alt="Universo Paralello"><div><b>Universo Paralello</b><small>' + U.edicao + ' · Pratigi</small></div></div>' +
+    h += '<div class="topo"><div class="marca"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><div><b class="marca-nome">FestOff</b><small>27/12 a 04/01 · Pratigi</small></div></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button><button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div></div>';
-    var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está na UP · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
-    h += '<h1 class="ola">Bora pra<br><span class="arco-txt">UP 19!</span></h1><p class="sub">' + sub + '</p>';
+    var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está no festival · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
+    h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em Pratigi' : 'no 1º dia, em Pratigi') + '</small></div>';
-    var slides = [[U.fotos[1], 'Praia de Pratigi', 'O universo te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
+    var slides = [[U.fotos[1], 'Praia de Pratigi', 'A festa te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
       [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
     h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
     h += cartaoProximo(pr);
-    h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido da UP</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
+    h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido do festival</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
     h += '<div class="secao"><h2>Palcos</h2><button data-aba-ir="mapa">Ver no mapa</button></div><div class="trilho">' + U.palcos.map(function (p) {
       var n = todosDJs().filter(function (d) { return d.palco === p.id; }).length, m = meus.filter(function (d) { return d.palco === p.id; }).length;
       return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
@@ -209,7 +209,7 @@
     var volta = VOLTA - agora;
     h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
       '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + falta(IDA - agora) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
-    h += '<div class="secao"><h2>Clima da UP</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
+    h += '<div class="secao"><h2>Clima do festival</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
     return h;
   };
   function cartaoProximo(pr) {
@@ -223,7 +223,7 @@
   var modo = null; // { tipo: 'pino'|'calib'|'posicao', ... }
   T.mapa = function () {
     var sel = palco(D.sel), h = '<div class="mapa-tela">';
-    h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa da UP</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
+    h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa do festival</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
     h += '<div class="visor" id="visor"><div id="caixa-mapa">' + htmlMapa() + '</div><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-girar="1" aria-label="Girar">⟳</button><button data-norte="1" aria-label="Endireitar" id="btn-norte">⬆</button></div></div>';
     if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
@@ -380,7 +380,7 @@
   function abrirGuia() {
     var pg = $('#pagina'); pg.classList.add('tela-guia');
     pg.innerHTML = '<div class="capa" style="height:30vh;min-height:200px"><img src="' + U.fotos[1] + '" alt=""><button class="redondo voltar" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
-      '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site da UP, guardadas no celular para ler sem sinal.</p>' +
+      '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site do festival, guardadas no celular para ler sem sinal.</p>' +
       (U.guia || []).map(function (g, i) {
         return '<details class="guia"' + (i === 0 ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
       }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p></div>';
@@ -515,7 +515,7 @@
   function mandarLista() {
     var ids = Object.keys(D.meus); if (!ids.length) return aviso('Marque seus DJs primeiro');
     var nome = (D.meuNome || '').trim(); if (!nome) { aviso('Escreva seu nome lá embaixo primeiro'); var el = $('#meu-nome'); if (el) el.focus(); return; }
-    compartilhar('UP19LISTA ' + nome + ': ' + ids.join(',') + '\n(Cole no app UP 19 > Amigos > Colar lista)', 'Copiado: mande pros amigos');
+    compartilhar('UP19LISTA ' + nome + ': ' + ids.join(',') + '\n(Cole no FestOff > Amigos > Colar lista)', 'Copiado: mande pros amigos');
   }
   function folhaColarLista() {
     abrirFolha('<h2>Colar lista</h2><p>Cole a mensagem que o amigo mandou (começa com <b>UP19LISTA</b>). Pode colar a de mais de um amigo de uma vez.</p><label class="campo"><textarea id="f-lista-amigo"></textarea></label><button class="btn largo" data-acao="ler-lista">Juntar na programação</button>');
@@ -548,7 +548,7 @@
     var nome = (D.meuNome || 'Amigo').trim();
     lerGPSagora(function (g) {
       var la = g.lat.toFixed(5), lo = g.lon.toFixed(5), agora = new Date();
-      var txt = 'UP19 ' + nome + ': ' + la + ',' + lo + ' às ' + hhmm(agora) + '. Cole no app UP 19 > Amigos. https://maps.google.com/?q=' + la + ',' + lo;
+      var txt = 'UP19 ' + nome + ': ' + la + ',' + lo + ' às ' + hhmm(agora) + '. Cole no FestOff > Amigos. https://maps.google.com/?q=' + la + ',' + lo;
       var android = /Android/i.test(navigator.userAgent);
       (window.__abrirLink || function (u) { location.href = u; })(android ? 'sms:' + tels.join(',') + '?body=' + encodeURIComponent(txt) : 'sms:/open?addresses=' + tels.join(',') + '&body=' + encodeURIComponent(txt));
     });
@@ -574,7 +574,7 @@
   function alvosBussola() {
     var l = [];
     if (D.campingGeo) l.push({ id: 'camping', nome: 'Camping', lat: D.campingGeo.lat, lon: D.campingGeo.lon });
-    if (U.mapa && U.mapa.geo) l.push({ id: 'up', nome: 'Centro da UP', lat: U.mapa.geo.centro.lat, lon: U.mapa.geo.centro.lon });
+    if (U.mapa && U.mapa.geo) l.push({ id: 'up', nome: 'Centro do festival', lat: U.mapa.geo.centro.lat, lon: U.mapa.geo.centro.lon });
     if (D.encontroGeo) l.push({ id: 'encontro', nome: 'Ponto de encontro', lat: D.encontroGeo.lat, lon: D.encontroGeo.lon });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; l.push({ id: 'a:' + n, nome: n + ' (' + haQuanto(a.t) + ')', lat: a.lat, lon: a.lon }); });
     return l;
@@ -712,7 +712,7 @@
       '<p>Cada amigo instala no próprio celular. As marcações de cada um ficam só no celular de cada um.</p>' +
       '<p>Para não digitar os horários 3 vezes, quem tiver os horários manda pros outros (por AirDrop, Quick Share ou WhatsApp).</p>' +
       '<div class="botoes"><button class="btn" data-acao="exportar">Mandar horários</button><button class="btn contorno" data-acao="importar">Receber</button></div>' +
-      '<p class="cinza" style="font-size:11px;margin-top:20px">App UP 19 · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas da UP · ' + esc((U.mapa && U.mapa.credito) || '') + '</p>');
+      '<p class="cinza" style="font-size:11px;margin-top:20px">FestOff · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas do festival · ' + esc((U.mapa && U.mapa.credito) || '') + '</p>');
   }
   function folhaAjudaGPS() {
     var passos = mapaPadrao() ? [['✓', 'O mapa já vem <b>encaixado no mundo real</b>: toque no botão de GPS (em cima, à direita) e o seu ponto azul aparece sozinho.'],

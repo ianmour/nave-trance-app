@@ -132,3 +132,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Arquitetura multi-festival (pacotes por festival, telas de escolha/página/meus festivais, entradas por link/QR/busca): `festoff/arquitetura/arquitetura.md` + `festoff-arquitetura.png`.
 - Ela aprovou a organização ("É exatamente isso. Perfeito."). Próximo passo possível: painel do festival.
 - Painel do festival desenhado: `festoff/arquitetura/festoff-painel.png` (detalhes em arquitetura.md).
+- CONSTRUÍDO o FestOff multi-festival no app (12/12): festivais.js (catálogo; UP 19 = 1º festival, código UP19) + hub.js (telas Escolher, Página do festival com "Baixar", Meus festivais com AGORA/Lembranças; busca; código; link ?f=up19; abre direto no festival atual/próximo; quem já usava cai direto na UP). Topo do Início: "Universo Paralello 19 · trocar ▾" abre Meus festivais. Cache up19-v23. Testado (novo, antigo, link, código, remover, offline, durante e depois). Publicado.

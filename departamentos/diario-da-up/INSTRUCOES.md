@@ -121,3 +121,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Versão em fundo preto: `festoff/logo/festoff-icone-bussola-preto-1024.png`.
 - Mandala que aponta em fundo preto: `festoff/logo/festoff-icone-mandala-aponta-preto-1024.png` (+ transparente 2048).
 - "Tem como deixar mais explícito que é uma bússola?" (sobre a Mandala que aponta, fundo preto). `bussola-explicita.html` → `festoff-bussola-explicita.png`: A marcas de grau + triângulo norte · B N/L/S/O · C só o N · D agulha no norte.
+- Não gostou das versões "mais bússola" ("deixa pra lá"). Ficam as anteriores: Bússola (só o círculo) e Mandala que aponta, em `festoff/logo/` (branco, preto e transparente).

@@ -129,3 +129,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - "Cadê o rosa, o azul?" → refeito com rosa/azul fortes (cartões azuis com faixa rosa, botões e chips rosa, títulos azuis, valores com contorno azul). CSS guardado em `festoff/moodboard/app-cores-ianmour.css` para aplicar se ela aprovar.
 - APLICADO de verdade: cores ianmour (rosa/azul) no app, fundo branco, textos normais. Bloco no fim de app.css; cache up19-v21. Publicado.
 - Desfeito: "deixa como tava, no estilo do app mesmo" → cores ianmour removidas, voltou às cores do FestOff (v20). Cache up19-v22. Publicado. Estilo gamificado ianmour NÃO vai para o app.
+- Arquitetura multi-festival (pacotes por festival, telas de escolha/página/meus festivais, entradas por link/QR/busca): `festoff/arquitetura/arquitetura.md` + `festoff-arquitetura.png`.

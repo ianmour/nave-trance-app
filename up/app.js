@@ -190,6 +190,21 @@
     return (eu.gps ? 'Você' : 'Camping') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');
   }
 
+  /* ---------- marés ---------- */
+  function maresDoDia(dia) {
+    var l = U.mares && U.mares.dias[dia]; if (!l || !l.length) return [];
+    var hs = l.map(function (m) { return m[1]; }), meio = (Math.max.apply(null, hs) + Math.min.apply(null, hs)) / 2;
+    return l.map(function (m) { return { t: data(dia, m[0]), h: m[1], alta: m[1] > meio }; });
+  }
+  function mFmt(h) { return String(h.toFixed(1)).replace('.', ',') + ' m'; }
+  function proximaMare(agora) { if (!U.mares) return null; var ds = Object.keys(U.mares.dias).sort(); for (var i = 0; i < ds.length; i++) { var l = maresDoDia(ds[i]); for (var j = 0; j < l.length; j++) if (l[j].t > agora) return l[j]; } return null; }
+  function linhaMare(dia) {
+    var l = maresDoDia(dia); if (!l.length) return '';
+    var agora = new Date(), prox = proximaMare(agora), hoje = isoDia(agora) === dia;
+    return '<div class="mare-linha"><div class="mare-tit"><b>🌊 Maré</b>' + (hoje && prox ? '<span>' + (prox.alta ? 'subindo · cheia às ' : 'descendo · seca às ') + hhmm(prox.t) + '</span>' : '<span>' + esc(U.mares.local) + '</span>') + '</div><div class="mare-lista">' +
+      l.map(function (m) { var foi = hoje && m.t < agora; return '<div class="mare-item' + (m.alta ? ' alta' : ' baixa') + (foi ? ' foi' : '') + '"><i>' + (m.alta ? '▲' : '▼') + '</i><b>' + hhmm(m.t) + '</b><small>' + (m.alta ? 'cheia' : 'seca') + ' · ' + mFmt(m.h) + '</small></div>'; }).join('') + '</div></div>';
+  }
+
   /* ---------- telas ---------- */
   var T = {};
   T.inicio = function () {
@@ -200,6 +215,7 @@
     h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
+    var pm = proximaMare(agora); if (pm && pm.t - agora < 36 * 3600000) h += '<div class="mare-mini">🌊 Próxima maré: <b>' + (pm.alta ? 'cheia' : 'seca') + ' às ' + hhmm(pm.t) + '</b> · ' + mFmt(pm.h) + '</div>';
     var slides = U.slides ? U.slides.map(function (s) { return [U.fotos[s[0]], s[1], s[2], s[3].replace('{meus}', meus.length + ' DJ(s) marcados na sua lista')]; }) : [[U.fotos[1], 'Praia de Pratigi', 'A festa te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
       [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
     h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
@@ -289,7 +305,7 @@
       return '<button class="chip' + (x === D.dia ? ' on' : '') + '" data-dia="' + x + '">' + diaCurto(x) + (n ? ' <small>' + n + '</small>' : '') + '</button>';
     }).join('') + '</div>';
     var solD = solDe(D.dia), solN = solDe(diaSeguinte(D.dia));
-    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(solD.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(solN.nascer) + '</b> <small style="display:inline">(' + diaCurto(diaSeguinte(D.dia)) + ')</small></span></div>';
+    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(solD.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(solN.nascer) + '</b> <small style="display:inline">(' + diaCurto(diaSeguinte(D.dia)) + ')</small></span></div>' + linhaMare(D.dia);
     var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
     var deles = {}; Object.keys(D.listas).forEach(function (n) { D.listas[n].ids.forEach(function (id) { if (!D.meus[id]) (deles[id] = deles[id] || []).push(n); }); });
     todosDJs().forEach(function (d) { if (deles[d.id] && d.comeco && diaDeFesta(d.comeco) === D.dia) ev.push({ t: d.comeco, fim: d.comeco, amigo: d, quem: deles[d.id] }); });

@@ -13,6 +13,12 @@ window.UP = {
   slides: [[0, 'Samsara Leave', 'A festa te espera', '{meus}'], [1, 'After oficial', 'Dois dias de pista em Alagoas', 'Programação em "Meu dia"'],
     [2, 'Madrugada', 'Luzes até o amanhecer', 'Seus amigos em "Amigos"'], [3, 'Amanhecer', 'Fica até o sol nascer', 'Lembretes na sua agenda']],
   mapa: { img: 'samsara/mapa-em-breve.jpg', credito: 'Mapa oficial em breve', geo: null },
+  // Tábua de marés (previsão do tabuademares.com, estação Maceió-AL, horário de Brasília). Trocar pela estação mais perto do local da festa.
+  mares: { local: 'Maceió (AL)', fonte: 'tabuademares.com', dias: {
+    '2027-01-15': [['02:16', 0.6], ['08:31', 1.6], ['14:40', 0.7], ['20:55', 1.6]],
+    '2027-01-16': [['03:20', 0.6], ['09:37', 1.5], ['15:56', 0.7], ['22:10', 1.6]],
+    '2027-01-17': [['04:39', 0.6], ['10:55', 1.5], ['17:22', 0.6], ['23:33', 1.6]],
+    '2027-01-18': [['06:01', 0.6], ['12:11', 1.6], ['18:40', 0.4]] } },
   palcos: [
     { id: 'pista', nome: 'Pista principal', estilo: 'Psytrance', cor: '#1FA6C9', foto: 'samsara/capa-larga.jpg', x: 50, y: 45, confirmar: true,
       sobre: 'Os palcos, os horários e o line-up entram aqui assim que a organização confirmar.' }

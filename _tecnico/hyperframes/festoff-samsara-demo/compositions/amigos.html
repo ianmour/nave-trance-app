@@ -14,25 +14,31 @@
 </style>
 <div id="root" data-composition-id="amigos" data-width="1080" data-height="1920">
   <div class="fundo"></div>
-  <div class="topo">
-    <div id="amigos-num" class="num clip" data-start="0" data-duration="6.93">5</div>
-    <div id="amigos-peq" class="pequena clip" data-start="0" data-duration="6.93" data-var-text="amigos-peq">Os amigos aparecem no mapa</div>
-    <div id="amigos-gr" class="grande clip" data-start="0" data-duration="6.93" data-var-text="amigos-gr">ACHA OS AMIGOS</div>
-    <div id="amigos-fx" class="faixa clip" data-start="0" data-duration="6.93"></div>
+  <div class="topo" id="amigos-topo">
+    <div id="amigos-num" class="num clip" data-start="0" data-duration="6.87">5</div>
+    <div id="amigos-peq" class="pequena clip" data-start="0" data-duration="6.87" data-var-text="amigos-peq">Os amigos aparecem no mapa</div>
+    <div id="amigos-gr" class="grande clip" data-start="0" data-duration="6.87" data-var-text="amigos-gr">ACHA OS AMIGOS</div>
+    <div id="amigos-fx" class="faixa clip" data-start="0" data-duration="6.87"></div>
   </div>
   <div id="amigos-cel" class="cel"><div class="tela">
-    <video id="amigos-vid" class="clip" data-start="0" data-duration="6.93" src="assets/amigos.mp4" muted playsinline></video>
+    <video id="amigos-vid" class="clip" data-start="0" data-duration="6.87" src="assets/amigos.mp4" muted playsinline></video>
   </div></div>
-  <div id="amigos-nota" class="nota clip" data-start="0" data-duration="6.93">Exemplo: FestOff montado com a UP 19</div>
+  <div id="amigos-nota" class="nota clip" data-start="0" data-duration="6.87">Exemplo: FestOff montado com a UP 19</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
+const ZI = 1.1, ZO = 5.42;
 tl.fromTo("#amigos-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
 tl.fromTo("#amigos-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
 tl.fromTo("#amigos-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#amigos-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#amigos-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 tl.fromTo("#amigos-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+// entra na tela do celular (tela cheia) e depois volta para o celular
+tl.fromTo("#amigos-cel", { scale: 1, y: 0 }, { scale: 1.97, y: -315, duration: 0.6, ease: "power2.inOut" }, ZI);
+tl.fromTo(["#amigos-topo", "#amigos-nota"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, ZI);
+tl.fromTo("#amigos-cel", { scale: 1.97, y: -315 }, { scale: 1, y: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, ZO);
+tl.fromTo(["#amigos-topo", "#amigos-nota"], { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false }, ZO + 0.3);
 window.__timelines["amigos"] = tl;
 </script>
 </template>

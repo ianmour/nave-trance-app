@@ -14,25 +14,31 @@
 </style>
 <div id="root" data-composition-id="programacao" data-width="1080" data-height="1920">
   <div class="fundo"></div>
-  <div class="topo">
-    <div id="programacao-num" class="num clip" data-start="0" data-duration="11.93">2</div>
-    <div id="programacao-peq" class="pequena clip" data-start="0" data-duration="11.93" data-var-text="programacao-peq">Marca os DJs e vê</div>
-    <div id="programacao-gr" class="grande clip" data-start="0" data-duration="11.93" data-var-text="programacao-gr">QUEM TOCA AGORA</div>
-    <div id="programacao-fx" class="faixa clip" data-start="0" data-duration="11.93"></div>
+  <div class="topo" id="programacao-topo">
+    <div id="programacao-num" class="num clip" data-start="0" data-duration="12.0">2</div>
+    <div id="programacao-peq" class="pequena clip" data-start="0" data-duration="12.0" data-var-text="programacao-peq">Marca os DJs e vê</div>
+    <div id="programacao-gr" class="grande clip" data-start="0" data-duration="12.0" data-var-text="programacao-gr">QUEM TOCA AGORA</div>
+    <div id="programacao-fx" class="faixa clip" data-start="0" data-duration="12.0"></div>
   </div>
   <div id="programacao-cel" class="cel"><div class="tela">
-    <video id="programacao-vid" class="clip" data-start="0" data-duration="11.93" src="assets/programacao.mp4" muted playsinline></video>
+    <video id="programacao-vid" class="clip" data-start="0" data-duration="12.0" src="assets/programacao.mp4" muted playsinline></video>
   </div></div>
-  <div id="programacao-nota" class="nota clip" data-start="0" data-duration="11.93">Exemplo: FestOff montado com a UP 19</div>
+  <div id="programacao-nota" class="nota clip" data-start="0" data-duration="12.0">Exemplo: FestOff montado com a UP 19</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
+const ZI = 1.1, ZO = 10.55;
 tl.fromTo("#programacao-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
 tl.fromTo("#programacao-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
 tl.fromTo("#programacao-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#programacao-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#programacao-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 tl.fromTo("#programacao-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+// entra na tela do celular (tela cheia) e depois volta para o celular
+tl.fromTo("#programacao-cel", { scale: 1, y: 0 }, { scale: 1.97, y: -315, duration: 0.6, ease: "power2.inOut" }, ZI);
+tl.fromTo(["#programacao-topo", "#programacao-nota"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, ZI);
+tl.fromTo("#programacao-cel", { scale: 1.97, y: -315 }, { scale: 1, y: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, ZO);
+tl.fromTo(["#programacao-topo", "#programacao-nota"], { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false }, ZO + 0.3);
 window.__timelines["programacao"] = tl;
 </script>
 </template>

@@ -14,25 +14,31 @@
 </style>
 <div id="root" data-composition-id="chegar" data-width="1080" data-height="1920">
   <div class="fundo"></div>
-  <div class="topo">
-    <div id="chegar-num" class="num clip" data-start="0" data-duration="8.6">4</div>
-    <div id="chegar-peq" class="pequena clip" data-start="0" data-duration="8.6" data-var-text="chegar-peq">O caminho certo até a festa</div>
-    <div id="chegar-gr" class="grande clip" data-start="0" data-duration="8.6" data-var-text="chegar-gr">COMO CHEGAR</div>
-    <div id="chegar-fx" class="faixa clip" data-start="0" data-duration="8.6"></div>
+  <div class="topo" id="chegar-topo">
+    <div id="chegar-num" class="num clip" data-start="0" data-duration="8.63">4</div>
+    <div id="chegar-peq" class="pequena clip" data-start="0" data-duration="8.63" data-var-text="chegar-peq">O caminho certo até a festa</div>
+    <div id="chegar-gr" class="grande clip" data-start="0" data-duration="8.63" data-var-text="chegar-gr">COMO CHEGAR</div>
+    <div id="chegar-fx" class="faixa clip" data-start="0" data-duration="8.63"></div>
   </div>
   <div id="chegar-cel" class="cel"><div class="tela">
-    <video id="chegar-vid" class="clip" data-start="0" data-duration="8.6" src="assets/chegar.mp4" muted playsinline></video>
+    <video id="chegar-vid" class="clip" data-start="0" data-duration="8.63" src="assets/chegar.mp4" muted playsinline></video>
   </div></div>
-  <div id="chegar-nota" class="nota clip" data-start="0" data-duration="8.6">Exemplo: FestOff montado com a UP 19</div>
+  <div id="chegar-nota" class="nota clip" data-start="0" data-duration="8.63">Exemplo: FestOff montado com a UP 19</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
+const ZI = 1.1, ZO = 7.18;
 tl.fromTo("#chegar-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
 tl.fromTo("#chegar-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
 tl.fromTo("#chegar-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#chegar-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#chegar-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 tl.fromTo("#chegar-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+// entra na tela do celular (tela cheia) e depois volta para o celular
+tl.fromTo("#chegar-cel", { scale: 1, y: 0 }, { scale: 1.97, y: -315, duration: 0.6, ease: "power2.inOut" }, ZI);
+tl.fromTo(["#chegar-topo", "#chegar-nota"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, ZI);
+tl.fromTo("#chegar-cel", { scale: 1.97, y: -315 }, { scale: 1, y: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, ZO);
+tl.fromTo(["#chegar-topo", "#chegar-nota"], { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false }, ZO + 0.3);
 window.__timelines["chegar"] = tl;
 </script>
 </template>

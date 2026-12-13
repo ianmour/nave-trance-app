@@ -14,25 +14,31 @@
 </style>
 <div id="root" data-composition-id="baixar" data-width="1080" data-height="1920">
   <div class="fundo"></div>
-  <div class="topo">
-    <div id="baixar-num" class="num clip" data-start="0" data-duration="7.93">1</div>
-    <div id="baixar-peq" class="pequena clip" data-start="0" data-duration="7.93" data-var-text="baixar-peq">Abre pelo link ou pelo código</div>
-    <div id="baixar-gr" class="grande clip" data-start="0" data-duration="7.93" data-var-text="baixar-gr">BAIXA UMA VEZ</div>
-    <div id="baixar-fx" class="faixa clip" data-start="0" data-duration="7.93"></div>
+  <div class="topo" id="baixar-topo">
+    <div id="baixar-num" class="num clip" data-start="0" data-duration="8.0">1</div>
+    <div id="baixar-peq" class="pequena clip" data-start="0" data-duration="8.0" data-var-text="baixar-peq">Abre pelo link ou pelo código</div>
+    <div id="baixar-gr" class="grande clip" data-start="0" data-duration="8.0" data-var-text="baixar-gr">BAIXA UMA VEZ</div>
+    <div id="baixar-fx" class="faixa clip" data-start="0" data-duration="8.0"></div>
   </div>
   <div id="baixar-cel" class="cel"><div class="tela">
-    <video id="baixar-vid" class="clip" data-start="0" data-duration="7.93" src="assets/baixar.mp4" muted playsinline></video>
+    <video id="baixar-vid" class="clip" data-start="0" data-duration="8.0" src="assets/baixar.mp4" muted playsinline></video>
   </div></div>
-  <div id="baixar-nota" class="nota clip" data-start="0" data-duration="7.93">Com a cara da Samsara Leave</div>
+  <div id="baixar-nota" class="nota clip" data-start="0" data-duration="8.0">Com a cara da Samsara Leave</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
+const ZI = 1.1, ZO = 6.55;
 tl.fromTo("#baixar-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
 tl.fromTo("#baixar-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
 tl.fromTo("#baixar-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#baixar-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#baixar-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 tl.fromTo("#baixar-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+// entra na tela do celular (tela cheia) e depois volta para o celular
+tl.fromTo("#baixar-cel", { scale: 1, y: 0 }, { scale: 1.97, y: -315, duration: 0.6, ease: "power2.inOut" }, ZI);
+tl.fromTo(["#baixar-topo", "#baixar-nota"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, ZI);
+tl.fromTo("#baixar-cel", { scale: 1.97, y: -315 }, { scale: 1, y: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, ZO);
+tl.fromTo(["#baixar-topo", "#baixar-nota"], { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false }, ZO + 0.3);
 window.__timelines["baixar"] = tl;
 </script>
 </template>

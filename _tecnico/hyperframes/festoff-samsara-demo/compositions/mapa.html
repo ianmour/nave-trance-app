@@ -14,25 +14,31 @@
 </style>
 <div id="root" data-composition-id="mapa" data-width="1080" data-height="1920">
   <div class="fundo"></div>
-  <div class="topo">
-    <div id="mapa-num" class="num clip" data-start="0" data-duration="11.33">3</div>
-    <div id="mapa-peq" class="pequena clip" data-start="0" data-duration="11.33" data-var-text="mapa-peq">GPS funcionando sem internet</div>
-    <div id="mapa-gr" class="grande clip" data-start="0" data-duration="11.33" data-var-text="mapa-gr">NINGUÉM SE PERDE</div>
-    <div id="mapa-fx" class="faixa clip" data-start="0" data-duration="11.33"></div>
+  <div class="topo" id="mapa-topo">
+    <div id="mapa-num" class="num clip" data-start="0" data-duration="11.4">3</div>
+    <div id="mapa-peq" class="pequena clip" data-start="0" data-duration="11.4" data-var-text="mapa-peq">GPS funcionando sem internet</div>
+    <div id="mapa-gr" class="grande clip" data-start="0" data-duration="11.4" data-var-text="mapa-gr">NINGUÉM SE PERDE</div>
+    <div id="mapa-fx" class="faixa clip" data-start="0" data-duration="11.4"></div>
   </div>
   <div id="mapa-cel" class="cel"><div class="tela">
-    <video id="mapa-vid" class="clip" data-start="0" data-duration="11.33" src="assets/mapa.mp4" muted playsinline></video>
+    <video id="mapa-vid" class="clip" data-start="0" data-duration="11.4" src="assets/mapa.mp4" muted playsinline></video>
   </div></div>
-  <div id="mapa-nota" class="nota clip" data-start="0" data-duration="11.33">Exemplo: FestOff montado com a UP 19</div>
+  <div id="mapa-nota" class="nota clip" data-start="0" data-duration="11.4">Exemplo: FestOff montado com a UP 19</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
+const ZI = 1.1, ZO = 9.95;
 tl.fromTo("#mapa-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
 tl.fromTo("#mapa-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
 tl.fromTo("#mapa-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#mapa-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#mapa-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 tl.fromTo("#mapa-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+// entra na tela do celular (tela cheia) e depois volta para o celular
+tl.fromTo("#mapa-cel", { scale: 1, y: 0 }, { scale: 1.97, y: -315, duration: 0.6, ease: "power2.inOut" }, ZI);
+tl.fromTo(["#mapa-topo", "#mapa-nota"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, ZI);
+tl.fromTo("#mapa-cel", { scale: 1.97, y: -315 }, { scale: 1, y: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, ZO);
+tl.fromTo(["#mapa-topo", "#mapa-nota"], { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false }, ZO + 0.3);
 window.__timelines["mapa"] = tl;
 </script>
 </template>

@@ -1,0 +1,1 @@
+- Moodboard v7: igual ao v6, com o fundo de trás preto (#0E0B1C). Arquivo: moodboard/festoff-marca-v7-preto.png

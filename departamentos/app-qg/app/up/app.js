@@ -333,7 +333,7 @@
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.nomeCompleto || 'Universo Paralello 19') + ' · trocar ▾</small></span></button></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + (TEM_ONIBUS ? '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button>' : '') + '</div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
-    h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
+    h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
     var pm = proximaMare(agora); if (pm && pm.t - agora < 36 * 3600000) h += '<div class="mare-mini">🌊 Próxima maré: <b>' + (pm.alta ? 'cheia' : 'seca') + ' às ' + hhmm(pm.t) + '</b> · ' + mFmt(pm.h) + '</div>';

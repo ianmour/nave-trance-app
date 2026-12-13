@@ -2,11 +2,12 @@
 (function () {
   'use strict';
   var U = window.UP;
-  var CHAVE = 'up19-dados', CHAVE_MAPA = 'up19-mapa-img', DUR = 90;
+  var CHAVE = U.chave || 'up19-dados', CHAVE_MAPA = U.chaveMapa || 'up19-mapa-img', DUR = 90;
 
   /* ---------- guardar ---------- */
   function ler(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) { aviso('Memória cheia: não consegui salvar'); } }
+  if (U.tema) { var rs = document.documentElement.style; Object.keys(U.tema).forEach(function (k) { rs.setProperty('--' + k, U.tema[k]); }); }
   var D = ler(CHAVE), primeiraVez = !D;
   D = D || {};
   D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
@@ -17,6 +18,7 @@
   gravar();
 
   function ITENS() {
+    if (U.itens) return U.itens.map(function (t) { return { t: t, ok: false }; });
     return ['Ingresso / pulseira', 'Documento com foto', 'Cartão e um pouco de dinheiro', 'Celular e carregador', 'Power bank carregado', 'Barraca',
       'Saco de dormir ou colchonete', 'Lanterna de cabeça', 'Protetor solar', 'Repelente', 'Boné ou chapéu', 'Óculos de sol', 'Garrafa de água',
       'Roupas leves', 'Casaco leve para a madrugada', 'Capa de chuva', 'Chinelo', 'Tênis confortável', 'Toalha', 'Escova, pasta e itens de banho',
@@ -24,6 +26,7 @@
       'Pochete', 'Espaço livre no celular para os vídeos'].map(function (t) { return { t: t, ok: false }; });
   }
   function VIDEOS() {
+    if (U.videos) return U.videos.map(function (t) { return { t: t, ok: false, sub: false }; });
     return ['Saída: ônibus da excursão de madrugada', 'Chegada em Pratigi e montando a barraca', 'Tour rápido pelos palcos', 'Pôr do sol no Main Floor',
       'Rotina do dia: comida, praia, descanso', 'Trecho de um set favorito (público e luzes)', 'Virada do ano', 'Despedida e volta'].map(function (t) { return { t: t, ok: false, sub: false }; });
   }
@@ -55,7 +58,8 @@
   }
   var tAviso; function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
   function novoId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  var VOLTA = dataISO(U.viagem[1].quando), IDA = dataISO(U.viagem[0].quando), INICIO = dataISO(U.inicio);
+  var INICIO = dataISO(U.inicio), FIM = U.fim ? data(U.fim, '23:59') : null, TEM_ONIBUS = U.viagem.length > 1;
+  var VOLTA = TEM_ONIBUS ? dataISO(U.viagem[1].quando) : (FIM || new Date(INICIO.getTime() + 86400000)), IDA = TEM_ONIBUS ? dataISO(U.viagem[0].quando) : INICIO;
 
   /* ---------- ícones (desenho próprio, traço arredondado) ---------- */
   var IC = {
@@ -190,13 +194,13 @@
   var T = {};
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
-    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>Universo Paralello 19 · trocar ▾</small></span></button></div>' +
-      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button><button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button></div></div>';
-    var sub = agora < INICIO ? '27/12 a 04/01 · faltam ' + falta(INICIO - agora) : agora < VOLTA ? 'Você está no festival · ônibus da volta em ' + falta(VOLTA - agora) : 'Até a próxima!';
+    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.nomeCompleto || 'Universo Paralello 19') + ' · trocar ▾</small></span></button></div>' +
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + (TEM_ONIBUS ? '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button>' : '') + '</div></div>';
+    var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + falta(INICIO - agora) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + falta(VOLTA - agora) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
-    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em Pratigi' : 'no 1º dia, em Pratigi') + '</small></div>';
-    var slides = [[U.fotos[1], 'Praia de Pratigi', 'A festa te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
+    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
+    var slides = U.slides ? U.slides.map(function (s) { return [U.fotos[s[0]], s[1], s[2], s[3].replace('{meus}', meus.length + ' DJ(s) marcados na sua lista')]; }) : [[U.fotos[1], 'Praia de Pratigi', 'A festa te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
       [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
     h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
@@ -207,7 +211,7 @@
       return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
     }).join('') + '</div>';
     var volta = VOLTA - agora;
-    h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
+    if (TEM_ONIBUS) h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
       '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + falta(IDA - agora) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
     h += '<div class="secao"><h2>Clima do festival</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
     return h;
@@ -317,7 +321,7 @@
     var info = (comFoto ? esc(p.nome) + ' · ' : '') + (d.sub ? esc(d.sub) + ' · ' : '') + horaTxt(d);
     var qm = quemMarcou(d.id); if (qm.length) info += '<br><span class="tag verde">👥 ' + (D.meus[d.id] ? 'junto com ' : '') + esc(qm.join(', ')) + '</span>';
     if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
-    if (d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
+    if (TEM_ONIBUS && d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
     return '<div class="' + cls + '">' + (comFoto ? '<img class="foto" src="' + p.foto + '" alt="">' : '') + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
       '<button class="estrela' + (on ? ' on' : '') + '" data-marcar="' + d.id + '" aria-label="' + (on ? 'Tirar da' : 'Pôr na') + ' minha lista">' + ic('estrela') + '</button></div>';
   }
@@ -343,11 +347,11 @@
     return '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotoCamping + '" alt=""><div class="txt"><b>O que levar</b><span>Marque quando estiver na mochila</span></div></div>' + listaChecavel('itens', 'na mochila');
   };
   T.videos = function () {
-    return '<div class="slide" style="height:170px;margin-bottom:14px"><img src="' + U.fotos[2] + '" alt=""><div class="txt"><b>Diário da UP</b><span>O que gravar para o Instagram</span></div></div>' +
+    return '<div class="slide" style="height:170px;margin-bottom:14px"><img src="' + U.fotos[2] + '" alt=""><div class="txt"><b>' + esc(U.diario || 'Diário da UP') + '</b><span>O que gravar para o Instagram</span></div></div>' +
       '<button class="btn largo laranja" data-acao="marcar-take" style="height:58px;font-size:16px;margin-bottom:8px">' + ic('camera') + 'Marcar take agora</button>' +
       (D.takes.length ? '<div class="secao" style="margin-top:14px"><h2>Takes marcados · ' + D.takes.length + '</h2><button data-acao="copiar-takes">Mandar pro Claude</button></div><div class="lista" style="margin-bottom:16px">' + D.takes.slice().reverse().map(function (k) { var d = new Date(k.t);
         return '<div class="item"><span class="redondo" style="flex:none;font-size:18px">' + ['', '🙂', '🔥', '🤯'][k.nota] + '</span><div class="corpo"><div class="nome" style="font-weight:500">' + esc(k.frase || 'Take sem descrição') + '</div><div class="info">' + diaCurto(isoDia(d)) + ' · ' + hhmm(d) + ' · ' + esc(nomeLugar(k.palco)) + (k.dj ? ' · ' + esc(k.dj) : '') + '</div></div><button class="apagar" data-tirar-take="' + k.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>' : '') +
-      '<a class="btn largo" href="' + U.drive + '" target="_blank" rel="noopener" style="margin-bottom:10px">' + ic('drive') + 'Abrir pasta "Takes para o Claude"</a>' +
+      (U.drive ? '<a class="btn largo" href="' + U.drive + '" target="_blank" rel="noopener" style="margin-bottom:10px">' + ic('drive') + 'Abrir pasta "Takes para o Claude"</a>' : '') +
       '<p class="dica"><b>Marcar take:</b> logo depois de gravar, toque no botão laranja. O app guarda a hora, o palco e quem está tocando. Quando subir os clipes, toque em "Mandar pro Claude" e cole na conversa: fica mais fácil achar os melhores momentos e escrever a legenda.<br><b>Drive:</b> precisa de sinal. Suba clipes curtos (até 1 min cada).</p>' +
       listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
   };
@@ -372,7 +376,7 @@
     return { nascer: calc(true), por: calc(false) };
   }
 
-  var LAT = -13.714, LON = -38.993; // Pratigi (coordenadas do site oficial)
+  var LAT = U.coords ? U.coords.lat : -13.714, LON = U.coords ? U.coords.lon : -38.993; // Pratigi (coordenadas do site oficial)
   function solDe(isoD) { var p = isoD.split('-'); return solDoDia(+p[0], +p[1], +p[2], LAT, LON); }
   function diaSeguinte(isoD) { var d = data(isoD, '12:00'); d.setDate(d.getDate() + 1); return isoDia(d); }
 
@@ -392,7 +396,7 @@
   function reais(v) { return 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
   function numero(t) { t = String(t || '').replace(/[^\d,.]/g, ''); if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.'); var n = parseFloat(t); return isNaN(n) ? 0 : n; }
   T.gastos = function () {
-    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? 10 : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), ajuste = D.ajustes.reduce(function (a, c) { return a + c.v; }, 0), saldo = carregado - taxa - gasto + ajuste;
+    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), ajuste = D.ajustes.reduce(function (a, c) { return a + c.v; }, 0), saldo = carregado - taxa - gasto + ajuste;
     var ultAj = D.ajustes.length ? D.ajustes[D.ajustes.length - 1] : null;
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Controle da pulseira cashless (anotado por você)</p></div></div>';
     h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">' + (ultAj ? 'Conferido por você ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou <b>' + reais(gasto) + '</b>' + (carregado ? ' · carregou ' + reais(carregado) : '') + '</div>' +
@@ -429,7 +433,7 @@
   }
   function saldoAtual() { var c = D.cargas.reduce(function (a, x) { return a + x.v; }, 0), tx = D.cargas.length ? 10 : 0, g = D.gastos.reduce(function (a, x) { return a + x.v; }, 0), aj = D.ajustes.reduce(function (a, x) { return a + x.v; }, 0); return c - tx - g + aj; }
   function folhaCarga() {
-    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?' + (D.cargas.length ? '' : ' (Na 1ª carga, a taxa de R$ 10 é descontada automaticamente.)') + '</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label><button class="btn largo" data-acao="salvar-carga">Salvar</button>');
+    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?' + (D.cargas.length || U.taxaCashless === 0 ? '' : ' (Na 1ª carga, a taxa de R$ 10 é descontada automaticamente.)') + '</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label><button class="btn largo" data-acao="salvar-carga">Salvar</button>');
     setTimeout(function () { var el = $('#valor-carga'); if (el) el.focus(); }, 250);
   }
 

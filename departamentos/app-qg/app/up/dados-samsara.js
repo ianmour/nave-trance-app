@@ -1,0 +1,44 @@
+// Pacote do festival SAMSARA LEAVE (Alagoas · 16 e 17/01/2027 · after oficial do Universo Paralello, segundo o Instagram @samsaraleave). PROVISÓRIO: montado antes da conversa com a organização.
+// Falta confirmar com eles: horário, local exato, palcos, line-up, mapa, logo, cores e fotos. As imagens são artes provisórias.
+window.UP = {
+  versao: '0.1',
+  chave: 'festoff-samsara-dados', chaveMapa: 'festoff-samsara-mapa',
+  festival: 'Samsara Leave', nomeCompleto: 'Samsara Leave', edicao: 'after',
+  local: 'Alagoas · local a confirmar', cidade: 'Alagoas', periodo: '16 e 17/01',
+  coords: { lat: -9.6498, lon: -35.7089 }, // Maceió, provisório (trocar pelo local da festa)
+  inicio: '2027-01-16T16:00', fim: '2027-01-18', // horário a confirmar
+  dias: ['2027-01-16', '2027-01-17'],
+  viagem: [], drive: '', diario: 'Diário do rolê', taxaCashless: 0,
+  tema: { arco: 'linear-gradient(90deg,#1B3A8C,#1FA6C9,#7ED9B4,#F08A2B)', mar: '#1FA6C9', laranja: '#F08A2B', roxo: '#6E5BC9', amarelo: '#F6B932' },
+  slides: [[0, 'Samsara Leave', 'A festa te espera', '{meus}'], [1, 'After oficial', 'Dois dias de pista em Alagoas', 'Programação em "Meu dia"'],
+    [2, 'Madrugada', 'Luzes até o amanhecer', 'Seus amigos em "Amigos"'], [3, 'Amanhecer', 'Fica até o sol nascer', 'Lembretes na sua agenda']],
+  mapa: { img: 'samsara/mapa-em-breve.jpg', credito: 'Mapa oficial em breve', geo: null },
+  palcos: [
+    { id: 'pista', nome: 'Pista principal', estilo: 'Psytrance', cor: '#1FA6C9', foto: 'samsara/capa-larga.jpg', x: 50, y: 45, confirmar: true,
+      sobre: 'Os palcos, os horários e o line-up entram aqui assim que a organização confirmar.' }
+  ],
+  marcos: [],
+  guia: [
+    { titulo: 'Entrada e ingresso', icone: 'ingresso', itens: [
+      'Deixe o ingresso salvo no celular (print ou PDF) antes de sair de casa: o sinal pode falhar na entrada.',
+      'Leve documento com foto (físico ou digital).'] },
+    { titulo: 'Água e saúde', icone: 'saude', itens: [
+      'Beba água várias vezes durante a noite, mesmo sem sede.',
+      'Se alguém passar mal, procure a equipe de saúde ou a produção. Detalhes da organização em breve.'] },
+    { titulo: 'Volta pra casa', icone: 'onibus', itens: [
+      'Combine com o grupo um ponto de encontro e a hora de ir embora.',
+      'Planeje a volta antes de sair: carona, aplicativo ou táxi. Na saída, o sinal costuma ficar congestionado.'] },
+    { titulo: 'Informações da organização', icone: 'ajuda', itens: [
+      'Horários, regras e serviços do festival entram aqui assim que a organização enviar.'] }
+  ],
+  fotos: ['samsara/capa.jpg', 'samsara/f2.jpg', 'samsara/f3.jpg', 'samsara/f4.jpg', 'samsara/f5.jpg', 'samsara/f6.jpg', 'samsara/f7.jpg', 'samsara/f8.jpg'],
+  fotoCamping: 'samsara/f8.jpg',
+  itens: ['Ingresso no celular', 'Documento com foto', 'Cartão e um pouco de dinheiro', 'Celular carregado', 'Power bank', 'Garrafa de água',
+    'Protetor de ouvido', 'Casaco leve para a madrugada', 'Tênis confortável', 'Remédios pessoais', 'Combinar a volta para casa'],
+  videos: ['Chegada e entrada', 'Primeira pista da noite', 'Trecho de um set favorito (público e luzes)', 'Amanhecer na pista', 'Despedida'],
+  // Line-up parcial visto no Instagram (13/12). Horários ainda não saíram.
+  djs: [
+    { id: 'luna', nome: 'Luna', palco: 'pista' },
+    { id: 'durs-who-knows', nome: 'Durs b2b Who Knows', palco: 'pista' }
+  ]
+};

@@ -15,15 +15,15 @@
 <div id="root" data-composition-id="gastos" data-width="1080" data-height="1920">
   <div class="fundo"></div>
   <div class="topo">
-    <div id="gastos-num" class="num clip" data-start="0" data-duration="6.87">6</div>
-    <div id="gastos-peq" class="pequena clip" data-start="0" data-duration="6.87" data-var-text="gastos-peq">Controla o saldo da pulseira</div>
-    <div id="gastos-gr" class="grande clip" data-start="0" data-duration="6.87" data-var-text="gastos-gr">GASTOS</div>
-    <div id="gastos-fx" class="faixa clip" data-start="0" data-duration="6.87"></div>
+    <div id="gastos-num" class="num clip" data-start="0" data-duration="6.93">6</div>
+    <div id="gastos-peq" class="pequena clip" data-start="0" data-duration="6.93" data-var-text="gastos-peq">Controla o saldo da pulseira</div>
+    <div id="gastos-gr" class="grande clip" data-start="0" data-duration="6.93" data-var-text="gastos-gr">GASTOS</div>
+    <div id="gastos-fx" class="faixa clip" data-start="0" data-duration="6.93"></div>
   </div>
   <div id="gastos-cel" class="cel"><div class="tela">
-    <video id="gastos-vid" class="clip" data-start="0" data-duration="6.87" src="assets/gastos.mp4" muted playsinline></video>
+    <video id="gastos-vid" class="clip" data-start="0" data-duration="6.93" src="assets/gastos.mp4" muted playsinline></video>
   </div></div>
-  
+  <div id="gastos-nota" class="nota clip" data-start="0" data-duration="6.93">Exemplo: FestOff montado com a UP 19</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
@@ -32,7 +32,7 @@ tl.fromTo("#gastos-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.
 tl.fromTo("#gastos-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
 tl.fromTo("#gastos-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
 tl.fromTo("#gastos-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
-
+tl.fromTo("#gastos-nota", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
 window.__timelines["gastos"] = tl;
 </script>
 </template>

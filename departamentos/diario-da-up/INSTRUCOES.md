@@ -155,3 +155,8 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Modo noite automático depois do pôr do sol (botão ☾/☀︎ força dia ou noite). Palco pisca na cor dele quando um DJ marcado está tocando. Ponto azul com seta de direção e círculo de precisão; fora do festival o ponto aparece no mapa da região.
 - "Como chegar" (vídeo do @naoatupi + página do festival): evitar o atalho do Waze por Gandu/BA-250 (~40 km de terra); de Salvador: Entroncamento de Valença → BA-542 → BA-001 → trevo de Pratigi (~90 km); do sul: Travessão → Camamu → BA-001 → trevo (~95 km). Linhas tiradas das estradas do OpenStreetMap. Botão para o Google Maps quando houver sinal.
 - Para outro festival: gerar `mundo/<id>/` com scratch `mapa2/recortar.mjs` e pôr `mundo:` e `comoChegar:` no arquivo de dados.
+
+## 13/12 · Ajustes no mapa (versão 2.6, cache up19-v29)
+- Bibliotecas do mapa (MapLibre, PMTiles, Protomaps basemaps) guardadas em `departamentos/app-qg/ferramentas-mapa/` (autorizado pela pessoa). Ver LEIAME.md.
+- Foto aérea com bordas que somem no mapa (`fotos/mapa-up18-suave.webp`) e aparecendo só de perto (zoom 13,6 → 15).
+- Como chegar: SEM desenhar o atalho no mapa (a pessoa achou que incentiva). Aviso "⛔ NÃO vá por Gandu… confira a rota antes de sair". Tirada a frase atribuída ao festival (o vídeo é do @naoatupi, não do festival).

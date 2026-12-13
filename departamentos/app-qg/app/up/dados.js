@@ -1,7 +1,7 @@
 // Dados fixos do app da UP. É AQUI que o Claude atualiza palcos, DJs, horários e o mapa.
 // O que cada pessoa marca no celular (meus DJs, horários digitados, itens, vídeos, GPS) fica só no aparelho dela.
 window.UP = {
-  versao: '2.6',
+  versao: '2.7',
   festival: 'Universo Paralello',
   edicao: '19ª edição',
   local: 'Praia de Pratigi · Ituberá, BA',

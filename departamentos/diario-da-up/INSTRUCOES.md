@@ -166,3 +166,6 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 
 ## 13/12 · Atualização automática (cache up19-v31)
 - No iPhone, abrir pelo ícone só "acorda" o app e ele não procurava versão nova. Agora: ao abrir/voltar para o app ele procura atualização; quando chega, recarrega sozinho (se a pessoa não estiver digitando). O service worker baixa sempre a cópia nova (cache: reload).
+
+## 14/12 · Contagem de dias (versão 2.7, cache up19-v32)
+- Contagens ("faltam…", ônibus, próximo set) se atualizam sozinhas a cada 15 s e ao voltar para o app. Tela de festivais redesenha ao voltar para o app e a cada 5 min. Dias contados por calendário (hoje / amanhã / em N dias), igual nas duas telas.

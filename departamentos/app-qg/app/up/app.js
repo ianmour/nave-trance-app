@@ -41,6 +41,9 @@
   function diaCurto(dia) { var d = data(dia, '12:00'); return SEM[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function isoDia(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  // Contagem que se atualiza sozinha na tela (sem redesenhar tudo)
+  function conta(alvo) { var t = +alvo; return '<span data-falta="' + t + '">' + falta(t - Date.now()) + '</span>'; }
+  function tic() { var vira = false; [].forEach.call(document.querySelectorAll('[data-falta]'), function (e) { var r = +e.dataset.falta - Date.now(); if (r <= 0) vira = true; var tx = falta(r); if (e.textContent !== tx) e.textContent = tx; }); return vira; }
   function falta(ms) {
     var m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
     if (d > 0) return d + (d > 1 ? ' dias ' : ' dia ') + h + 'h';
@@ -329,7 +332,7 @@
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.nomeCompleto || 'Universo Paralello 19') + ' · trocar ▾</small></span></button></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + (TEM_ONIBUS ? '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button>' : '') + '</div></div>';
-    var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + falta(INICIO - agora) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + falta(VOLTA - agora) : 'Você está no festival · aproveita!') : 'Até a próxima!';
+    var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro<br><span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
@@ -346,14 +349,14 @@
     }).join('') + '</div>';
     var volta = VOLTA - agora;
     if (TEM_ONIBUS) h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
-      '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + falta(IDA - agora) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
+      '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + conta(IDA) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
     h += '<div class="secao"><h2>Clima do festival</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
     return h;
   };
   function cartaoProximo(pr) {
     var agora = new Date();
     if (pr.tocando.length) { var d = pr.tocando[0], p = palco(d.palco); return '<div class="escuro agora"><div class="linha"><img class="miniatura" src="' + p.foto + '" alt=""><div><div class="rot">TOCANDO AGORA · ' + esc(p.nome.toUpperCase()) + '</div><h3>' + esc(d.nome) + '</h3><div class="conta">até <b>' + hhmm(d.fimData) + '</b></div></div></div><div class="acoes"><button class="btn branco" data-rota="' + d.palco + '">' + ic('pin') + 'Como chegar</button></div></div>'; }
-    if (pr.prox) { var d2 = pr.prox, p2 = palco(d2.palco); return '<div class="escuro"><div class="linha"><img class="miniatura" src="' + p2.foto + '" alt=""><div><div class="rot">PRÓXIMO SET · ' + esc(p2.nome.toUpperCase()) + '</div><h3>' + esc(d2.nome) + '</h3><div class="conta">começa em <b>' + falta(d2.comeco - agora) + '</b> · ' + diaCurto(isoDia(d2.comeco)) + ' ' + hhmm(d2.comeco) + '</div></div></div><div class="acoes"><button class="btn" data-rota="' + d2.palco + '">' + ic('pin') + 'Como chegar</button><button class="btn claro" data-palco="' + d2.palco + '">Ver palco</button></div></div>'; }
+    if (pr.prox) { var d2 = pr.prox, p2 = palco(d2.palco); return '<div class="escuro"><div class="linha"><img class="miniatura" src="' + p2.foto + '" alt=""><div><div class="rot">PRÓXIMO SET · ' + esc(p2.nome.toUpperCase()) + '</div><h3>' + esc(d2.nome) + '</h3><div class="conta">começa em <b>' + conta(d2.comeco) + '</b> · ' + diaCurto(isoDia(d2.comeco)) + ' ' + hhmm(d2.comeco) + '</div></div></div><div class="acoes"><button class="btn" data-rota="' + d2.palco + '">' + ic('pin') + 'Como chegar</button><button class="btn claro" data-palco="' + d2.palco + '">Ver palco</button></div></div>'; }
     var n = meusDJs().length;
     return '<div class="escuro"><div class="rot">PRÓXIMO SET</div><h3>' + (n ? 'Horários ainda não saíram' : 'Marque seus DJs') + '</h3><div class="conta">' + (n ? n + ' DJ(s) na sua lista esperando horário. Toque no DJ para colocar a hora.' : 'Abra um palco e toque na estrela.') + '</div><div class="acoes"><button class="btn" data-aba-ir="prog">Ver meu dia</button></div></div>';
   }
@@ -842,7 +845,7 @@
     abrirFolha('<h2>Viagem</h2>' + U.viagem.map(function (v) {
       var q = dataISO(v.quando);
       return '<div class="item" style="margin-bottom:10px"><span class="redondo" style="flex:none">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(v.titulo) + ' · ' + diaCurto(isoDia(q)) + ' ' + hhmm(q) + '</div><div class="info">' +
-        (q > agora ? 'faltam ' + falta(q - agora) : 'já foi') + ' · alarmes ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</div></div></div>';
+        (q > agora ? 'faltam ' + conta(q) : 'já foi') + ' · alarmes ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</div></div></div>';
     }).join('') +
       '<p class="dica"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b> com esses alarmes. Antes de viajar, abra o app Google Agenda uma vez e veja se as notificações estão ligadas.</p>' +
       '<h2 style="margin-top:18px">Instalar no celular</h2>' + (instalar ? '<button class="btn largo" data-acao="instalar" style="margin-bottom:10px">Instalar o app agora</button>' : '') +
@@ -1085,6 +1088,8 @@
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
+  setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
+  window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.

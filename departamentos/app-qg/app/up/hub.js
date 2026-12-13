@@ -14,7 +14,8 @@
   function fest(id) { for (var i = 0; i < F.length; i++) if (F[i].id === id || (F[i].codigo || '').toUpperCase() === String(id).toUpperCase()) return F[i]; return null; }
   function acabou(f) { return new Date() > dt(f.fim, 23); }
   function agora(f) { var n = new Date(); return n >= dt(f.inicio) && !acabou(f); }
-  function diasAte(f) { return Math.max(0, Math.floor((dt(f.inicio) - new Date()) / 86400000)); }
+  function diasAte(f) { var n = new Date(), hoje = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.max(0, Math.round((dt(f.inicio) - hoje) / 86400000)); } // dias de calendário
+  function quando(f) { var d = diasAte(f); return d === 0 ? 'hoje' : d === 1 ? 'amanhã' : 'em ' + d + ' dias'; }
   function diaN(f) { return Math.floor((new Date() - dt(f.inicio)) / 86400000) + 1; }
   function dm(s) { var p = s.split('-'); return p[2] + '/' + p[1]; }
   function tem(id) { return H.meus.indexOf(id) >= 0; }
@@ -25,7 +26,7 @@
   function esconder() { raiz.hidden = true; raiz.innerHTML = ''; document.body.classList.remove('com-hub'); }
 
   function cartao(f) {
-    var tag = agora(f) ? 'acontecendo' : acabou(f) ? 'já foi' : diasAte(f) <= 60 ? 'em ' + diasAte(f) + ' dias' : dm(f.inicio);
+    var tag = agora(f) ? 'acontecendo' : acabou(f) ? 'já foi' : diasAte(f) <= 60 ? quando(f) : dm(f.inicio);
     return '<button class="hub-fc" data-hub-fest="' + f.id + '"><img src="' + f.capa + '" alt=""><span class="tag">' + tag + '</span><span class="o"><b>' + esc(f.nome) + '</b><small>' + dm(f.inicio) + ' a ' + dm(f.fim) + ' · ' + esc(f.local.split('·').pop().trim()) + '</small></span></button>';
   }
   function escolher() {
@@ -52,7 +53,7 @@
     var fs = H.meus.map(fest).filter(Boolean), ativos = fs.filter(function (f) { return !acabou(f); }).sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; }), velhos = fs.filter(acabou);
     function linha(f, cls, pill, sub) { return '<button class="hub-my ' + cls + '" data-hub="entrar" data-id="' + f.id + '"><img src="' + f.capa + '" alt=""><span>' + (pill ? '<i class="pill">' + pill + '</i>' : '') + '<b>' + esc(f.nome) + '</b><small>' + sub + '</small></span></button>'; }
     mostrar(LOGO.replace('FestOff</b>', 'Meus festivais</b>') + '<div style="height:14px"></div>' +
-      ativos.map(function (f) { return agora(f) ? linha(f, 'agora', 'AGORA', 'dia ' + diaN(f) + ' de ' + f.dias + ' · toque para entrar') : linha(f, '', '', 'começa em ' + diasAte(f) + (diasAte(f) === 1 ? ' dia' : ' dias') + ' · já baixado'); }).join('') +
+      ativos.map(function (f) { return agora(f) ? linha(f, 'agora', 'AGORA', 'dia ' + diaN(f) + ' de ' + f.dias + ' · toque para entrar') : linha(f, '', '', 'começa ' + quando(f) + ' · já baixado'); }).join('') +
       '<button class="hub-add" data-hub="escolher">+ Adicionar festival</button>' +
       (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : ''), 'meus');
   }
@@ -87,6 +88,11 @@
     [].forEach.call(raiz.querySelectorAll('.hub-fc'), function (c) { var f = fest(c.dataset.hubFest), s = (f.nome + ' ' + f.local + ' ' + f.curto).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); c.hidden = q && s.indexOf(q) < 0; });
   });
   document.addEventListener('click', function (ev) { if (ev.target.closest('[data-acao="festivais"]')) { ev.stopPropagation(); meus(); } }, true);
+
+  // Ao voltar para o app (ou virar o dia), redesenha a tela do hub para a contagem não ficar velha.
+  function refrescar() { if (raiz.hidden) return; var b = document.getElementById('hub-busca'); if (atual === 'escolher' && !(b && b.value)) { var a0 = anterior; escolher(); anterior = a0; } else if (atual === 'meus') { var a1 = anterior; meus(); anterior = a1; } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refrescar(); });
+  window.addEventListener('pageshow', refrescar); window.addEventListener('focus', refrescar); setInterval(refrescar, 5 * 60000);
 
   /* ---------- começar ---------- */
   var m = (location.search + location.hash).match(/[?&#](?:f|festival|codigo)=([\w-]+)/i), link = m && fest(m[1]);

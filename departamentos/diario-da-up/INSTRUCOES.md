@@ -180,3 +180,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 
 ## 13/12 · Prancha da marca (moodboard)
 - `festoff/moodboard/marca.html` → `festoff-marca.png`: mosaico estilo TCC. Centro: mandala que aponta + nome FestOff (Fredoka 700, degradê C1 #C13CFF→#FF5E3A→#FFB703→#00C2A8) + 7 cores. 12 ícones de uso em `festoff/icones/*.svg` (sem sinal, mapa, ingresso, palcos, amigos, pulseira, o que levar, camping, água, line-up, pôr do sol, como chegar). Gerador: `festoff/icones/icones.py` e `moodboard.py`.
+- Ela NÃO gostou da prancha v1 (arco-íris, muitos blocos pequenos). Quer igual ao mosaico do TCC: poucos blocos grandes, paleta contida em tons, desenhos grandes e detalhados VAZANDO do bloco, textura, peça alta no meio. v2: `moodboard/marca-v2.html` → `festoff-marca-v2.png` (roxo/lilás/tinta/sol; caixa de som, pin+mapa, barraca, mochila; mandala vazando; tela do mapa no meio; nome FestOff no bloco escuro). Gerador: `festoff/icones/mood2.py`.

@@ -160,3 +160,6 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - Bibliotecas do mapa (MapLibre, PMTiles, Protomaps basemaps) guardadas em `departamentos/app-qg/ferramentas-mapa/` (autorizado pela pessoa). Ver LEIAME.md.
 - Foto aérea com bordas que somem no mapa (`fotos/mapa-up18-suave.webp`) e aparecendo só de perto (zoom 13,6 → 15).
 - Como chegar: SEM desenhar o atalho no mapa (a pessoa achou que incentiva). Aviso "⛔ NÃO vá por Gandu… confira a rota antes de sair". Tirada a frase atribuída ao festival (o vídeo é do @naoatupi, não do festival).
+
+## 13/12 · Correção (cache up19-v30)
+- Festival escondido (Samsara) passa a aparecer na tela inicial de festivais depois que a pessoa abriu com o código. Antes só aparecia em "Meus festivais".

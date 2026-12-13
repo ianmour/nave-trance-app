@@ -163,3 +163,6 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 
 ## 13/12 · Correção (cache up19-v30)
 - Festival escondido (Samsara) passa a aparecer na tela inicial de festivais depois que a pessoa abriu com o código. Antes só aparecia em "Meus festivais".
+
+## 13/12 · Atualização automática (cache up19-v31)
+- No iPhone, abrir pelo ícone só "acorda" o app e ele não procurava versão nova. Agora: ao abrir/voltar para o app ele procura atualização; quando chega, recarrega sozinho (se a pessoa não estiver digitando). O service worker baixa sempre a cópia nova (cache: reload).

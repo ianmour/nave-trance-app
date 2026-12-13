@@ -1087,6 +1087,19 @@
   D.paginaPalco = null; redesenhar();
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
+  if ('serviceWorker' in navigator) {
+    var ehAtualizacao = false, recarregou = false;
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      reg.addEventListener('updatefound', function () { if (reg.active) ehAtualizacao = true; }); // já tinha versão: é atualização (não a 1ª instalação)
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+      setInterval(function () { reg.update().catch(function () {}); }, 30 * 60000);
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!ehAtualizacao || recarregou) return; recarregou = true;
+      var ocupado = function () { var a = document.activeElement; return (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) || !$('#folha').hidden; };
+      if (!ocupado()) location.reload(); else document.addEventListener('visibilitychange', function () { if (document.hidden) location.reload(); });
+    });
+  }
   setTimeout(guardarMundo, 5000);
 })();

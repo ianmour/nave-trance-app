@@ -1,0 +1,4 @@
+# Netlify DESLIGADO (13/12/2026): o app é publicado pelo GitHub Pages.
+# "ignore = exit 0" faz o Netlify pular toda publicação e parar de gastar créditos.
+[build]
+  ignore = "exit 0"

@@ -177,3 +177,6 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 ## 13/12 · Ícone novo do app (cache up19-v34)
 - ESCOLHA DA PESSOA: o ícone do FestOff passa a ser a **mandala que aponta** (rosa dos ventos), fundo BRANCO, mandala GRANDE (88% do quadrado, como na imagem que ela mandou). Fonte: `festoff/logo/festoff-logo-mandala-aponta-transparente-2048.png`; ícone 1024: `festoff/icone-provisorio/festoff-icone-mandala-aponta-1024.png`. Substitui a mandala simples. Usar ESTA em tudo (prancha, slides, vídeo).
 - Manifest sem "maskable" para o Android não cortar as pontas.
+
+## 13/12 · Prancha da marca (moodboard)
+- `festoff/moodboard/marca.html` → `festoff-marca.png`: mosaico estilo TCC. Centro: mandala que aponta + nome FestOff (Fredoka 700, degradê C1 #C13CFF→#FF5E3A→#FFB703→#00C2A8) + 7 cores. 12 ícones de uso em `festoff/icones/*.svg` (sem sinal, mapa, ingresso, palcos, amigos, pulseira, o que levar, camping, água, line-up, pôr do sol, como chegar). Gerador: `festoff/icones/icones.py` e `moodboard.py`.

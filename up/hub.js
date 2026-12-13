@@ -54,26 +54,8 @@
     mostrar(LOGO.replace('FestOff</b>', 'Meus festivais</b>') + '<div style="height:14px"></div>' +
       ativos.map(function (f) { return agora(f) ? linha(f, 'agora', 'AGORA', 'dia ' + diaN(f) + ' de ' + f.dias + ' · toque para entrar') : linha(f, '', '', 'começa em ' + diasAte(f) + (diasAte(f) === 1 ? ' dia' : ' dias') + ' · já baixado'); }).join('') +
       '<button class="hub-add" data-hub="escolher">+ Adicionar festival</button>' +
-      (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : '') + DADOS, 'meus');
+      (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : ''), 'meus');
   }
-  var DADOS = '<div class="hub-arq">SEUS DADOS</div><div class="hub-dados"><p>Tudo o que você marca fica só neste celular. Antes de trocar de celular ou desinstalar o app, faça um backup.</p>' +
-    '<button class="btn largo" data-hub="backup">Fazer backup</button><button class="btn largo branco" data-hub="restaurar">Restaurar backup</button>' +
-    '<input type="file" id="hub-arq" accept=".json,.txt,application/json,text/plain" hidden></div>';
-  function juntar() { var c = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(festoff-|up19-)/.test(k)) c[k] = localStorage.getItem(k); } return { festoff: 1, feito: new Date().toISOString(), festivais: H.meus.slice(), chaves: c }; }
-  function backup() {
-    var txt = JSON.stringify(juntar()), d = new Date(), nome = 'festoff-backup-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.json';
-    var arq = null; try { arq = new File([txt], nome, { type: 'application/json' }); } catch (e) {}
-    if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) { navigator.share({ files: [arq], title: 'Backup FestOff' }).then(function () { alertar('Backup salvo'); }).catch(function () {}); return; }
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); alertar('Backup baixado: ' + nome);
-  }
-  function restaurar(txt) {
-    var p; try { p = JSON.parse(txt.slice(txt.indexOf('{'))); } catch (e) { return alertar('Arquivo de backup inválido'); }
-    if (!p || p.festoff !== 1 || !p.chaves) return alertar('Este arquivo não é um backup do FestOff');
-    if (!confirm('Restaurar o backup de ' + new Date(p.feito).toLocaleDateString('pt-BR') + '? Os dados atuais deste celular serão trocados pelos do backup.')) return;
-    try { Object.keys(p.chaves).forEach(function (k) { if (/^(festoff-|up19-)/.test(k)) localStorage.setItem(k, p.chaves[k]); }); } catch (e) { return alertar('Sem espaço no celular para restaurar'); }
-    location.reload();
-  }
-  raiz.addEventListener('change', function (ev) { if (ev.target.id !== 'hub-arq' || !ev.target.files[0]) return; var fr = new FileReader(); fr.onload = function () { restaurar(String(fr.result)); }; fr.readAsText(ev.target.files[0]); });
   function entrar(id) { if (!tem(id)) { H.meus.push(id); } H.ultimo = id; salvar(); esconder(); window.scrollTo(0, 0); }
   function baixar(id, bt) {
     var f = fest(id); bt.disabled = true; var n = 0, tot = f.testar.length;
@@ -91,8 +73,6 @@
     if (t.dataset.hubFest) return pagina(t.dataset.hubFest);
     var a = t.dataset.hub, id = t.dataset.id;
     if (a === 'voltar') return (anterior === 'meus' && H.meus.length) ? meus() : escolher();
-    if (a === 'backup') return backup();
-    if (a === 'restaurar') return document.getElementById('hub-arq').click();
     if (a === 'escolher') return escolher();
     if (a === 'meus') return meus();
     if (a === 'entrar') return entrar(id);

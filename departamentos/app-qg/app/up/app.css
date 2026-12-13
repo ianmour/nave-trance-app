@@ -364,3 +364,45 @@ body.com-hub{overflow:hidden}
 .mare-item.alta{background:#E3F4FA;color:#0B5E78}.mare-item.alta i{color:#1FA6C9}.mare-item.baixa i{color:#B08A3E}.mare-item.foi{opacity:.4}
 .mare-mini{font-size:13px;color:var(--cinza);margin:-8px 0 16px;padding-left:4px}.mare-mini b{color:var(--tinta)}
 .mare-item small{display:block;font-size:10px;white-space:nowrap;letter-spacing:-.01em}
+/* mapa infinito (MapLibre) */
+.visor.mundo{background:#E9E6DF;touch-action:auto}
+.visor.mundo.noite{background:#1D1B2E}
+#mundo-vaga,#mundo-mapa{position:absolute;inset:0}
+.carregando-mapa{position:absolute;inset:0;display:grid;place-items:center;color:#8A90A6;font-size:13px;margin:0}
+.mk{pointer-events:none}
+.mk>*{pointer-events:auto}
+.mk .pin,.mk .marco,.mk .amigo-pin,.mk .eu{position:relative;transform:none;left:auto;top:auto}
+.mk .pin.sel{transform:scale(1.2);transform-origin:50% 100%}
+.mk.frente{z-index:3}
+.mk .pin .nome{opacity:1;color:#fff}
+.visor.mundo:not(.z-perto) .mk .pin:not(.sel) .nome{opacity:0}
+.mk .pin.ao-vivo .bolha{border-color:var(--cor,#FFB703);animation:ao-vivo 1.4s ease-out infinite}
+@keyframes ao-vivo{0%{box-shadow:0 0 0 0 var(--cor,#FFB703)}100%{box-shadow:0 0 0 22px rgba(0,0,0,0)}}
+.mk .pin.ao-vivo .nome{opacity:1;background:var(--cor,#FFB703)}
+.visor.mundo.z-longe .mk.medio,.visor.mundo.z-longe .mk.perto,.visor.mundo:not(.z-perto) .mk.perto{display:none}
+.visor.mundo:not(.z-longe) .mk.longe{display:none}
+.mk .cidade{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#14112B;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;white-space:nowrap;text-transform:uppercase}
+.noite .mk .cidade{color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
+.mk .cidade.ruim{color:#B23A3C}
+.mk .alerta-estrada{display:block;font-size:11px;font-weight:700;color:#fff;background:#E1474A;padding:3px 9px;border-radius:99px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.mk .eu{animation:pulso-eu 2s ease-out infinite}
+.mk .eu .cone{transform:translate(-50%,-100%) rotate(var(--h,0deg))}
+.mk .precisao-mundo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(47,127,224,.14);border:1px solid rgba(47,127,224,.4);pointer-events:none}
+.visor.mundo .maplibregl-ctrl-attrib{font-size:10px}
+/* como chegar */
+.aviso-estrada{background:#FFF1F1;border:1.5px solid #F3B9BA;border-radius:18px;padding:14px;margin:10px 0 14px}
+.aviso-estrada b{color:#B23A3C;font-size:15px}
+.aviso-estrada p{margin:6px 0 10px;font-size:14px}
+.aviso-estrada .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.aviso-estrada .tags span{font-size:11px;font-weight:600;border:1.5px solid #B23A3C;color:#B23A3C;border-radius:99px;padding:1px 9px}
+.aviso-estrada .btn{background:#E1474A;box-shadow:none;height:42px}
+.caminho{background:#FFF8E6;border:1.5px solid #F6D58A;border-radius:18px;padding:14px;margin:0 0 12px}
+.caminho .rot{font-size:11px;font-weight:700;letter-spacing:.06em;color:#9A6A00}
+.caminho h3{margin:2px 0 6px;font-size:17px}
+.caminho ol{margin:0 0 8px;padding-left:20px;font-size:14px}
+.caminho .km{font-size:12px;color:#5B6380;margin-bottom:10px}
+.caminho .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.caminho .btn{height:42px;background:#E3A21A;box-shadow:none}
+.caminho .btn.claro{background:#fff;color:var(--tinta);border:1.5px solid var(--linha)}
+.mk .festa-rot{display:block;font-size:12px;font-weight:800;color:#fff;background:var(--laranja);padding:4px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.visor.mundo:not(.z-longe) .mk.festa-mk{display:none}

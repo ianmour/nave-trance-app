@@ -29,7 +29,7 @@
     return '<button class="hub-fc" data-hub-fest="' + f.id + '"><img src="' + f.capa + '" alt=""><span class="tag">' + tag + '</span><span class="o"><b>' + esc(f.nome) + '</b><small>' + dm(f.inicio) + ' a ' + dm(f.fim) + ' · ' + esc(f.local.split('·').pop().trim()) + '</small></span></button>';
   }
   function escolher() {
-    var lista = F.filter(function (f) { return !f.oculto; }).sort(function (a, b) { return (acabou(a) - acabou(b)) || (a.inicio < b.inicio ? -1 : 1); });
+    var lista = F.filter(function (f) { return !f.oculto || tem(f.id); }) // festival escondido aparece depois que a pessoa abriu com o código.sort(function (a, b) { return (acabou(a) - acabou(b)) || (a.inicio < b.inicio ? -1 : 1); });
     mostrar(LOGO.replace('</div>', (H.meus.length ? '<button class="hub-link" data-hub="meus">Meus festivais</button>' : '') + '</div>') +
       '<h1 class="hub-t">Qual é o seu<br>próximo rolê?</h1>' +
       '<label class="hub-busca"><span>🔍</span><input id="hub-busca" type="text" placeholder="Buscar festival" autocomplete="off"></label>' +

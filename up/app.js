@@ -227,10 +227,10 @@
   function estiloMundo(noite) {
     var E = window.MUNDO_ESTILO, camadas = (noite ? E.escuro : E.claro).slice(), img = null;
     try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {}
-    img = img || (U.mapa && U.mapa.img);
+    img = img || (U.mapa && (U.mapa.imgSuave || U.mapa.img)); // foto com bordas que somem no mapa
     var fontes = { protomaps: { type: 'vector', tiles: ['fo://' + U.mundo.pasta + '/{z}/{x}/{y}.pbf'], maxzoom: U.mundo.maxzoom || 15, attribution: '© OpenStreetMap · Protomaps' } };
     if (img) { fontes.festa = { type: 'image', url: img, coordinates: [LL(0, 0), LL(100, 0), LL(100, 100), LL(0, 100)] };
-      camadas.push({ id: 'festa', type: 'raster', source: 'festa', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': noite ? .72 : 1, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12.5, 1] } }); }
+      camadas.push({ id: 'festa', type: 'raster', source: 'festa', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': noite ? .72 : 1, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 15, 1] } }); }
     var cc = U.comoChegar;
     if (cc && cc.linhas) {
       var feats = Object.keys(cc.linhas).map(function (k) { return { type: 'Feature', properties: { tipo: k === 'atalho' ? 'evitar' : 'boa' }, geometry: { type: 'LineString', coordinates: cc.linhas[k] } }; });
@@ -295,7 +295,7 @@
   }
   function folhaComoChegar() {
     var c = U.comoChegar, h = '<h2>' + esc(c.titulo) + '</h2>';
-    h += '<div class="aviso-estrada"><b>' + esc(c.alerta.titulo) + '</b><p>' + c.alerta.texto + '</p>' + (c.alerta.tags ? '<div class="tags">' + c.alerta.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '<button class="btn" data-ver-rota="atalho">Ver o atalho no mapa</button></div>';
+    h += '<div class="aviso-estrada"><b>' + esc(c.alerta.titulo) + '</b><p>' + c.alerta.texto + '</p>' + (c.alerta.tags ? '<div class="tags">' + c.alerta.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>';
     c.caminhos.forEach(function (r) { h += '<div class="caminho"><div class="rot">' + esc(r.rotulo) + '</div><h3>' + esc(r.titulo) + '</h3><ol>' + r.passos.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ol><div class="km">' + esc(r.km) + '</div><div class="acoes"><button class="btn" data-ver-rota="' + r.id + '">Ver no mapa</button>' + (r.gmaps ? '<a class="btn claro" href="' + r.gmaps + '" target="_blank" rel="noopener">Google Maps (com sinal)</a>' : '') + '</div></div>'; });
     h += '<p class="dica">' + c.fecho + '</p><p class="cinza" style="font-size:11px">' + esc(c.fonte) + '</p>';
     abrirFolha(h);

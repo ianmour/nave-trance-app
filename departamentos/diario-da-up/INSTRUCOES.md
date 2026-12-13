@@ -186,3 +186,4 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 - 13/12: slides da Samsara refeitos no estilo da prancha v3 (fundo claro, blocos brancos, ícones-mandala, logo que aponta, nome FestOff em imagem): https://claude.ai/artifact/TdyZkJTVzwbQLNk3PyUdm6 (15 slides; 6 partes do app, uma por slide). Gerador `festoff/proposta/deck.py`; prévia `festoff/proposta-samsara-slides.jpg`.
 - v4: mesma diagramação do mosaico do TCC (7 blocos, mesmo tamanho/posição), blocos brancos, ícones v3, logo + nome no bloco alto do meio. `moodboard/marca-v4.html` → `festoff-marca-v4.png`.
 - v5 (ela achou "muito melhor"): igual à v4, com um fundo bem de leve em cada bloco de ícone (tons claros das cores da logo); bloco do FestOff continua branco. `moodboard/marca-v5.html` → `festoff-marca-v5.png`.
+- v6: tudo 20% maior (ocupa a tela), ícones maiores, fundos dos ícones com cor um pouco mais forte (ainda claros). `moodboard/marca-v6.html` → `festoff-marca-v6.png`.

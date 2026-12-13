@@ -1,5 +1,7 @@
-# Publicação do app ianmour no Netlify (só a pasta do app vai para o link; o resto do repositório não é publicado).
+# Netlify DESLIGADO (13/12/2026): o app é publicado pelo GitHub Pages. "ignore = exit 0" faz o Netlify pular toda publicação
+# e parar de gastar créditos. Para religar no futuro, apague a linha "ignore".
 [build]
+  ignore = "exit 0"
   base = "departamentos/app-qg/app"
   publish = "."
   command = ""

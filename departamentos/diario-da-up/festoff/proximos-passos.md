@@ -23,3 +23,11 @@
 
 ## Ideias para o FestOff de loja (app nativo)
 - **Amigos em tempo real por Bluetooth, sem internet** (ideia de 13/12): os celulares com FestOff passam a posição um para o outro por Bluetooth e, com muita gente usando, a posição vai "pulando" de celular em celular pela festa até chegar no amigo. Só funciona como app de loja (o iPhone não deixa app de navegador usar Bluetooth). Só funciona com muita gente usando o FestOff (com 3 amigos não forma a corrente), por isso é a função-chave da venda: o festival adota o FestOff como app oficial, o público todo baixa e todos ganham "achar os amigos sem internet". A pessoa gostou bastante da ideia. Ver depois: alcance real no meio da multidão, gasto de bateria e privacidade (só amigos que a pessoa escolheu).
+
+## Preço (decidido em 13/12)
+- **R$ 1 por ingresso vendido**, com **mínimo garantido de R$ 3.000** (Samsara: ~4.000 pessoas → ~R$ 4.000). O festival embute no ingresso ou paga do bolso; manda o número de vendidos pela plataforma de ingressos.
+- Samsara = "preço de parceiro fundador": em troca, divulgação oficial do app, depoimento depois e números de uso.
+- Trunfo: espaço de patrocínio no app ("Mapa oferecido por…") que o festival pode vender e cobrir o custo.
+- Depois do piloto, festivais grandes: R$ 2 a R$ 3 por pessoa.
+- Descartado: R$ 9,90 por ingresso (16% a mais num ingresso de R$ 60; assusta o primeiro cliente).
+- Antes de mandar: pedido da marca no INPI e forma de emitir nota fiscal (ex.: MEI).

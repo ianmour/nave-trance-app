@@ -173,3 +173,7 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 ## 13/12 · Proposta Samsara
 - Slides: https://claude.ai/artifact/TdyZkJTVzwbQLNk3PyUdm6 (13 slides, com o vídeo). Vídeo: `final/festoff-samsara-demo.mp4` (1080x1920, 67 s, efeitos sonoros, sem música; projeto `_tecnico/hyperframes/festoff-samsara-demo`, gravações feitas com `scratch/gravar.js`).
 - Correções no app (cache up19-v33): foto da aba Amigos quebrada em festival com menos de 10 fotos; aviso "não aparece no mapa da edição passada" só aparece em festival com mapa encaixado.
+
+## 13/12 · Ícone novo do app (cache up19-v34)
+- ESCOLHA DA PESSOA: o ícone do FestOff passa a ser a **mandala que aponta** (rosa dos ventos), fundo BRANCO, mandala GRANDE (88% do quadrado, como na imagem que ela mandou). Fonte: `festoff/logo/festoff-logo-mandala-aponta-transparente-2048.png`; ícone 1024: `festoff/icone-provisorio/festoff-icone-mandala-aponta-1024.png`. Substitui a mandala simples. Usar ESTA em tudo (prancha, slides, vídeo).
+- Manifest sem "maskable" para o Android não cortar as pontas.

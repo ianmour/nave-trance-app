@@ -357,3 +357,10 @@ body.com-hub{overflow:hidden}
 .hub-add{width:100%;height:50px;border-radius:16px;border:2px dashed #CFC8DE;font-weight:600;color:var(--cinza);margin-bottom:6px}
 .hub-arq{font-size:13px;color:var(--cinza);font-weight:700;letter-spacing:.04em;margin:18px auto 10px}
 .marca-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:0;background:none}
+.mare-linha{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sombra);margin:0 0 14px}
+.mare-tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.mare-tit b{font-size:15px}.mare-tit span{font-size:12px;color:var(--cinza)}
+.mare-lista{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mare-item{border-radius:14px;padding:8px 6px;text-align:center;background:#F1F6FB}.mare-item i{font-style:normal;font-size:11px;display:block}.mare-item b{display:block;font-size:15px}.mare-item small{font-size:10.5px;color:var(--cinza)}
+.mare-item.alta{background:#E3F4FA;color:#0B5E78}.mare-item.alta i{color:#1FA6C9}.mare-item.baixa i{color:#B08A3E}.mare-item.foi{opacity:.4}
+.mare-mini{font-size:13px;color:var(--cinza);margin:-8px 0 16px;padding-left:4px}.mare-mini b{color:var(--tinta)}
+.mare-item small{display:block;font-size:10px;white-space:nowrap;letter-spacing:-.01em}

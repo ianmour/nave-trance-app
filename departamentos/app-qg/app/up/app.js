@@ -610,7 +610,7 @@
   function haQuanto(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : ''); }
   T.amigos = function () {
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Amigos</h1><p class="sub" style="margin:0">Posição por SMS: precisa só de sinal de celular, não de internet</p></div></div>';
-    h += '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotos[9] + '" alt=""><div class="txt"><b>Ninguém se perde</b><span>Mande onde você está pros seus amigos</span></div></div>';
+    h += '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + (U.fotos[9] || U.fotos[U.fotos.length - 1]) + '" alt=""><div class="txt"><b>Ninguém se perde</b><span>Mande onde você está pros seus amigos</span></div></div>';
     h += '<button class="btn largo laranja" data-acao="mandar-sms" style="height:56px;font-size:15px;margin-bottom:8px">' + ic('sms') + 'Mandar minha posição por SMS</button>';
     h += '<button class="btn largo branco" data-acao="colar-pos" style="margin-bottom:18px">Colar posição que recebi</button>';
     var nomes = Object.keys(D.posAmigos);
@@ -794,7 +794,7 @@
   function abrirPalco(id) {
     var p = palco(id), djs = todosDJs().filter(function (d) { return d.palco === id; }).sort(porHora), c = conflitos(meusDJs()), pg = $('#pagina');
     pg.innerHTML = '<div class="capa"><img src="' + p.foto + '" alt=""><button class="redondo voltar" data-acao="fechar-pagina" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
-      '<h1>' + esc(p.nome) + '</h1><div class="estilo"><i style="background:' + p.cor + '"></i>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</div><p class="sobre">' + esc(p.sobre || '') + '</p>' + (p.confirmar && !D.pos[p.id] ? '<p class="dica">Este palco não aparece no mapa da edição passada: o lugar no mapa é um palpite. Quando souber onde fica: Mapa → Marcar ponto → Mudar posição do palco.</p>' : '') +
+      '<h1>' + esc(p.nome) + '</h1><div class="estilo"><i style="background:' + p.cor + '"></i>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</div><p class="sobre">' + esc(p.sobre || '') + '</p>' + (p.confirmar && !D.pos[p.id] && U.mapa && U.mapa.geo ? '<p class="dica">Este palco não aparece no mapa da edição passada: o lugar no mapa é um palpite. Quando souber onde fica: Mapa → Marcar ponto → Mudar posição do palco.</p>' : '') +
       '<div class="botoes"><button class="btn largo" data-rota="' + p.id + '">' + ic('pin') + 'Como chegar</button><button class="btn contorno" data-acao="novo-dj" data-palco-dj="' + p.id + '">+ DJ</button><button class="btn contorno" data-acao="colar" data-palco-dj="' + p.id + '">Colar lista</button></div>' +
       (djs.length ? '<div class="lista">' + djs.map(function (d) { return linhaDJ(d, c, false); }).join('') + '</div>' : '<div class="vazio"><b>Line-up deste palco ainda não entrou</b>Quando sair, o Claude coloca aqui. Ou adicione você mesmo.</div>') +
       '<p class="dica">Toque no nome do DJ para colocar dia e horário. Set de madrugada (ex.: 2h da noite do dia 28) → escolha o dia 29.</p></div>';

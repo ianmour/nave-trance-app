@@ -1,0 +1,44 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;background:#100D24;font-family:Inter,sans-serif}
+.fundo{position:absolute;inset:0;background:radial-gradient(900px 700px at 15% 8%,rgba(123,92,255,.42),transparent 70%),radial-gradient(800px 700px at 95% 40%,rgba(255,79,109,.26),transparent 70%),radial-gradient(900px 800px at 30% 100%,rgba(0,179,156,.30),transparent 70%)}
+.topo{position:absolute;left:120px;right:120px;top:300px;text-align:center;color:#fff}
+.num{display:inline-block;font-size:30px;font-weight:700;letter-spacing:.08em;color:#14112B;background:#FFB703;border-radius:99px;padding:6px 22px}
+.pequena{margin-top:22px;font-size:44px;font-weight:400;letter-spacing:-.02em;color:#fff;opacity:.92}
+.grande{margin-top:6px;font-size:84px;white-space:nowrap;font-weight:900;letter-spacing:-.045em;line-height:1;color:#fff}
+.faixa{margin:26px auto 0;width:220px;height:10px;border-radius:10px;background:linear-gradient(90deg,#7B5CFF,#C13CFF,#FF4F6D,#FF5E3A,#FFB703,#B8D94A,#00B39C)}
+.cel{position:absolute;left:250px;top:648px;width:580px;height:1255px;border-radius:78px;background:#05040C;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.08)}
+.tela{width:548px;height:1223px;border-radius:64px;overflow:hidden;background:#000}
+.tela video{width:548px;height:1186px;display:block}
+.nota{position:absolute;left:0;right:0;top:592px;text-align:center;font-size:28px;color:rgba(255,255,255,.7)}
+
+.centro{position:absolute;left:100px;right:100px;top:470px;text-align:center;color:#fff}
+.k1{font-size:56px;font-weight:400}
+.k2{margin-top:6px;font-size:150px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.marcas{margin-top:110px;display:flex;align-items:center;justify-content:center;gap:34px}
+.logo{width:150px;height:150px;border-radius:40px;background:#FBFAFE;padding:16px;box-sizing:border-box}
+.logo img{width:118px;height:118px}
+.x{font-size:60px;font-weight:300;opacity:.7}
+.sam{font-size:58px;font-weight:900;letter-spacing:-.03em;text-align:left;line-height:1.05}
+.k3{margin-top:70px;font-size:44px;font-weight:700;color:#FFB703}
+</style>
+<div id="root" data-composition-id="final" data-width="1080" data-height="1920">
+  <div class="fundo"></div>
+  <div class="centro">
+    <div id="fi-k1" class="k1 clip" data-start="0" data-duration="5.0">Tudo isso</div>
+    <div id="fi-k2" class="k2 clip" data-start="0" data-duration="5.0">SEM SINAL</div>
+    <div id="fi-fx" class="faixa clip" data-start="0" data-duration="5.0"></div>
+    <div id="fi-marcas" class="marcas clip" data-start="0" data-duration="5.0"><div class="logo"><img src="assets/mandala-512.png" alt=""></div><div class="x">×</div><div class="sam">Samsara<br>Leave</div></div>
+    <div id="fi-k3" class="k3 clip" data-start="0" data-duration="5.0" data-var-text="fi-k3">O app oficial do festival</div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#fi-k1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3 }, 0.1);
+tl.fromTo("#fi-k2", { opacity: 0, scale: 1.25, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "power4.out" }, 0.6);
+tl.fromTo("#fi-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, 0.9);
+tl.fromTo("#fi-marcas", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.6);
+tl.fromTo("#fi-k3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4 }, 2.3);
+window.__timelines["final"] = tl;
+</script>
+</template>

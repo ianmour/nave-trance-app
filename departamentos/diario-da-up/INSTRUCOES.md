@@ -169,3 +169,7 @@ Cores do C1 (pôr do sol na pista), mandala + sinal de internet. Arquivo: `festo
 
 ## 14/12 · Contagem de dias (versão 2.7, cache up19-v32)
 - Contagens ("faltam…", ônibus, próximo set) se atualizam sozinhas a cada 15 s e ao voltar para o app. Tela de festivais redesenha ao voltar para o app e a cada 5 min. Dias contados por calendário (hoje / amanhã / em N dias), igual nas duas telas.
+
+## 13/12 · Proposta Samsara
+- Slides: https://claude.ai/artifact/TdyZkJTVzwbQLNk3PyUdm6 (13 slides, com o vídeo). Vídeo: `final/festoff-samsara-demo.mp4` (1080x1920, 67 s, efeitos sonoros, sem música; projeto `_tecnico/hyperframes/festoff-samsara-demo`, gravações feitas com `scratch/gravar.js`).
+- Correções no app (cache up19-v33): foto da aba Amigos quebrada em festival com menos de 10 fotos; aviso "não aparece no mapa da edição passada" só aparece em festival com mapa encaixado.

@@ -1,0 +1,38 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;background:#100D24;font-family:Inter,sans-serif}
+.fundo{position:absolute;inset:0;background:radial-gradient(900px 700px at 15% 8%,rgba(123,92,255,.42),transparent 70%),radial-gradient(800px 700px at 95% 40%,rgba(255,79,109,.26),transparent 70%),radial-gradient(900px 800px at 30% 100%,rgba(0,179,156,.30),transparent 70%)}
+.topo{position:absolute;left:120px;right:120px;top:300px;text-align:center;color:#fff}
+.num{display:inline-block;font-size:30px;font-weight:700;letter-spacing:.08em;color:#14112B;background:#FFB703;border-radius:99px;padding:6px 22px}
+.pequena{margin-top:22px;font-size:44px;font-weight:400;letter-spacing:-.02em;color:#fff;opacity:.92}
+.grande{margin-top:6px;font-size:84px;white-space:nowrap;font-weight:900;letter-spacing:-.045em;line-height:1;color:#fff}
+.faixa{margin:26px auto 0;width:220px;height:10px;border-radius:10px;background:linear-gradient(90deg,#7B5CFF,#C13CFF,#FF4F6D,#FF5E3A,#FFB703,#B8D94A,#00B39C)}
+.cel{position:absolute;left:250px;top:648px;width:580px;height:1255px;border-radius:78px;background:#05040C;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.08)}
+.tela{width:548px;height:1223px;border-radius:64px;overflow:hidden;background:#000}
+.tela video{width:548px;height:1186px;display:block}
+.nota{position:absolute;left:0;right:0;top:592px;text-align:center;font-size:28px;color:rgba(255,255,255,.7)}
+</style>
+<div id="root" data-composition-id="programacao" data-width="1080" data-height="1920">
+  <div class="fundo"></div>
+  <div class="topo">
+    <div id="programacao-num" class="num clip" data-start="0" data-duration="9.13">2</div>
+    <div id="programacao-peq" class="pequena clip" data-start="0" data-duration="9.13" data-var-text="programacao-peq">Marca os DJs e vê</div>
+    <div id="programacao-gr" class="grande clip" data-start="0" data-duration="9.13" data-var-text="programacao-gr">QUEM TOCA AGORA</div>
+    <div id="programacao-fx" class="faixa clip" data-start="0" data-duration="9.13"></div>
+  </div>
+  <div id="programacao-cel" class="cel"><div class="tela">
+    <video id="programacao-vid" class="clip" data-start="0" data-duration="9.13" src="assets/programacao.mp4" muted playsinline></video>
+  </div></div>
+  
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#programacao-cel > .tela", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0);
+tl.fromTo("#programacao-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.05);
+tl.fromTo("#programacao-peq", { opacity: 0, filter: "blur(8px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.15);
+tl.fromTo("#programacao-gr", { opacity: 0, filter: "blur(10px)", scale: 0.94 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power3.out" }, 0.35);
+tl.fromTo("#programacao-fx", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.5);
+
+window.__timelines["programacao"] = tl;
+</script>
+</template>

@@ -35,8 +35,10 @@
 <section class="hub" id="hub" hidden></section>
 
 <script src="festivais.js"></script>
+<script>/* escolhe o pacote do festival que vai abrir */(function () { var F = window.FESTIVAIS || [], id = null, m = (location.search + location.hash).match(/[?&#](?:f|festival)=([\w-]+)/i); if (m) id = m[1].toLowerCase();
+  if (!id) { try { var h = JSON.parse(localStorage.getItem('festoff-hub')); if (h && h.ultimo && h.meus.indexOf(h.ultimo) >= 0) id = h.ultimo; } catch (e) {} }
+  var f = F.filter(function (x) { return x.id === id || (x.codigo || '').toLowerCase() === id; })[0] || F[0]; window.FESTIVAL_ATUAL = f.id; document.write('<script src="' + f.dados + '"><\/script>'); })();</script>
 <script src="hub.js"></script>
-<script src="dados.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

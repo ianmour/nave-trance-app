@@ -29,7 +29,7 @@
     return '<button class="hub-fc" data-hub-fest="' + f.id + '"><img src="' + f.capa + '" alt=""><span class="tag">' + tag + '</span><span class="o"><b>' + esc(f.nome) + '</b><small>' + dm(f.inicio) + ' a ' + dm(f.fim) + ' · ' + esc(f.local.split('·').pop().trim()) + '</small></span></button>';
   }
   function escolher() {
-    var lista = F.slice().sort(function (a, b) { return (acabou(a) - acabou(b)) || (a.inicio < b.inicio ? -1 : 1); });
+    var lista = F.filter(function (f) { return !f.oculto; }).sort(function (a, b) { return (acabou(a) - acabou(b)) || (a.inicio < b.inicio ? -1 : 1); });
     mostrar(LOGO.replace('</div>', (H.meus.length ? '<button class="hub-link" data-hub="meus">Meus festivais</button>' : '') + '</div>') +
       '<h1 class="hub-t">Qual é o seu<br>próximo rolê?</h1>' +
       '<label class="hub-busca"><span>🔍</span><input id="hub-busca" type="text" placeholder="Buscar festival" autocomplete="off"></label>' +
@@ -56,7 +56,7 @@
       '<button class="hub-add" data-hub="escolher">+ Adicionar festival</button>' +
       (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : ''), 'meus');
   }
-  function entrar(id) { if (!tem(id)) { H.meus.push(id); } H.ultimo = id; salvar(); esconder(); window.scrollTo(0, 0); }
+  function entrar(id) { if (!tem(id)) { H.meus.push(id); } H.ultimo = id; salvar(); if (window.FESTIVAL_ATUAL && id !== window.FESTIVAL_ATUAL) { location.replace('index.html?f=' + id); return; } esconder(); window.scrollTo(0, 0); }
   function baixar(id, bt) {
     var f = fest(id); bt.disabled = true; var n = 0, tot = f.testar.length;
     bt.textContent = 'Baixando… 0%';

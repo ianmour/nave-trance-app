@@ -75,6 +75,16 @@ I['bussola']=mk(x=>{ // bússola: aro + rosa dos ventos da logo
  x.fillP(circ(50,50,44));x.cut(circ(50,50,38));
  x.layer(lens(50,50,50,14,7.5),lens(50,50,50,86,7.5),lens(50,50,14,50,5.5),lens(50,50,86,50,5.5));
  x.cut(circ(50,50,9));centro(x,50,50,7.5);});
+I['carro']=mk(x=>{ // carro de lado, rodas = centro da logo
+ const c=P();c.moveTo(8,66);c.lineTo(8,54);c.quadraticCurveTo(9,47,18,46);c.lineTo(28,45);c.lineTo(38,32);c.quadraticCurveTo(41,28,47,28);c.lineTo(66,28);c.quadraticCurveTo(72,28,76,33);c.lineTo(85,45);c.quadraticCurveTo(93,47,93,55);c.lineTo(93,66);c.closePath();x.fillP(c);
+ const j=P();j.moveTo(36,44);j.lineTo(44,34);j.lineTo(56,34);j.lineTo(56,44);j.closePath();x.cut(j);const j2=P();j2.moveTo(61,34);j2.lineTo(68,34);j2.lineTo(76,44);j2.lineTo(61,44);j2.closePath();x.cut(j2);
+ x.cut(circ(28,68,13));x.cut(circ(73,68,13));centro(x,28,68,10.5);centro(x,73,68,10.5);x.fillP(petal(50,22,9,2.6,0),petal(14,36,8,2.4,-40));});
+I['aviao']=mk(x=>{ // avião subindo, com a ponta da rosa dos ventos
+ x.save();x.translate(50,50);x.rotate(-35*Math.PI/180);x.translate(-50,-50);
+ x.fillP(lens(50,92,50,6,8.5));
+ const a1=P();a1.moveTo(46,44);a1.lineTo(10,60);a1.lineTo(10,67);a1.lineTo(47,58);a1.closePath();const a2=P();a2.moveTo(54,44);a2.lineTo(90,60);a2.lineTo(90,67);a2.lineTo(53,58);a2.closePath();x.layer(a1,a2);
+ const c1=P();c1.moveTo(47,78);c1.lineTo(34,88);c1.lineTo(34,92);c1.lineTo(48,87);c1.closePath();const c2=P();c2.moveTo(53,78);c2.lineTo(66,88);c2.lineTo(66,92);c2.lineTo(52,87);c2.closePath();x.layer(c1,c2);
+ x.cut(circ(50,34,5));x.fillP(circ(50,34,2.6));x.restore();});
 const out={};for(const k in I)out[k]=I[k];return out;});
 for(const k in res){fs.writeFileSync(OUT+k+'.png',Buffer.from(res[k].split(',')[1],'base64'));}
 console.log(Object.keys(res).join(' '));await b.close();})();

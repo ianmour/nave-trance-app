@@ -12,10 +12,7 @@ window.UP = {
   inicio: '2026-12-27T16:00',
   dias: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'],
 
-  viagem: [
-    { id: 'ida', titulo: 'Ônibus da ida', quando: '2026-12-26T01:00', alarmes: [180, 120, 60, 30] },
-    { id: 'volta', titulo: 'Ônibus da volta', quando: '2027-01-03T16:00', alarmes: [240, 180, 120, 60, 30] }
-  ],
+  viagem: [], // cada pessoa monta a própria viagem no app (carro, excursão ou avião + carro)
   drive: 'https://drive.google.com/drive/folders/18edG5UgfCqTGkmD_R4SkpFAsml74uQ7j',
 
   // Mapa: vista aérea de cima (drone a ~500 m) do tour 360° da UP 18 (Real Vision), ~0,95 m por pixel numa imagem de 1000×1500.

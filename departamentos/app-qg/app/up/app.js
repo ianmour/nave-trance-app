@@ -129,8 +129,18 @@
   }
   var tAviso; function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
   function novoId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  var INICIO = dataISO(U.inicio), FIM = U.fim ? data(U.fim, '23:59') : null, TEM_ONIBUS = U.viagem.length > 1;
-  var VOLTA = TEM_ONIBUS ? dataISO(U.viagem[1].quando) : (FIM || new Date(INICIO.getTime() + 86400000)), IDA = TEM_ONIBUS ? dataISO(U.viagem[0].quando) : INICIO;
+  var INICIO = dataISO(U.inicio), FIM = U.fim ? data(U.fim, '23:59') : null;
+  // Viagem de cada pessoa (carro, excursão ou avião + carro), com os horários que ela mesma preenche.
+  var MODOS = {
+    carro: { nome: 'Carro', ic: 'carro', ida: 'Saída de carro', volta: 'Volta de carro', alIda: [120, 60, 30], alVolta: [120, 60, 30] },
+    excursao: { nome: 'Excursão', ic: 'onibus', ida: 'Ônibus da ida', volta: 'Ônibus da volta', alIda: [180, 120, 60, 30], alVolta: [240, 180, 120, 60, 30] },
+    aviao: { nome: 'Avião + carro', ic: 'aviao', ida: 'Voo de ida', volta: 'Voo de volta', alIda: [360, 240, 180], alVolta: [360, 240, 180] } };
+  D.viagem = D.viagem || {};
+  function viagemLista() { var v = D.viagem, m = MODOS[v.modo]; if (!m) return []; var l = []; if (v.ida) l.push({ id: 'ida', titulo: m.ida, quando: v.ida, alarmes: m.alIda }); if (v.volta) l.push({ id: 'volta', titulo: m.volta, quando: v.volta, alarmes: m.alVolta }); return l; }
+  var TEM_ONIBUS, IDA, VOLTA, TEM_VOLTA;
+  function calcViagem() { var l = viagemLista(), vi = l.filter(function (x) { return x.id === 'ida'; })[0], vv = l.filter(function (x) { return x.id === 'volta'; })[0];
+    TEM_ONIBUS = !!(vi || vv); TEM_VOLTA = !!vv; IDA = vi ? dataISO(vi.quando) : INICIO; VOLTA = vv ? dataISO(vv.quando) : (FIM || new Date(INICIO.getTime() + 86400000)); }
+  calcViagem();
 
   /* ---------- ícones (desenho próprio, traço arredondado) ---------- */
   var IC = {
@@ -139,6 +149,9 @@
     lista: '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/><path d="M9 2.5v3M15 2.5v3"/>',
     mochila: '<path d="M7 8a5 5 0 0 1 10 0v12H7z"/><path d="M9.5 8V5.5a2.5 2.5 0 0 1 5 0V8"/><path d="M7 13h10M10 13v3h4v-3"/>',
     camera: '<rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/>',
+    sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    carro: '<path d="M3 16v-3.5l2.2-4.6A2 2 0 0 1 7 6.8h10a2 2 0 0 1 1.8 1.1L21 12.5V16"/><path d="M3 12.5h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+    aviao: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z"/><path d="M10 13.5 21 4"/>',
     onibus: '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 17.5V20M16 17.5V20"/><circle cx="8" cy="14.3" r=".9" fill="currentColor"/><circle cx="16" cy="14.3" r=".9" fill="currentColor"/>',
     estrela: '<path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="currentColor"/>',
     voltar: '<path d="M15 5l-7 7 7 7"/>',
@@ -401,8 +414,8 @@
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'UP 19') + ' · não oficial' : (U.nomeCompleto || 'Universo Paralello 19')) + ' · trocar ▾</small></span></button></div>' +
-      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + (TEM_ONIBUS ? '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button>' : '') + '</div></div>';
-    var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'aviao') + '</button>' + '</div></div>';
+    var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_VOLTA ? 'Você está no festival · ' + MODOS[D.viagem.modo].volta.toLowerCase() + ' em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
@@ -412,7 +425,8 @@
     var slides = ['<div class="slide" role="button" tabindex="0" data-acao="guia"><img src="' + U.fotos[0] + '" alt=""><span class="selo">Guia do festival</span><div class="txt"><b>Tudo que você precisa saber</b><span>Regras, comida, banho, saúde e bateria · sem internet</span></div></div>'];
     avisosValidos().forEach(function (a) { slides.push(cic('ver-aviso', ' data-av="' + esc(a.id) + '"', 'sino', '#FFE1D6', D.avVistos[a.id] ? 'Aviso' : 'Aviso novo', esc(a.titulo), 'Toque para ler')); });
     if (U.comoChegar) slides.push(cic('como-chegar', '', 'caminho', '#D3F1EA', 'Como chegar', 'O caminho até a festa', esc(U.dicaRota || 'As rotas certas, funcionando sem internet')));
-    if (TEM_ONIBUS) slides.push(cic('viagem', '', 'onibus', '#FFEDC7', 'Viagem', 'Seu ônibus de ida e volta', 'Horários e alarmes no celular'));
+    var mvz = MODOS[D.viagem.modo], vida = D.viagem.ida ? dataISO(D.viagem.ida) : null;
+    slides.push(cic('viagem', '', mvz ? mvz.ic : 'carro', '#FFEDC7', 'Viagem', mvz ? 'Sua viagem: ' + mvz.nome.toLowerCase() : 'Como você vai?', mvz ? (vida ? esc(mvz.ida) + ' · ' + diaCurto(isoDia(vida)) + ' ' + hhmm(vida) : 'Toque para pôr os horários') : 'Carro, excursão ou avião: monte a sua viagem'));
     var itOk = D.itens.filter(function (x) { return x.ok; }).length;
     slides.push(cic('ir-aba', ' data-aba-ir="itens"', 'o-que-levar', '#EFDDFF', 'Antes de ir', 'O que levar na mochila', itOk + ' de ' + D.itens.length + ' marcados'));
     slides.push(cic('ir-aba', ' data-aba-ir="amigos"', 'bussola', '#E1DBFF', 'Ninguém se perde', 'Ponto de encontro e bússola', 'Marque o camping e ache os amigos sem sinal'));
@@ -428,8 +442,9 @@
       return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
     }).join('') + '</div>';
     var volta = VOLTA - agora;
-    if (TEM_ONIBUS) h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
-      '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + conta(IDA) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
+    if (TEM_ONIBUS) { var mv = MODOS[D.viagem.modo], antes = agora < IDA && D.viagem.ida, q = antes ? IDA : VOLTA;
+      h += '<button class="escuro" data-acao="viagem" style="display:block;width:100%;text-align:left;font-family:inherit"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic(mv.ic) + '</span><div><div class="rot">' + (antes ? 'IDA' : 'VOLTA') + ' · ' + diaCurto(isoDia(q)).toUpperCase() + ' ' + hhmm(q) + '</div>' +
+        '<h3 style="font-size:18px">' + (antes ? mv.ida + ' em ' + conta(IDA) : TEM_VOLTA && volta > 0 ? mv.volta + ' em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Toque para ver e pôr alarmes</div></div></div></button>'; }
     return h;
   };
   function cartaoProximo(pr) {
@@ -511,7 +526,7 @@
     var deles = {}; Object.keys(D.listas).forEach(function (n) { D.listas[n].ids.forEach(function (id) { if (!D.meus[id]) (deles[id] = deles[id] || []).push(n); }); });
     todosDJs().forEach(function (d) { if (deles[d.id] && d.comeco && diaDeFesta(d.comeco) === D.dia) ev.push({ t: d.comeco, fim: d.comeco, amigo: d, quem: deles[d.id] }); });
     ev.push({ t: solD.por, fim: solD.por, sol: 'por' }); ev.push({ t: solN.nascer, fim: solN.nascer, sol: 'nascer' });
-    U.viagem.forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
+    viagemLista().forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
     ev.sort(function (a, b) { return a.t - b.t; });
     if (!ev.some(function (e) { return !e.sol; })) h += '<div class="vazio" style="margin-bottom:12px"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';
     {
@@ -520,7 +535,7 @@
         if (e.sol) { h += '<div class="passo sol"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="flex:none;font-size:20px">' + (e.sol === 'por' ? '🌅' : '☀️') + '</span><div class="corpo"><div class="nome">' + (e.sol === 'por' ? 'Pôr do sol' : 'Nascer do sol') + '</div><div class="info">' + (e.sol === 'por' ? 'Luz boa para gravar o Diário' : 'O sol já esquenta a barraca') + '</div></div></div></div>'; return; }
         if (e.amigo) { var pa = palco(e.amigo.palco); h += '<div class="passo amigo"><div class="hora">' + hhmm(e.t) + '</div><div class="linha-amigo">👥 <b>' + esc(e.quem.join(', ')) + '</b> → ' + esc(e.amigo.nome) + ' · ' + esc(pa.nome) + '</div></div>'; return; }
         if (ult && e.t - ult >= 30 * 60000) h += '<div class="passo livre">livre ' + falta(e.t - ult) + ' · comer, água, trocar de palco</div>';
-        if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';
+        if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';
         else h += '<div class="passo"><div class="hora">' + hhmm(e.t) + '<small>' + hhmm(e.fim) + '</small></div>' + linhaDJ(e.dj, c, true) + '</div>';
         if (!ult || e.fim > ult) ult = e.fim;
       });
@@ -554,7 +569,7 @@
     var info = (comFoto ? esc(p.nome) + ' · ' : '') + (d.sub ? esc(d.sub) + ' · ' : '') + horaTxt(d);
     var qm = quemMarcou(d.id); if (qm.length) info += '<br><span class="tag verde">👥 ' + (D.meus[d.id] ? 'junto com ' : '') + esc(qm.join(', ')) + '</span>';
     if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
-    if (TEM_ONIBUS && d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
+    if (TEM_VOLTA && d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois da sua volta</span>';
     return '<div class="' + cls + '">' + avatarDJ(d) + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
       '<button class="estrela' + (on ? ' on' : '') + '" data-marcar="' + d.id + '" aria-label="' + (on ? 'Tirar da' : 'Pôr na') + ' minha lista">' + ic('estrela') + '</button></div>';
   }
@@ -1006,14 +1021,28 @@
     });
     gravar(); fecharFolha(); redesenhar(); aviso(n + ' DJ(s) adicionado(s)');
   }
+  function agendaViagem() {
+    var l = viagemLista(); if (!l.length) return aviso('Ponha os horários primeiro');
+    var z = function (n) { return (n < 10 ? '0' : '') + n; }, utc = function (d) { return d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + 'T' + z(d.getUTCHours()) + z(d.getUTCMinutes()) + '00Z'; };
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FestOff//Viagem//PT'];
+    l.forEach(function (x) { var q = dataISO(x.quando);
+      ics.push('BEGIN:VEVENT', 'UID:festoff-' + x.id + '-' + q.getTime() + '@festoff', 'DTSTAMP:' + utc(new Date()), 'DTSTART:' + utc(q), 'DTEND:' + utc(new Date(q.getTime() + 3600000)), 'SUMMARY:' + x.titulo + ' · ' + (U.nomeCurto || U.festival));
+      x.alarmes.forEach(function (a) { ics.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.titulo, 'TRIGGER:-PT' + a + 'M', 'END:VALARM'); });
+      ics.push('END:VEVENT'); });
+    ics.push('END:VCALENDAR');
+    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics.join('\r\n')), a = document.createElement('a');
+    a.href = url; a.download = 'festoff-viagem.ics'; document.body.appendChild(a); a.click(); a.remove();
+    aviso('Abrindo a agenda: toque em "Adicionar"');
+  }
   function folhaViagem() {
     var agora = new Date();
-    abrirFolha('<h2>Viagem</h2>' + U.viagem.map(function (v) {
-      var q = dataISO(v.quando);
-      return '<div class="item" style="margin-bottom:10px"><span class="redondo" style="flex:none">' + ic('onibus') + '</span><div class="corpo"><div class="nome">' + esc(v.titulo) + ' · ' + diaCurto(isoDia(q)) + ' ' + hhmm(q) + '</div><div class="info">' +
-        (q > agora ? 'faltam ' + conta(q) : 'já foi') + ' · alarmes ' + v.alarmes.map(function (m) { return m >= 60 ? (m / 60) + 'h' : m + 'min'; }).join(', ') + ' antes</div></div></div>';
-    }).join('') +
-      '<p class="dica"><b>✓ Os 2 ônibus já estão na sua Agenda Google</b> com esses alarmes. Antes de viajar, abra o app Google Agenda uma vez e veja se as notificações estão ligadas.</p>' +
+    var v = D.viagem, m = MODOS[v.modo];
+    var dica = { carro: 'Use o <b>caminho certo</b> (fuja das estradas de terra) e, se puder, pegue a estrada <b>de dia</b>.', excursao: 'Chegue <b>30 min antes</b> ao ponto de saída e deixe o ingresso salvo no celular.', aviao: 'Do aeroporto, alugue um carro ou pegue um transfer e siga o <b>caminho certo</b> até a praia. Abra o app com internet antes de sair do aeroporto.' };
+    abrirFolha('<h2>Sua viagem</h2><p class="cinza" style="margin:-4px 0 12px">Como você vai?</p><div class="modos">' + Object.keys(MODOS).map(function (k) { return '<button class="modo' + (v.modo === k ? ' on' : '') + '" data-modo="' + k + '"><img src="icones/festa/' + MODOS[k].ic + '.png" alt=""><span>' + MODOS[k].nome + '</span></button>'; }).join('') + '</div>' +
+      (m ? '<label class="campo"><span>' + m.ida + '</span><input type="datetime-local" id="v-ida" value="' + esc(v.ida || '') + '"></label><label class="campo"><span>' + m.volta + '</span><input type="datetime-local" id="v-volta" value="' + esc(v.volta || '') + '"></label>' +
+        '<button class="btn largo" data-acao="salvar-viagem" style="margin-bottom:8px">Salvar horários</button>' +
+        (v.ida || v.volta ? '<button class="btn largo contorno" data-acao="agenda-viagem" style="margin-bottom:8px">' + ic('sino') + 'Pôr na agenda do celular, com alarmes</button>' : '') +
+        '<p class="dica">' + dica[v.modo] + '</p>' + (U.comoChegar && v.modo !== 'excursao' ? '<button class="btn largo branco" data-acao="como-chegar" style="margin-bottom:6px">' + ic('seta') + 'Ver o caminho até a festa</button>' : '') : '<p class="dica">Escolha acima. Depois é só pôr o horário de ida e de volta: o app conta o tempo e te lembra.</p>') +
       '<h2 style="margin-top:18px">Instalar no celular</h2>' + (instalar ? '<button class="btn largo" data-acao="instalar" style="margin-bottom:10px">Instalar o app agora</button>' : '') +
       '<div class="lista"><div class="item"><div class="corpo"><div class="nome">iPhone</div><div class="info" style="font-size:13px">Copie o link e abra <b>uma vez no Safari</b> → Compartilhar → <b>Adicionar à Tela de Início</b>. Depois o app abre sozinho, em tela cheia (o Chrome do iPhone não instala).</div></div></div>' +
       '<div class="item"><div class="corpo"><div class="nome">Android · Chrome</div><div class="info" style="font-size:13px">Menu ⋮ (três pontinhos) → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></div></div></div></div>' +
@@ -1088,7 +1117,7 @@
     if (navigator.share) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { aviso(ok); });
   }
-  function exportar() { compartilhar('UP19:' + JSON.stringify({ up19: 2, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }), pos: D.pos, calib: D.calib, pinos: D.pinos, campingGeo: D.campingGeo, encontroGeo: D.encontroGeo }), 'Copiado: mande pros amigos'); }
+  function exportar() { compartilhar('UP19:' + JSON.stringify({ up19: 2, edicoes: D.edicoes, extras: D.extras.filter(function (x) { return !D.apagados[x.id]; }), pos: D.pos, calib: D.calib, pinos: D.pinos, campingGeo: D.campingGeo, encontroGeo: D.encontroGeo, viagem: D.viagem.modo ? D.viagem : undefined }), 'Copiado: mande pros amigos'); }
   function folhaImportar() { abrirFolha('<h2>Receber horários</h2><p>Cole a mensagem que começa com <b>UP19:</b>. Os seus DJs marcados não mudam.</p><label class="campo"><textarea id="f-imp"></textarea></label><button class="btn largo" data-acao="fazer-importar">Receber</button>'); }
   function fazerImportar() {
     var t = $('#f-imp').value.trim(), p; try { p = JSON.parse(t.slice(t.indexOf('UP19:') + 5)); } catch (e) { return aviso('Mensagem incompleta'); }
@@ -1098,6 +1127,7 @@
     if (p.calib && p.calib.length === 2 && D.calib.length < 2) D.calib = p.calib;
     if (p.campingGeo) D.campingGeo = p.campingGeo;
     if (p.encontroGeo) D.encontroGeo = p.encontroGeo;
+    if (p.viagem && p.viagem.modo && !D.viagem.modo) { D.viagem = p.viagem; calcViagem(); }
     (p.pinos || []).forEach(function (x) { if (x.tipo === 'encontro' || x.tipo === 'barraca') D.pinos = D.pinos.filter(function (y) { return y.tipo !== x.tipo; }); if (!D.pinos.some(function (y) { return y.nome === x.nome && y.x === x.x && y.y === x.y; })) D.pinos.push(x); });
     (p.extras || []).forEach(function (x) { var m = D.extras.filter(function (y) { return y.id === x.id || (y.nome.toLowerCase() === x.nome.toLowerCase() && y.palco === x.palco); })[0]; if (m) { m.dia = x.dia; m.ini = x.ini; m.fim = x.fim; } else D.extras.push(x); });
     gravar(); fecharFolha(); redesenhar(); aviso('Horários recebidos');
@@ -1189,6 +1219,7 @@
     if (ds.tirarContato !== undefined) { var ac = D.amigos[+ds.tirarContato]; if (confirm('Tirar ' + (ac.nome || 'este amigo') + ' da lista?')) { D.amigos.splice(+ds.tirarContato, 1); gravar(); redesenhar(); } return; }
     if (ds.tirarLista) { if (confirm('Tirar a lista de ' + ds.tirarLista + '?')) { delete D.listas[ds.tirarLista]; gravar(); redesenhar(); } return; }
     if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
+    if (ds.modo) { D.viagem.modo = ds.modo; gravar(); calcViagem(); folhaViagem(); return redesenhar(); }
     if (ds.tipo) {
       fecharFolha();
       if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };
@@ -1229,6 +1260,8 @@
       case 'fechar-especial': return fecharEspecial();
       case 'fechar-pagina': fecharPagina(); return redesenhar();
       case 'viagem': return folhaViagem();
+      case 'salvar-viagem': D.viagem.ida = $('#v-ida').value; D.viagem.volta = $('#v-volta').value; if (D.viagem.ida && D.viagem.volta && D.viagem.volta < D.viagem.ida) return aviso('A volta está antes da ida'); gravar(); calcViagem(); folhaViagem(); redesenhar(); return aviso('Viagem salva');
+      case 'agenda-viagem': return agendaViagem();
       case 'novo-dj': return folhaDJ(null, ds.palcoDj);
       case 'colar': return folhaColar(ds.palcoDj);
       case 'importar-lista': return importarLista(ds.palcoDj);

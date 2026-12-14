@@ -1,5 +1,5 @@
 // Guarda o app inteiro (com fotos) no celular: depois de aberto uma vez com sinal, funciona sem internet.
-var CACHE = 'up19-v37';
+var CACHE = 'up19-v38';
 var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'dados-samsara.js', 'festivais.js', 'hub.js', 'manifest.webmanifest', 'fontes/fontes.css',
   'fontes/poppins-400-ext.woff2','fontes/poppins-400-lat.woff2','fontes/poppins-500-ext.woff2','fontes/poppins-500-lat.woff2','fontes/poppins-600-ext.woff2','fontes/poppins-600-lat.woff2','fontes/poppins-700-ext.woff2','fontes/poppins-700-lat.woff2','fontes/poppins-800-ext.woff2','fontes/poppins-800-lat.woff2',
   'fotos/303-stage.jpg','fotos/artboat.jpg','fotos/circulou.jpg','fotos/geral-1.jpg','fotos/geral-10.jpg','fotos/geral-11.jpg','fotos/geral-12.jpg','fotos/geral-13.jpg','fotos/geral-14.jpg','fotos/geral-16.jpg','fotos/geral-3.jpg','fotos/geral-4.jpg','fotos/geral-6.jpg','fotos/geral-7.jpg','fotos/geral-8.jpg','fotos/geral-9.jpg','fotos/main-floor.jpg','fotos/mapa-up18.jpg','fotos/mapa-up18-suave.webp','fotos/palco-paralello.jpg','fotos/tropikalien.jpg','fotos/up-beach-club.jpg',
@@ -14,6 +14,7 @@ self.addEventListener('activate', function (e) {
 // Usa a cópia guardada na hora (rápido e offline) e, se tiver sinal, atualiza para a próxima vez.
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (/\/avisos\//.test(e.request.url)) return; // avisos sempre da internet (o app guarda a última cópia)
   e.respondWith(caches.open(CACHE).then(function (c) {
     // procura em todas as caixas (inclusive a do mapa do mundo, que não é apagada a cada versão)
     return caches.match(e.request, { ignoreSearch: true }).then(function (guardado) {

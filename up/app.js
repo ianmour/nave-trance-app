@@ -353,6 +353,7 @@
     // Avisos do festival: cada cartão mostra um aviso do guia e abre a parte certa dele.
     var avisos = (U.guia || []).map(function (g, k) { return [U.fotos[g.foto != null ? g.foto : (k + 1) % U.fotos.length], g.titulo, g.aviso || g.itens[0]]; });
     var slides = (avisos.length ? avisos : [[U.fotos[1], 'Avisos', 'A festa te espera']]).map(function (s, k) { return '<div class="slide" role="button" tabindex="0"' + (avisos.length ? ' data-acao="guia" data-sec="' + k + '"' : '') + '><img src="' + s[0] + '" alt=""><span class="selo">' + esc(s[1]) + '</span><div class="txt"><b>' + esc(s[2]) + '</b><span>Toque para ver tudo</span></div></div>'; });
+    avisosValidos().slice().reverse().forEach(function (a) { slides.unshift('<div class="slide slide-aviso" role="button" tabindex="0" data-acao="ver-aviso" data-av="' + esc(a.id) + '">' + (a.foto ? '<img src="' + esc(a.foto) + '" alt="">' : '') + '<span class="selo">' + (D.avVistos[a.id] ? 'Aviso' : 'Aviso novo') + (a.data ? ' · ' + diaCurto(a.data) : '') + '</span><div class="txt"><b>' + esc(a.titulo) + '</b><span>Toque para ler</span></div></div>'); });
     patros().forEach(function (p, k) { var g = patroGeo(p);
       slides.splice(Math.min(1 + k * 3, slides.length), 0, '<div class="slide slide-patro" role="button" tabindex="0"' + (g ? ' data-acao="bussola" data-destino="s:' + esc(p.id) + '"' : '') + ' style="--cor:' + (p.cor || '#C13CFF') + '">' + (p.foto ? '<img src="' + p.foto + '" alt="">' : '') + '<span class="selo">Patrocinador</span><span class="patro-logo grande">' + patroSelo(p) + '</span><div class="txt"><b>' + esc(p.chamada || p.nome) + '</b><span>' + (g ? 'Toque e a bússola te leva até lá' : esc(p.texto || '')) + '</span></div></div>'); });
     h += '<div class="heroi" id="heroi">' + slides.join('') + '</div>';
@@ -797,7 +798,7 @@
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { meAche.trava = w; }).catch(function () {}); } catch (e) {}
   }
   function fecharEspecial() {
-    var pg = $('#pagina'); var eraBussola = pg.classList.contains('tela-bussola'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache', 'tela-guia'); pg.innerHTML = ''; if (eraBussola && D.aba !== 'mapa') desligarGPS();
+    var pg = $('#pagina'); var eraBussola = pg.classList.contains('tela-bussola'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache', 'tela-guia', 'tela-aviso'); pg.innerHTML = ''; if (eraBussola && D.aba !== 'mapa') desligarGPS();
     clearInterval(meAche.t); if (meAche.som) { clearInterval(meAche.som.t); try { meAche.som.ac.close(); } catch (e) {} meAche.som = null; }
     if (meAche.trava) { try { meAche.trava.release(); } catch (e) {} meAche.trava = null; }
   }
@@ -1072,6 +1073,8 @@
       case 'estou-camping': return estouNoCamping();
       case 'estou-encontro': return estouNoEncontro();
       case 'bussola': return abrirBussola(ds.destino);
+      case 'ver-aviso': return mostrarAvisos(ds.av);
+      case 'aviso-ok': return avisoOk(ds.av);
       case 'ligar-bussola': return ligarBussola();
       case 'me-ache': return abrirMeAche();
       case 'fechar-especial': return fecharEspecial();
@@ -1123,13 +1126,46 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalar = e; });
   document.addEventListener('click', function (ev) { var t = ev.target.closest('[data-acao="instalar"]'); if (t && instalar) { instalar.prompt(); instalar = null; fecharFolha(); } });
 
+  /* ---------- avisos da organização: baixados quando tem internet, guardados para ver offline ---------- */
+  var CHAVE_AV = CHAVE + '-avisos';
+  D.avVistos = D.avVistos || {};
+  function avisosValidos() {
+    var l = (ler(CHAVE_AV) || []).slice(), hoje = isoDia(new Date());
+    if (DEMO && !l.length) l.push({ id: 'demo-aviso', titulo: 'Aviso de exemplo', texto: 'É assim que a organização fala com todo mundo: o aviso aparece quando a pessoa abre o app e depois fica no carrossel do início, mesmo sem internet.', data: hoje });
+    return l.filter(function (a) { return a && a.id && a.titulo && (!a.ate || a.ate >= hoje); });
+  }
+  function avisosNovos() { return avisosValidos().filter(function (a) { return !D.avVistos[a.id]; }); }
+  function buscarAvisos() {
+    if (!U.avisos || !window.fetch || navigator.onLine === false) return;
+    fetch(U.avisos + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !Array.isArray(j.avisos)) return;
+      var antes = JSON.stringify(ler(CHAVE_AV) || []); try { localStorage.setItem(CHAVE_AV, JSON.stringify(j.avisos)); } catch (e) {}
+      if (antes === JSON.stringify(j.avisos)) return;
+      if (avisosNovos().length) mostrarAvisos(); else if ($('#pagina').hidden && $('#folha').hidden) redesenhar();
+    }).catch(function () {});
+  }
+  function mostrarAvisos(id) {
+    var lista = id ? avisosValidos().filter(function (a) { return a.id === id; }) : avisosNovos(); if (!lista.length) return;
+    if (!id && (!$('#pagina').hidden || !$('#folha').hidden)) return; // não atrapalha quem está no meio de alguma coisa
+    var a = lista[0], resto = id ? 0 : lista.length - 1, pg = $('#pagina');
+    pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela">' + (a.foto ? '<img class="aviso-foto" src="' + esc(a.foto) + '" alt="">' : '<img class="aviso-marca" src="icones/mandala-192.png" alt="">') +
+      '<p class="aviso-rot">Aviso · ' + esc(U.festival || 'festival') + (a.data ? ' · ' + diaCurto(a.data) : '') + '</p><h1>' + esc(a.titulo) + '</h1><p class="aviso-txt">' + esc(a.texto || '') + '</p>' +
+      '<button class="btn largo" data-acao="aviso-ok" data-av="' + esc(a.id) + '">' + (resto ? 'Próximo aviso (' + resto + ')' : 'Entendi') + '</button>' +
+      '<p class="cinza" style="font-size:12px;text-align:center;margin-top:10px">Fica guardado no carrossel do início, mesmo sem internet.</p></div>';
+    pg.hidden = false; pg.scrollTop = 0;
+  }
+  function avisoOk(id) { D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
+
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
+  if (avisosNovos().length) mostrarAvisos();
+  buscarAvisos(); window.addEventListener('online', buscarAvisos);
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); buscarAvisos(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {
     var ehAtualizacao = false, recarregou = false;

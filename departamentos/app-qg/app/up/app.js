@@ -626,6 +626,45 @@
     if (sec > 0) { var alvo = $('#guia-' + sec); if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
   }
 
+  /* ---------- tour guiado: tela escurece, acende uma parte, explica e passa sozinho ---------- */
+  var TOUR = [
+    { alvo: null, aba: 'inicio', t: 'Bem-vindo ao FestOff!', x: 'Em 30 segundos eu te mostro como o app funciona. Ele foi feito para funcionar <b>sem internet</b> lá dentro.' },
+    { alvo: '#heroi', aba: 'inicio', t: 'Guia e avisos', x: 'Deslize para o lado: o guia do festival, como chegar e os avisos da organização.' },
+    { alvo: '.abas [data-aba="prog"]', aba: 'prog', t: 'Meu dia', x: 'Toque na <b>⭐</b> dos DJs que quer ver. Aqui aparece a sua programação, e o app avisa se dois shows batem.' },
+    { alvo: '.abas [data-aba="mapa"]', aba: 'mapa', t: 'Mapa', x: 'O <b>GPS funciona sem internet</b>. Veja os palcos, marque o seu camping e use a bússola.' },
+    { alvo: '.abas [data-aba="amigos"]', aba: 'amigos', t: 'Amigos', x: 'Mande a sua posição por <b>SMS</b> e combine o ponto de encontro. A bússola te leva até eles.' },
+    { alvo: '.abas [data-aba="gastos"]', aba: 'gastos', t: 'Gastos', x: 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.' },
+    { alvo: '.abas [data-aba="itens"]', aba: 'itens', t: 'Itens', x: 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.' },
+    { alvo: '.abas [data-aba="videos"]', aba: 'videos', t: 'Vídeos', x: 'Gravou um momento bom? <b>Marque o take</b> para achar depois.' },
+    { alvo: '[data-acao="guia"].redondo', aba: 'inicio', t: 'Ficou com dúvida?', x: 'O <b>?</b> abre o guia completo do festival a qualquer hora.' },
+    { alvo: null, aba: 'inicio', t: 'Tudo pronto!', x: 'Antes de viajar, <b>abra o app uma vez com internet</b>. Depois é só curtir. Bora pro rolê!', fim: true }];
+  var tour = { i: 0, t: null };
+  var TEMPO_TOUR = 6000;
+  function abrirTour() {
+    fecharEspecial(); fecharFolha(); tour.i = 0;
+    var el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
+    el.hidden = false; passoTour();
+  }
+  function passoTour() {
+    clearTimeout(tour.t); var p = TOUR[tour.i], el = $('#tour'); if (!p || !el) return fimTour();
+    if (p.aba && D.aba !== p.aba) { D.aba = p.aba; modo = null; redesenhar(); window.scrollTo(0, 0); }
+    var alvo = p.alvo ? document.querySelector(p.alvo) : null, r = alvo ? alvo.getBoundingClientRect() : null, m = 8;
+    var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
+    var embaixo = r && r.top < innerHeight / 2, pos = !r ? 'top:50%;transform:translateY(-50%)' : embaixo ? 'top:' + (r.bottom + m + 14) + 'px' : 'bottom:' + (innerHeight - r.top + m + 14) + 'px';
+    el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-barra"><i style="animation-duration:' + (p.fim ? 0 : TEMPO_TOUR) + 'ms"></i></div>' +
+      '<small>' + (tour.i + 1) + ' de ' + TOUR.length + '</small><b>' + p.t + '</b><p>' + p.x + '</p>' +
+      '<div class="tour-bt">' + (p.fim ? '<button class="btn largo" data-tour="fim">Começar</button>' : '<button class="tour-pular" data-tour="pular">Pular</button><button class="btn" data-tour="prox">Próximo</button>') + '</div></div>';
+    if (!p.fim) tour.t = setTimeout(function () { tour.i++; passoTour(); }, TEMPO_TOUR);
+  }
+  function fimTour() { clearTimeout(tour.t); var el = $('#tour'); if (el) { el.hidden = true; el.innerHTML = ''; } D.tourVisto = true; D.aba = 'inicio'; gravar(); redesenhar(); window.scrollTo(0, 0); }
+  document.addEventListener('click', function (ev) {
+    var el = $('#tour'); if (!el || el.hidden || !el.contains(ev.target)) return; ev.preventDefault(); ev.stopPropagation();
+    var b = ev.target.closest('[data-tour]'), a = b && b.dataset.tour;
+    if (a === 'pular' || a === 'fim') return fimTour();
+    tour.i++; passoTour(); // tocar em qualquer lugar (ou em "Próximo") avança
+  }, true);
+  window.addEventListener('resize', function () { var el = $('#tour'); if (el && !el.hidden) passoTour(); });
+
   /* ---------- tutorial: como usar o app ---------- */
   function abrirTutorial() {
     var P = [
@@ -1159,7 +1198,7 @@
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
       case 'guia': return abrirGuia(ds.sec);
-      case 'tutorial': return abrirTutorial();
+      case 'tutorial': return abrirTour();
       case 'mandar-lista': return mandarLista();
       case 'colar-lista': return folhaColarLista();
       case 'ler-lista': return lerLista();
@@ -1181,8 +1220,8 @@
       case 'bussola': return abrirBussola(ds.destino);
       case 'ver-aviso': return mostrarAvisos(ds.av);
       case 'ativar-push': return ativarPush();
-      case 'push-sim': fecharEspecial(); redesenhar(); return ativarPush();
-      case 'push-nao': fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); return redesenhar();
+      case 'push-sim': fecharEspecial(); redesenhar(); ativarPush(); if (!D.tourVisto) setTimeout(abrirTour, 1500); return;
+      case 'push-nao': fecharEspecial(); redesenhar(); if (!D.tourVisto) return setTimeout(abrirTour, 300); if (avisosNovos().length) mostrarAvisos(); return;
       case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
       case 'aviso-ok': return avisoOk(ds.av);
       case 'ligar-bussola': return ligarBussola();
@@ -1270,7 +1309,7 @@
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
-  if (!perguntarPush() && avisosNovos().length) mostrarAvisos();
+  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 400); else if (avisosNovos().length) mostrarAvisos(); }
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

@@ -626,6 +626,7 @@
         fotoGuardar(id, { grande: grande, mini: mini }, function (ok) {
           if (!ok) return aviso('Não consegui guardar a foto (memória cheia?)');
           D.role.push(reg); gravar(); roleTag = ''; redesenhar(); aviso(reg.lat ? 'Foto guardada com o lugar ✓' : 'Foto guardada · procurando o GPS…');
+          if (D.fotoEnvio === undefined) setTimeout(perguntarEnvio, 1200); else enviarFotosLogo();
           if (!reg.lat && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (g) {
             gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() };
             reg.lat = gps.lat; reg.lon = gps.lon; var pp = palcoMaisPerto(); if (pp) { reg.palco = pp.id; var d2 = tocandoEm(pp.id, new Date(reg.t)); if (d2) reg.dj = d2.nome; }
@@ -636,6 +637,36 @@
     };
     img.onerror = function () { URL.revokeObjectURL(url); aviso('Não consegui abrir essa foto'); };
     img.src = url;
+  }
+  // envio das fotos pro FestOff: só com autorização, quando o celular pegar internet (sem GPS, sem nome)
+  function perguntarEnvio() {
+    if (D.fotoEnvio !== undefined || !$('#pagina').hidden) return;
+    clearTimeout(tAviso); $('#aviso').hidden = true;
+    var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Meu rolê</p><h1>Manda suas fotos pro FestOff?</h1>' +
+      '<p class="aviso-txt">Quando o seu celular pegar internet, as fotos que você tirar aqui vão sozinhas para o FestOff, com o dia, a hora e o palco. Sem o seu nome e sem a sua localização. A gente pode repostar no @festoff.app e usar na divulgação.<br><br>Dá para desligar quando quiser, aqui no Meu rolê.</p>' +
+      '<button class="btn largo" data-acao="envio-sim">Pode mandar</button><button class="btn largo contorno-escuro" data-acao="envio-nao">Não mandar</button></div>';
+    pg.hidden = false;
+  }
+  var enviando = false, envioTimer = null;
+  function enviarFotosLogo() { clearTimeout(envioTimer); envioTimer = setTimeout(enviarFotos, 4000); }
+  function enviarFotos() {
+    if (DEMO || !U.id || !window.fetch || navigator.onLine === false || enviando) return;
+    var a = aparelho(); if (!a) return;
+    var apagar = (D.fotoApagarPend || [])[0];
+    if (apagar) { enviando = true; fetch(RELATORIO + '/foto-apagar?f=' + encodeURIComponent(U.id) + '&a=' + a + '&id=' + apagar, { method: 'POST' }).then(function (r) { enviando = false; if (r.ok) { D.fotoApagarPend.shift(); gravar(); enviarFotos(); } }).catch(function () { enviando = false; }); return; }
+    if (!D.fotoEnvio) return;
+    var r = D.role.filter(function (x) { return !x.env; })[0]; if (!r) return;
+    enviando = true;
+    fotoLer(r.id, function (f) {
+      if (!f || !f.grande || !f.mini) { r.env = 'sem'; gravar(); enviando = false; return enviarFotos(); }
+      var cab = new Uint8Array(4); new DataView(cab.buffer).setUint32(0, f.mini.size);
+      var pl = r.palco ? palco(r.palco) : null, q = '?f=' + encodeURIComponent(U.id) + '&a=' + a + '&id=' + r.id + '&t=' + r.t + '&tag=' + (r.tag || '') + '&palco=' + encodeURIComponent(pl && pl.nome || '') + '&dj=' + encodeURIComponent(r.dj || '');
+      fetch(RELATORIO + '/foto' + q, { method: 'POST', body: new Blob([cab, f.mini, f.grande], { type: 'application/octet-stream' }) }).then(function (res) {
+        enviando = false; if (res.ok) r.env = true; else if (res.status === 507 || res.status === 400 || res.status === 413) r.env = 'nao'; else return;
+        gravar(); if (D.aba === 'videos' && $('#pagina').hidden) redesenhar(); enviarFotos();
+      }).catch(function () { enviando = false; });
+    });
   }
   function tirarFoto(tag) {
     roleTag = tag || ''; var inp = $('#role-cam');
@@ -652,6 +683,8 @@
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Meu rolê</h1><p class="sub" style="margin:0">Fotos que guardam o lugar e a hora · tudo no celular, sem internet</p></div></div>';
     h += '<button class="btn largo laranja" data-acao="role-foto" style="height:58px;font-size:16px;margin:4px 0 10px">📷 Tirar foto do momento</button>';
     h += '<div class="role-tags">' + Object.keys(TAGS).map(function (k) { return '<button class="chip" data-role-tag="' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>';
+    if (D.fotoEnvio !== undefined) { var nEnv = D.role.filter(function (x) { return x.env === true; }).length, nFalta = D.role.filter(function (x) { return !x.env; }).length;
+      h += '<button class="role-envio" data-acao="envio-mudar"><span>' + (D.fotoEnvio ? (nFalta ? '⏳ ' + nFalta + (nFalta > 1 ? ' fotos esperando' : ' foto esperando') + ' internet para ir pro FestOff' : '✓ Suas fotos vão pro FestOff' + (nEnv ? ' · ' + nEnv + ' enviada' + (nEnv > 1 ? 's' : '') : '')) : 'Envio de fotos pro FestOff desligado') + '</span><u>' + (D.fotoEnvio ? 'Desligar' : 'Ligar') + '</u></button>'; }
     h += '<button class="role-insta" data-acao="role-insta"><img src="icones/festa/sino.png" alt=""><span><b>Posta e marca o @festoff.app</b><small>Mostrou o app no story? Marca a gente que a gente reposta.</small></span></button>';
     if (!D.role.length) h += '<div class="secao"><h2>Suas fotos aparecem aqui</h2><span class="cinza" style="font-size:12px">toque para tirar</span></div><div class="grade-f exemplo">' +
       [['palco-main', '', 'Palco'], ['arte-3', 'barraca', TAGS.barraca], ['palco-303', '', 'Set favorito'], ['arte-5', 'encontro', TAGS.encontro], ['palco-beach', 'carro', TAGS.carro], ['arte-8', '', 'Pôr do sol']].map(function (e) {
@@ -1366,7 +1399,7 @@
     if (ds.roleTag) return tirarFoto(ds.roleTag);
     if (ds.foto) return folhaFoto(ds.foto);
     if (ds.fotoTag) { var ft = ds.fotoTag.split(':'), rf = D.role.filter(function (x) { return x.id === ft[0]; })[0]; if (rf) { rf.tag = rf.tag === ft[1] ? '' : ft[1]; gravar(); folhaFoto(rf.id); redesenhar(); } return; }
-    if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharEspecial(); redesenhar(); } return; }
+    if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role.forEach(function (x) { if (x.id === ds.apagarFoto && x.env === true) { D.fotoApagarPend = (D.fotoApagarPend || []).concat(x.id); setTimeout(enviarFotos, 500); } }); D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharEspecial(); redesenhar(); } return; }
     if (ds.verFoto) { var rv = D.role.filter(function (x) { return x.id === ds.verFoto; })[0]; fecharEspecial(); irAba('mapa'); if (rv && rv.lat) setTimeout(function () { if (mundo.map) mundo.map.easeTo({ center: [rv.lon, rv.lat], zoom: 17, duration: 700 }); var vz = $('#visor'); if (vz) vz.scrollIntoView({ block: 'center' }); }, 700); return; }
     if (ds.tipo) {
       fecharFolha();
@@ -1402,6 +1435,9 @@
       case 'bussola': return abrirBussola(ds.destino);
       case 'ver-aviso': return mostrarAvisos(ds.av);
       case 'ativar-push': return ativarPush();
+      case 'envio-sim': D.fotoEnvio = true; gravar(); fecharEspecial(); redesenhar(); aviso('Combinado: quando tiver internet, as fotos vão sozinhas ✓'); enviarFotos(); return;
+      case 'envio-nao': D.fotoEnvio = false; gravar(); fecharEspecial(); redesenhar(); return;
+      case 'envio-mudar': if (D.fotoEnvio) { if (!confirm('Parar de mandar suas fotos pro FestOff? As que já foram continuam lá.')) return; D.fotoEnvio = false; } else D.fotoEnvio = true; gravar(); redesenhar(); enviarFotos(); return;
       case 'push-sim': fecharEspecial(); redesenhar(); ativarPush(); if (!D.tourVisto) setTimeout(abrirTour, 1500); return;
       case 'push-nao': fecharEspecial(); redesenhar(); if (!D.tourVisto) return setTimeout(abrirTour, 300); if (avisosNovos().length) mostrarAvisos(); return;
       case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
@@ -1526,11 +1562,11 @@
   }
   setTimeout(function () { depoisDeEntrar(function () { if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, document.body.dataset.entrouAgora ? 300 : 1100); else if (avisosNovos().length) mostrarAvisos(); } }); }, 400);
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
-  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
+  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); enviarFotosLogo(); }); setTimeout(enviarFotos, 8000);
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {
     var ehAtualizacao = false, recarregou = false;

@@ -483,10 +483,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .abas{padding-top:4px;padding-bottom:4px;border-radius:20px}
   main{padding-bottom:70px}
 }
-/* bordas: sem moldura branca nos cartões claros; fio fino só no cartão colorido; sombra mais suave */
-.slide{border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(20,17,43,.10)}
-.slide-ic{border:0;box-shadow:0 8px 20px rgba(20,17,43,.07)}
-.hub-fc{border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(20,17,43,.10)}
+/* CELULAR DEITADO: usa a largura toda (sem faixa vazia dos lados) */
 @media (orientation:landscape) and (max-height:540px){
-  .heroi{margin:0;padding:4px 0 6px;gap:16px;border-radius:28px}
+  main,.pagina .corpo-pag,.hub>*,.aviso-tela,.bussola-tela{max-width:none}
+  main{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  .abas{width:auto;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none}
+  .heroi{margin:0 calc(-1 * max(24px,env(safe-area-inset-left)));padding:4px max(24px,env(safe-area-inset-left)) 6px}
+  .heroi .slide{flex-basis:calc(50% - 6px)}
+  .folha{max-width:none}
 }
+@media (orientation:landscape) and (max-height:540px){.abas{max-width:none;margin:0}}

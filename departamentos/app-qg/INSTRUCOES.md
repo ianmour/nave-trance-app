@@ -34,3 +34,5 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - Falta: foto do "Sobre" (a pessoa manda o arquivo), publicar num link grátis (pedir autorização), senha definitiva.
 
 - **Publicação:** `netlify.toml` na raiz do repositório publica só `departamentos/app-qg/app` no Netlify (conta grátis da pessoa, ligada ao GitHub, branch `claude/video-editor-setup-mkodfr`). Cada push atualiza o app sozinho.
+
+- Carrossel do início = avisos do festival. Vem do guia: cada parte do guia tem um campo `aviso` (frase curta) e pode ter `foto` (número da foto). Tocar no cartão abre o guia naquela parte. Passa sozinho a cada 4,5 s e para 8 s quando a pessoa mexe. (v36)

@@ -272,12 +272,13 @@
   /* ---------- mapa infinito: mapa do mundo guardado no celular (MapLibre + OpenStreetMap) com a foto aérea do festival por cima ---------- */
   var mundo = { map: null, el: null, mk: [], noite: null, carregando: false, falhou: false };
   function temMundo() { return !!(U.mundo && transf() && !mundo.falhou); }
-  function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO; }
+  function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO && !!window.Mapa3D; }
   function carregarMundo(depois) {
     if (usaMundo() || mundo.carregando) return; mundo.carregando = true;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/maplibre-gl.css'; document.head.appendChild(css);
-    var falta = 2; function um() { if (--falta === 0) { mundo.carregando = false; if (!window.maplibregl) mundo.falhou = true; else iniciarProtocolo(); depois && depois(); } }
-    ['vendor/maplibre-gl.js', 'mundo/estilo.js'].forEach(function (src) { var sc = document.createElement('script'); sc.src = src; sc.onload = um; sc.onerror = function () { mundo.falhou = true; um(); }; document.head.appendChild(sc); });
+    if (!mundo.globo) fetch('mundo/globo.json').then(function (r) { return r.json(); }).then(function (g) { mundo.globo = g; if (mundo.map && mundo.map.isStyleLoaded()) aposEstilo(); }).catch(function () {});
+    var falta = 3; function um() { if (--falta === 0) { mundo.carregando = false; if (!window.maplibregl) mundo.falhou = true; else iniciarProtocolo(); depois && depois(); } }
+    ['vendor/maplibre-gl.js', 'mundo/estilo.js', 'mapa3d.js'].forEach(function (src) { var sc = document.createElement('script'); sc.src = src; sc.onload = um; sc.onerror = function () { mundo.falhou = true; um(); }; document.head.appendChild(sc); });
   }
   // Os pedaços do mapa vêm da memória do celular (sem internet). Pedaço que não existe = pedaço vazio.
   function iniciarProtocolo() {
@@ -291,7 +292,15 @@
     });
   }
   // Guarda o mapa do mundo da região no celular (uma vez), em segundo plano.
-  function guardarMundo() {
+  function guardarSatelite() {
+    if (!window.caches) return;
+    caches.open('festoff-satelite').then(function (c) { return c.match('ok').then(function (ok) { if (ok) return;
+      return fetch('mundo/sat/lista.json').then(function (r) { return r.json(); }).then(function (l) {
+        var i = 0; function lote() { var parte = l.slice(i, i + 12); i += 12; if (!parte.length) return c.put('ok', new Response('1'));
+          return Promise.all(parte.map(function (t) { var u = 'mundo/sat/' + t; return c.match(u).then(function (j) { return j || fetch(u).then(function (r) { if (r.ok) return c.put(u, r); }); }); })).then(lote); }
+        return lote(); }); }); }).catch(function () {});
+  }
+  function guardarMundo() { guardarSatelite();
     if (!U.mundo || !window.caches) return; var nome = 'festoff-mundo-' + U.mundo.pasta.replace(/\W/g, '-');
     caches.open(nome).then(function (c) { return c.match('ok').then(function (ok) { if (ok) return;
       return fetch(U.mundo.pasta + '/lista.json').then(function (r) { return r.json(); }).then(function (l) {
@@ -311,21 +320,23 @@
     var a = new Date(), s = solDe(isoDia(a)); return !s.nascer || !s.por ? false : (a < new Date(s.nascer.getTime() - 15 * 60000) || a > new Date(s.por.getTime() + 15 * 60000));
   }
   function estiloMundo(noite) {
-    var E = window.MUNDO_ESTILO, camadas = (noite ? E.escuro : E.claro).slice(), img = null;
-    try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {}
-    img = img || (U.mapa && (U.mapa.imgSuave || U.mapa.img)); // foto com bordas que somem no mapa
-    var fontes = { protomaps: { type: 'vector', tiles: ['fo://' + U.mundo.pasta + '/{z}/{x}/{y}.pbf'], maxzoom: U.mundo.maxzoom || 15, attribution: '© OpenStreetMap · Protomaps' } };
-    if (img) { fontes.festa = { type: 'image', url: img, coordinates: [LL(0, 0), LL(100, 0), LL(100, 100), LL(0, 100)] };
-      camadas.push({ id: 'festa', type: 'raster', source: 'festa', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': noite ? .72 : 1, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 15, 1] } }); }
-    var cc = U.comoChegar;
+    var img = null; try { img = localStorage.getItem(CHAVE_MAPA); } catch (e) {} // só a foto que a própria pessoa escolheu (a aérea padrão saiu: agora é satélite + 3D)
+    var fontes = {}, rotas = [], cc = U.comoChegar;
     if (cc && cc.linhas) {
       var feats = Object.keys(cc.linhas).map(function (k) { return { type: 'Feature', properties: { tipo: k === 'atalho' ? 'evitar' : 'boa' }, geometry: { type: 'LineString', coordinates: cc.linhas[k] } }; });
       fontes.rotas = { type: 'geojson', data: { type: 'FeatureCollection', features: feats } };
-      camadas.push({ id: 'rota-fundo', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'boa'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': noite ? '#1a1530' : '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 5, 14, 11], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
-      camadas.push({ id: 'rota-boa', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'boa'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F6B932', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3, 14, 7], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
-      camadas.push({ id: 'rota-evitar', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'evitar'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#E1474A', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.5, 14, 6], 'line-dasharray': [1.2, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
+      rotas.push({ id: 'rota-fundo', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'boa'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': noite ? '#1a1530' : '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 5, 14, 11], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
+      rotas.push({ id: 'rota-boa', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'boa'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F6B932', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3, 14, 7], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
+      rotas.push({ id: 'rota-evitar', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'evitar'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#E1474A', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.5, 14, 6], 'line-dasharray': [1.2, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
     }
-    return { version: 8, sources: fontes, layers: camadas };
+    return Mapa3D.estilo({ noite: noite, U: U, LL: LL, globo: mundo.globo, base: window.MUNDO_ESTILO.claro, img: img, fontes: fontes, rotas: rotas });
+  }
+  // depois de cada troca de estilo (dia/noite): mundo, linha até a festa e os modelos 3D
+  function aposEstilo() {
+    var m = mundo.map; if (!m) return;
+    if (mundo.globo) ['terra', 'lagos', 'paises', 'estados'].forEach(function (k) { var s = m.getSource('g' + k.charAt(0).toUpperCase() + k.slice(1)); if (s) s.setData(mundo.globo[k]); });
+    Mapa3D.modelos(m, { noite: mundo.noite, U: U, LL: LL });
+    marcadoresMundo();
   }
   function montarMundo() {
     var vaga = $('#mundo-vaga'); if (!vaga) return;
@@ -333,9 +344,13 @@
     if (!mundo.el) {
       mundo.el = document.createElement('div'); mundo.el.id = 'mundo-mapa'; vaga.appendChild(mundo.el);
       var q = posPalco(palco(D.sel)), lim = U.mundo.limites;
-      mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: 16, minZoom: 6.5, maxZoom: 19.5,
-        maxBounds: [[lim[0] - .4, lim[1] - .4], [lim[2] + .4, lim[3] + .4]], attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: true, touchPitch: false, fadeDuration: 0 });
       mundo.noite = noite;
+      mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: 16, pitch: 50, minZoom: 1.5, maxZoom: 19, maxPitch: 70, renderWorldCopies: true,
+        attributionControl: { compact: true }, pitchWithRotate: true, dragRotate: true, touchPitch: true, fadeDuration: 0 });
+      mundo.map.on('style.load', aposEstilo); Mapa3D.animar(mundo.map, true);
+      // de longe o mapa fica reto (como o Google); inclina conforme aproxima da festa
+      var inclinacao = function () { var z = mundo.map.getZoom(), mx = z < 7 ? 0 : z < 11 ? 30 : z < 13 ? 50 : 70; if (mundo.map.getMaxPitch() !== mx) mundo.map.setMaxPitch(mx); };
+      mundo.map.on('zoom', inclinacao); inclinacao();
       mundo.map.on('click', function (e) { if (!modo) return; var m = geoParaMapa(e.lngLat.lat, e.lngLat.lng, true); cliqueXY(Math.round(m.x * 10) / 10, Math.round(m.y * 10) / 10); });
       mundo.map.on('rotate', ajustarCone); mundo.map.on('zoom', zoomMundo); mundo.map.on('dragstart', function () { if (D.seguir) { D.seguir = false; gravar(); var b = $('[data-acao="seguir"]'); if (b) { b.classList.remove('on'); b.lastChild.textContent = 'Seguir'; } } });
       mundo.map.on('load', function () { var a = mundo.el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
@@ -367,6 +382,10 @@
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon), pos = foraDoMapa(m) ? [gps.lon, gps.lat] : LL(m.x, m.y);
       mundo.eu = mk('<i class="precisao-mundo"></i><div class="eu">' + (bus.rumoCel !== null ? '<i class="cone"></i>' : '') + '</div>', pos, 'center', 'eu-mk'); ajustarCone(); }
     else mundo.eu = null;
+    // longe da festa (outra cidade, outro estado): linha tracejada até lá e quanto falta
+    var festa = LL(50, 50), longe = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0, meio = null;
+    if (window.Mapa3D) meio = Mapa3D.viagem(mundo.map, longe > 3000 ? [gps.lon, gps.lat] : null, festa);
+    if (meio) mk('<span class="dist-festa">' + (longe < 100000 ? (longe / 1000).toFixed(1).replace('.', ',') : Math.round(longe / 1000)) + ' km até a ' + esc(U.nomeCurto || U.festival) + '</span>', meio, 'center', 'longe-so');
     zoomMundo();
   }
   function ajustarCone() { var e = mundo.eu && mundo.eu.querySelector('.cone'); if (e && bus.rumoCel !== null) e.style.setProperty('--h', (bus.rumoCel - mundo.map.getBearing()) + 'deg'); }
@@ -1225,7 +1244,7 @@
       '<p>Cada amigo instala no próprio celular. As marcações de cada um ficam só no celular de cada um.</p>' +
       '<p>Para não digitar os horários 3 vezes, quem tiver os horários manda pros outros (por AirDrop, Quick Share ou WhatsApp).</p>' +
       '<div class="botoes"><button class="btn" data-acao="exportar">Mandar horários</button><button class="btn contorno" data-acao="importar">Receber</button></div>' +
-      '<p class="cinza" style="font-size:11px;margin-top:20px">FestOff · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas do festival · ' + esc((U.mapa && U.mapa.credito) || '') + (U.mundo ? ' · mapa da região: © colaboradores do OpenStreetMap, via Protomaps · motor do mapa: MapLibre' : '') + '</p>');
+      '<p class="cinza" style="font-size:11px;margin-top:20px">FestOff · versão ' + U.versao + ' · tudo guardado neste celular · fotos de edições passadas do festival · ' + esc((U.mapa && U.mapa.credito) || '') + (U.mundo ? ' · mapa da região: © colaboradores do OpenStreetMap, via Protomaps · satélite: Sentinel-2 cloudless 2016 by EOX (contém dados Copernicus Sentinel modificados, CC BY 4.0) · mundo: Natural Earth · modelos 3D: Kenney (CC0) · motor do mapa: MapLibre e three.js' : '') + '</p>');
   }
   function folhaAjudaGPS() {
     var passos = mapaPadrao() ? [['✓', 'O mapa já vem <b>encaixado no mundo real</b>: toque no botão de GPS (em cima, à direita) e o seu ponto azul aparece sozinho.'],

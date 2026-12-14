@@ -1,12 +1,12 @@
 // Modelos 3D do mapa (coqueiros, árvores, barracas, barco e palcos) desenhados com three.js por cima do MapLibre.
 // Modelos: Kenney (CC0, domínio público) — pasta modelos3d/. Se algo falhar, o mapa continua com os blocos simples.
-import * as THREE from 'three';
+import * as THREE from './vendor/three/three.module.min.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 
-const espera = () => new Promise((ok) => { const iv = setInterval(() => { if (window.MAPA && window.P3 && window.MAPA.isStyleLoaded && window.MAPA.isStyleLoaded()) { clearInterval(iv); ok(window.MAPA); } }, 150); });
 
 const ARQ = { arv: ['tree_default', 'tree_detailed', 'tree_oak', 'tree_fat'], coq: ['tree_palmDetailedTall', 'tree_palmBend', 'tree_palmTall', 'palm-detailed-bend'], tenda: ['tent_detailedOpen', 'tent_smallClosed', 'tent_detailedClosed'], barco: ['ship-medium'] };
 
+let MODELOS = null, RENDER = null;
 function carregar(nome) { return new Promise((ok, erro) => new GLTFLoader().load('modelos3d/' + nome + '.glb', (g) => ok(g.scene), undefined, erro)); }
 
 // junta as peças de um modelo (cada material vira uma peça) já na altura pedida, com a base no chão
@@ -18,8 +18,10 @@ function pecas(cena, altura) {
   return out;
 }
 
-espera().then(async (map) => {
-  const NOITE = window.NOITE, LL = window.LLp, CORES = window.CORES;
+// instala as camadas 3D no mapa (chamar de novo depois de trocar dia/noite)
+export async function instalar(map, cfg) {
+  const NOITE = cfg.noite, LL = cfg.LL, CORES = cfg.cores, P3 = cfg.pontos, PALCOS_U = cfg.U.palcos;
+  ['chao-3d', 'modelos-3d'].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
   const O = LL(55, 48), origem = maplibregl.MercatorCoordinate.fromLngLat(O, 0), s = origem.meterInMercatorCoordinateUnits();
   const KM = 111320, C = Math.cos(O[1] * Math.PI / 180);
   const xz = (lon, lat) => [(lon - O[0]) * KM * C, -(lat - O[1]) * KM]; // metros: x = leste, z = sul
@@ -30,9 +32,10 @@ espera().then(async (map) => {
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -900, right: 900, top: 1300, bottom: -1300, near: 10, far: 2000 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4;
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(4000, 5000), new THREE.ShadowMaterial({ opacity: NOITE ? .25 : .38 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
 
-  let modelos;
-  try { modelos = {}; for (const g of Object.keys(ARQ)) modelos[g] = await Promise.all(ARQ[g].map(carregar)); }
-  catch (e) { console.warn('modelos 3D não carregaram', e); return; }
+  if (!MODELOS) { try { const m = {}; for (const g of Object.keys(ARQ)) m[g] = await Promise.all(ARQ[g].map(carregar)); MODELOS = m; }
+    catch (e) { console.warn('modelos 3D não carregaram', e); return; } }
+  const modelos = MODELOS;
+  if (!map.getStyle() || (map.getStyle().layers || []).every((l) => l.id !== 'feixe')) return; // estilo trocou no meio
 
   const tmp = new THREE.Object3D(), cor = new THREE.Color();
   function plantar(grupo, pontos, altura, opc = {}) {
@@ -51,16 +54,12 @@ espera().then(async (map) => {
       });
     });
   }
-  // nada de árvore, coqueiro ou barraca em cima dos palcos (deixa uma clareira em volta de cada um)
-  const PALCOS = (window.UP || window.FESTIVAL).palcos.map((p) => ({ c: xz(...LL(p.x, p.y)), r: (p.id === 'main' ? 24 : p.id === 'artboat' ? 16 : 13) * 1.9 + 6 }));
-  const livre = (lista) => lista.filter((p) => { const [x, z] = xz(p[0], p[1]); return PALCOS.every((q) => Math.hypot(x - q.c[0], z - q.c[1]) > q.r); });
-  window.P3.arv = livre(window.P3.arv); window.P3.coq = livre(window.P3.coq); window.P3.tenda = livre(window.P3.tenda);
-  plantar('arv', window.P3.arv, (p) => 8 + p[3] * 7, { natural: true });
-  plantar('coq', window.P3.coq, (p) => 10 + p[3] * 4, { natural: true });
-  plantar('tenda', window.P3.tenda, (p) => 1.7 + p[2] * .5, { cor: (p) => new THREE.Color(CORES[p[3]]).lerp(new THREE.Color('#ffffff'), .15) });
+  plantar('arv', P3.arv, (p) => 8 + p[3] * 7, { natural: true });
+  plantar('coq', P3.coq, (p) => 10 + p[3] * 4, { natural: true });
+  plantar('tenda', P3.tenda, (p) => 1.7 + p[2] * .5, { cor: (p) => new THREE.Color(CORES[p[3]]).lerp(new THREE.Color('#ffffff'), .15) });
 
   // palcos: tablado + tenda colorida em cone + mastro, na cor de cada palco
-  (window.UP || window.FESTIVAL).palcos.forEach((p) => {
+  PALCOS_U.forEach((p) => {
     const [x, z] = xz(...LL(p.x, p.y)), grande = p.id === 'main', r = grande ? 24 : 13, g = new THREE.Group(); g.position.set(x, 0, z);
     if (p.id === 'artboat') { const b = pecas(modelos.barco[0], 1); const grp = new THREE.Group(); b.forEach((pc) => { const me = new THREE.Mesh(pc.geo, pc.mat); me.applyMatrix4(pc.m); grp.add(me); });
       const cx = new THREE.Box3().setFromObject(grp).getSize(new THREE.Vector3()), k = 26 / Math.max(cx.x, cx.z); grp.scale.set(k, k, k); grp.rotation.y = .6; g.add(grp); g.traverse((o) => { o.castShadow = true; }); cena.add(g); return; }
@@ -80,7 +79,8 @@ espera().then(async (map) => {
   const geoMar = new THREE.BufferGeometry(), pos = [];
   function montarMar() {
     pos.length = 0;
-    map.querySourceFeatures('pm', { sourceLayer: 'water' }).filter((f) => f.properties.kind === 'ocean').forEach((f) => {
+    if (!map.getSource('protomaps')) return;
+    map.querySourceFeatures('protomaps', { sourceLayer: 'water' }).filter((f) => f.properties.kind === 'ocean').forEach((f) => {
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       polys.forEach((anel) => { const fora = anel[0].map((c) => xz(c[0], c[1]));
         if (!fora.some((p) => Math.abs(p[0]) < 3000 && Math.abs(p[1]) < 3000)) return;
@@ -92,7 +92,8 @@ espera().then(async (map) => {
     });
     geoMar.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geoMar.computeBoundingSphere();
   }
-  montarMar(); map.on('sourcedata', (e) => { if (e.sourceId === 'pm' && e.isSourceLoaded) montarMar(); });
+  montarMar(); if (instalar.ouvinte) map.off('sourcedata', instalar.ouvinte);
+  instalar.ouvinte = (e) => { if (e.sourceId === 'protomaps' && e.isSourceLoaded) montarMar(); }; map.on('sourcedata', instalar.ouvinte);
   // grão do chão: textura de grama em tons de cinza multiplicada por cima do satélite (só perto)
   const det = new THREE.TextureLoader().load('modelos3d/texturas/detalhe-chao.jpg'); det.wrapS = det.wrapT = THREE.RepeatWrapping;
   const grao = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { d: { value: det } },
@@ -122,18 +123,16 @@ espera().then(async (map) => {
 
   // duas camadas: o mar/chão fica embaixo das linhas do mapa (espuma, caminhos); os modelos ficam por cima de tudo
   const cenaChao = new THREE.Scene(); cena.remove(mar); cena.remove(grao); cenaChao.add(grao, mar);
-  const camera = new THREE.Camera(); let renderer = null;
+  const camera = new THREE.Camera();
   function matriz(args) { const mm = args && args.defaultProjectionData ? args.defaultProjectionData.mainMatrix : args;
     const l = new THREE.Matrix4().makeTranslation(origem.x, origem.y, origem.z).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
     camera.projectionMatrix = new THREE.Matrix4().fromArray(mm).multiply(l); }
-  function criar(m, gl) { if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; } }
+  function criar(m, gl) { if (!RENDER) { RENDER = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); RENDER.autoClear = false; RENDER.shadowMap.enabled = true; RENDER.shadowMap.type = THREE.PCFSoftShadowMap; } }
   const camadaChao = { id: 'chao-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = (window.TEMPO3D !== undefined ? window.TEMPO3D : performance.now()) / 1000; renderer.resetState(); renderer.render(cenaChao, camera); } };
+    render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = performance.now() / 1000; RENDER.resetState(); RENDER.render(cenaChao, camera); } };
   const camada = { id: 'modelos-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); renderer.resetState(); renderer.render(cena, camera); map.triggerRepaint(); } };
-  ['arv', 'tenda', 'palco'].forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
+    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); RENDER.render(cena, camera); } };
   map.addLayer(camadaChao, map.getLayer('espuma') ? 'espuma' : undefined);
   map.addLayer(camada, map.getLayer('feixe') ? 'feixe' : undefined);
-  if (map.getLayer('espuma')) { map.setPaintProperty('espuma', 'line-width', ['interpolate', ['exponential', 2], ['zoom'], 10, .4, 16, 9, 19, 60]); map.setPaintProperty('espuma', 'line-blur', ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 7, 19, 50]); map.setPaintProperty('espuma', 'line-opacity', NOITE ? .2 : .75); }
   window.MODELOS_OK = true;
-});
+}

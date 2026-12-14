@@ -51,6 +51,10 @@ espera().then(async (map) => {
       });
     });
   }
+  // nada de árvore, coqueiro ou barraca em cima dos palcos (deixa uma clareira em volta de cada um)
+  const PALCOS = (window.UP || window.FESTIVAL).palcos.map((p) => ({ c: xz(...LL(p.x, p.y)), r: (p.id === 'main' ? 24 : p.id === 'artboat' ? 16 : 13) * 1.9 + 6 }));
+  const livre = (lista) => lista.filter((p) => { const [x, z] = xz(p[0], p[1]); return PALCOS.every((q) => Math.hypot(x - q.c[0], z - q.c[1]) > q.r); });
+  window.P3.arv = livre(window.P3.arv); window.P3.coq = livre(window.P3.coq); window.P3.tenda = livre(window.P3.tenda);
   plantar('arv', window.P3.arv, (p) => 8 + p[3] * 7, { natural: true });
   plantar('coq', window.P3.coq, (p) => 10 + p[3] * 4, { natural: true });
   plantar('tenda', window.P3.tenda, (p) => 1.7 + p[2] * .5, { cor: (p) => new THREE.Color(CORES[p[3]]).lerp(new THREE.Color('#ffffff'), .15) });

@@ -154,7 +154,7 @@ S['fim']=f'''<section id="fim" lang="pt-BR" style="background:#FFFFFF">
 <img class="anima" src="{MANDALA}" alt="Logo do FestOff: mandala que aponta" style="width:380px;height:380px">
 <img class="anima" src="{NOME}" alt="FestOff" style="--i:1;width:520px;height:116px;object-fit:contain">
 <h2 class="anima" style="--i:2;font-size:84px">bora?</h2>
-<p class="sub anima" style="--i:3;font-size:36px">[seu nome] · [seu WhatsApp]</p>
+<p class="sub anima" style="--i:3;font-size:36px">@festoff · (82) 98724-6541</p>
 </div>
 </section>'''
 open(D+'deck.css','w').write(css)

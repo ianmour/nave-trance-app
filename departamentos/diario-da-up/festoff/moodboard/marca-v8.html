@@ -2,9 +2,12 @@
 *{margin:0;box-sizing:border-box}body{background:#888}
 .pg{width:1920px;height:1080px;position:relative;overflow:hidden;page-break-after:always}
 .capa{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px}
-.capa .m{width:560px;height:560px}.capa .n{width:640px}
+.capa .m{width:860px;height:860px}.capa .n{width:640px}
 .preta{background:#0E0B1C}
-.grade{position:absolute;inset:90px 120px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:28px}
+.nomeg{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:1180px}
+.grade{position:absolute;left:50%;transform:translateX(-50%);top:530px;display:grid;grid-template-columns:repeat(8,176px);grid-auto-rows:176px;gap:22px;justify-content:center}
+.grade .t{border-radius:34px}
+.grade .t:nth-child(n+9){transform:translateX(99px)}
 .t{border-radius:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .t img{width:62%;height:62%;object-fit:contain}
 .clara{background:#F4F3FA}
@@ -19,8 +22,8 @@
 .av{position:absolute;right:150px;bottom:110px;display:flex;gap:26px}
 .av svg{width:150px;height:150px;border-radius:40px;box-shadow:0 12px 28px rgba(20,17,43,.15)}
 </style></head><body>
-<section class="pg capa"><img class="m" src="mandala-aponta.png"><img class="n" src="nome-gradiente.png"></section>
-<section class="pg preta"><div class="grade">
+<section class="pg capa"><img class="m" src="mandala-aponta.png"></section>
+<section class="pg preta"><img class="nomeg" src="nome-gradiente.png"><div class="grade">
 <div class="t" style="background:#EFDDFF"><img src="../icones/v3/palcos.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/line-up.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/mapa.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/camping.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/amigos.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/por-do-sol.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/o-que-levar.png"></div><div class="t" style="background:#EFDDFF"><img src="../icones/v3/pulseira.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/sem-sinal.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/caminho.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/onibus.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/carro.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/aviao.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/sino.png"></div><div class="t" style="background:#EFDDFF"><img src="../icones/v3/bussola.png"></div>
 </div></section>
 <section class="pg clara">

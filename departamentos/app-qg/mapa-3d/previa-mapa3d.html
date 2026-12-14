@@ -1,0 +1,153 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia mapa 3D</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+<style>
+html,body{margin:0;height:100%;background:#0E0B1C}#m{position:absolute;inset:0}
+#espaco{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 46%,#2A1F55 0,#0E0B1C 62%)}
+#espaco:before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);filter:blur(90px);opacity:.28}
+#espaco i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.voce{display:flex;flex-direction:column;align-items:center;gap:6px}.voce b{font:700 12px Poppins,sans-serif;background:#3D8FD5;color:#fff;padding:4px 10px;border-radius:99px;border:2px solid #fff;box-shadow:0 6px 14px rgba(20,17,43,.3);white-space:nowrap}
+.dist{font:800 13px Poppins,sans-serif;color:#14112B;background:#fff;padding:5px 12px;border-radius:99px;box-shadow:0 8px 18px rgba(20,17,43,.25);white-space:nowrap}
+.etq{display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.etq b{font:700 11px Poppins,sans-serif;color:#fff;padding:5px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 6px 14px rgba(20,17,43,.25);border:2px solid #fff}
+.etq i{width:2px;height:16px;background:#fff;opacity:.9}
+.marco{font:600 11px Poppins,sans-serif;color:#14112B;background:rgba(255,255,255,.88);padding:3px 9px;border-radius:99px;box-shadow:0 4px 10px rgba(20,17,43,.12)}
+.eu{width:18px;height:18px;border-radius:50%;background:#3D8FD5;border:3px solid #fff;box-shadow:0 0 0 8px rgba(61,143,213,.22)}
+.selo{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:5px 14px 5px 5px;box-shadow:0 10px 24px rgba(20,17,43,.22);font:800 15px Poppins,sans-serif;color:#14112B}.selo img{width:30px;height:30px}
+.noite .selo{background:#14112B;color:#fff}
+.noite .marco{background:rgba(20,17,43,.8);color:#fff}
+</style></head><body>
+<div id="espaco"></div><div id="m"></div>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="dados.js"></script>
+<script>
+const U = window.FESTIVAL || window.UP || window.DADOS;
+const q = new URLSearchParams(location.search), NOITE = q.get('noite') === '1';
+if (NOITE) document.body.classList.add('noite');
+// ---- encaixe: % do mapa → lon/lat (mesma conta do app: dois pontos conhecidos) ----
+const G = U.mapa.geo, p1 = G.pontos[0], p2 = G.pontos[1], lat0 = p1.lat, lon0 = p1.lon, K = 111320, C = Math.cos(lat0 * Math.PI / 180);
+const W = (x, y) => [x * 4, -y * 6];
+const M = (g) => [(g.lon - lon0) * K * C, (g.lat - lat0) * K];
+const w1 = W(p1.x, p1.y), w2 = W(p2.x, p2.y), m1 = M(p1), m2 = M(p2);
+const dw = [w2[0] - w1[0], w2[1] - w1[1]], dm = [m2[0] - m1[0], m2[1] - m1[1]], den = dw[0] ** 2 + dw[1] ** 2;
+const A = [(dm[0] * dw[0] + dm[1] * dw[1]) / den, (dm[1] * dw[0] - dm[0] * dw[1]) / den];
+function LL(x, y) { const w = W(x, y), z = [w[0] - w1[0], w[1] - w1[1]]; const e = m1[0] + A[0] * z[0] - A[1] * z[1], n = m1[1] + A[1] * z[0] + A[0] * z[1]; return [lon0 + e / (K * C), lat0 + n / K]; }
+const AZ = (() => { const a = LL(50, 100), b = LL(50, 0); return Math.atan2((b[0] - a[0]) * C, b[1] - a[1]) * 180 / Math.PI; })();
+const MPP = Math.hypot(A[0], A[1]) * 4; // metros por 1% em x
+const poly = (pts) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...pts, pts[0]].map(p => LL(p[0], p[1]))] } });
+const fc = (f) => ({ type: 'FeatureCollection', features: f });
+// círculo (em metros) para virar 3D
+function circ(lonlat, r, n, props) { const pts = []; for (let k = 0; k <= n; k++) { const a = k / n * 2 * Math.PI; pts.push([lonlat[0] + r * Math.cos(a) / (K * C), lonlat[1] + r * Math.sin(a) / K]); } return { type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [pts] } }; }
+// ---- desenho do festival (contornos tirados da foto aérea, em %) ----
+const costa = [[24, -120], [44, -40], [54, 0], [68, 33], [82, 60], [96, 87], [104, 100], [116, 140], [140, 220]];      // onde a água encosta
+const mato = [[14, -120], [34, -40], [43, 0], [58, 33], [72, 60], [86, 87], [94, 100], [106, 140], [130, 220]];       // onde acaba o coqueiral
+const TERRA = poly([...mato, [-300, 220], [-300, -120]]);
+const MAR = poly([...costa, [400, 220], [400, -120]]);
+const AREIA = poly([...mato, ...costa.slice().reverse()]);
+const AGUA_RASA = poly([...costa, ...costa.slice().reverse().map(p => [p[0] + 7, p[1] - 2])]);
+const COQUEIRAL = poly([...mato, ...mato.slice().reverse().map(p => [p[0] - 9, p[1] + 1])]);
+const MANGUE = poly([[23, 0], [36, 0], [44, 25], [56, 45], [66, 62], [68, 72], [60, 70], [52, 56], [44, 40], [36, 22]]);
+const CAMPING = poly([[22, 13], [30, 33], [38, 56], [42, 75], [43, 83], [66, 76], [58, 71], [48, 56], [40, 36], [28, 12]]);
+const CAMINHOS = fc([
+  { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[0, 40], [8, 55], [16, 75], [24, 100], [30, 130]].map(p => LL(...p)) } },
+  { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[30, 30], [36, 41], [44, 52], [53, 51], [58, 50]].map(p => LL(...p)) } },
+  { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[42, 70], [52, 66], [64, 62], [72, 64]].map(p => LL(...p)) } },
+  { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[44, 8], [47, 18], [51, 23], [55, 29], [59, 37], [64, 46], [68, 54], [72, 62], [75, 69], [80, 80]].map(p => LL(...p)) } },
+]);
+// pontinhos: árvores, coqueiros e barracas (sorteio fixo, sempre igual)
+let semente = 7; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+function dentro(pt, pol) { let c = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, yi] = pol[i], [xj, yj] = pol[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
+const P = (f) => f.geometry.coordinates[0].slice(0, -1);
+const ARV = [], TENDA = [];
+const verdes = ['#7CCB9E', '#5DB98A', '#8FD6AE', '#4FAF83'], cores = ['#C13CFF', '#7B5CFF', '#00C2A8', '#FFB703', '#FF5E3A', '#E64C9E', '#3D8FD5', '#ffffff'];
+const evita = [P(MAR), P(AREIA), P(MANGUE), P(CAMPING)], perto = (x, y) => Math.max(Math.abs(x - 50) / 70, Math.abs(y - 50) / 120);
+for (let k = 0; k < 11000; k++) { const x = -60 + rnd() * 200, y = -110 + rnd() * 320, ll = LL(x, y); if (rnd() < perto(x, y) - .35 || evita.some(pl => dentro(ll, pl))) continue;
+  const coq = dentro(ll, P(COQUEIRAL)); ARV.push(circ(ll, coq ? 2.2 : 3 + rnd() * 3, 8, { c: verdes[k % 4], h: coq ? 9 + rnd() * 3 : 6 + rnd() * 8 })); }
+for (let k = 0; k < 2600 && TENDA.length < 900; k++) { const x = 20 + rnd() * 48, y = 10 + rnd() * 75, ll = LL(x, y); if (!dentro(ll, P(CAMPING))) continue;
+  const s = 1.4 + rnd() * .8, d = [s / (K * C), s / K]; TENDA.push({ type: 'Feature', properties: { c: cores[k % cores.length] }, geometry: { type: 'Polygon', coordinates: [[[ll[0] - d[0], ll[1] - d[1]], [ll[0] + d[0], ll[1] - d[1]], [ll[0] + d[0], ll[1] + d[1]], [ll[0] - d[0], ll[1] + d[1]], [ll[0] - d[0], ll[1] - d[1]]]] } }); }
+// palcos em 3D: base clara + torre na cor do palco
+const PALCO = [], BASE = [];
+U.palcos.forEach(p => { const ll = LL(p.x, p.y), r = p.id === 'main' ? 26 : 15; BASE.push(circ(ll, r * 1.7, 32, { c: p.cor })); PALCO.push(circ(ll, r, 6, { c: p.cor, h: p.id === 'main' ? 22 : 14 })); PALCO.push(circ(ll, r * .45, 6, { c: '#ffffff', h: (p.id === 'main' ? 22 : 14) + 5, b: p.id === 'main' ? 22 : 14 })); });
+// feixes de luz saindo do Main e do 303 (só à noite)
+const FEIXE = []; ['main', '303'].forEach(id => { const p = U.palcos.find(q => q.id === id), ll = LL(p.x, p.y); for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * Math.PI; FEIXE.push(circ([ll[0] + 14 * Math.cos(a) / (K * C), ll[1] + 14 * Math.sin(a) / K], 1.1, 6, { c: cores[k % 6], h: 140 + k * 15 })); } });
+// ---- cores do FestOff ----
+const T = NOITE ? { terra: '#1B1733', mato: '#1F2A3A', mar: '#1D2C5C', rasa: '#26467A', areia: '#3A3150', mangue: '#1E3B3F', camp: '#2A2245', cam: '#4A4170', arvF: .55, luz: .5 }
+               : { terra: '#D8F0E4', mato: '#C6E9D6', mar: '#5CC2E0', rasa: '#8BDCE6', areia: '#FFEDC7', mangue: '#A9DCC6', camp: '#EFDDFF', cam: '#FFFFFF', arvF: 1, luz: 1 };
+function estilo(base) {
+  const L = base.map(l => { l = JSON.parse(JSON.stringify(l)); const id = l.id;
+    if (id === 'background') l.paint = { 'background-color': 'rgba(0,0,0,0)' }; else if (id === 'earth') l.paint = { 'fill-color': T.terra };
+    else if (l.type === 'fill' && /water/.test(id)) l.paint = { 'fill-color': T.mar };
+    else if (l.type === 'fill' && /beach/.test(id)) l.paint = { 'fill-color': T.areia };
+    else if (l.type === 'fill') l.paint = { 'fill-color': T.mato, 'fill-opacity': .6 };
+    else if (l.type === 'line' && /roads/.test(id)) { l.paint = { 'line-color': /casing/.test(id) ? 'rgba(0,0,0,0)' : T.cam, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 6] }; }
+    else if (l.type === 'line') l.paint = { 'line-color': T.mar, 'line-width': 1.5 };
+    return l; });
+  return L;
+}
+Promise.all([fetch('mundo/estilo.js').then(r => r.text()), fetch('mundo/globo.json').then(r => r.json())]).then(([js, GL]) => { (0, eval)(js);
+  const fila = []; function quandoPronto(fn) { fila.push(fn); }
+  const map = window.MAPA = new maplibregl.Map({ container: 'm', attributionControl: false, center: q.get('lon') ? [+q.get('lon'), +q.get('lat')] : LL(+q.get('x') || 56, +q.get('y') || 46), zoom: +q.get('z') || 16.2, pitch: q.get('p') !== null ? +q.get('p') : 58, bearing: q.get('lon') ? +q.get('b') || 0 : (+q.get('b') || 0) + AZ, maxPitch: 75,
+    style: { version: 8, sources: {
+      pm: { type: 'vector', tiles: [location.origin + '/' + U.mundo.pasta + '/{z}/{x}/{y}.pbf'], minzoom: 8, maxzoom: 15 },
+      gTerra: { type: 'geojson', data: GL.terra }, gLagos: { type: 'geojson', data: GL.lagos }, gPaises: { type: 'geojson', data: GL.paises }, gEstados: { type: 'geojson', data: GL.estados }, viagem: { type: 'geojson', data: fc([]) },
+      terra: { type: 'geojson', data: fc([TERRA]) }, mar: { type: 'geojson', data: fc([MAR]) }, rasa: { type: 'geojson', data: fc([AGUA_RASA]) }, areia: { type: 'geojson', data: fc([AREIA]) }, coq: { type: 'geojson', data: fc([COQUEIRAL]) },
+      mangue: { type: 'geojson', data: fc([MANGUE]) }, camp: { type: 'geojson', data: fc([CAMPING]) }, cam: { type: 'geojson', data: CAMINHOS },
+      arv: { type: 'geojson', data: fc(ARV) }, tenda: { type: 'geojson', data: fc(TENDA) }, palco: { type: 'geojson', data: fc(PALCO) }, feixe: { type: 'geojson', data: fc(FEIXE) }, ponto: { type: 'geojson', data: fc(U.palcos.map(p => ({ type: 'Feature', properties: { c: p.cor, id: p.id }, geometry: { type: 'Point', coordinates: LL(p.x, p.y) } }))) }, base: { type: 'geojson', data: fc(BASE) } },
+    projection: { type: 'globe' },
+    layers: [ { id: 'oceano', type: 'background', paint: { 'background-color': T.mar } },
+      { id: 'g-terra', type: 'fill', source: 'gTerra', paint: { 'fill-color': T.terra } },
+      { id: 'g-praia', type: 'line', source: 'gTerra', maxzoom: 9, paint: { 'line-color': T.areia, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .6, 8, 3] } },
+      { id: 'g-lagos', type: 'fill', source: 'gLagos', paint: { 'fill-color': T.mar } },
+      ...estilo(MUNDO_ESTILO.claro).map(l => (l.source = 'pm', l)).flatMap(l => l.id !== 'water' ? [l] : [
+        { id: 'praia', type: 'line', source: 'pm', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], layout: { 'line-join': 'round' }, paint: { 'line-color': T.areia, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 9, 2, 16, 80, 19, 640] } },
+        l,
+        { id: 'rasa', type: 'line', source: 'pm', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], layout: { 'line-join': 'round' }, paint: { 'line-color': T.rasa, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 9, 3, 16, 110, 19, 880], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 9, 2, 16, 50, 19, 400] } },
+        { id: 'espuma', type: 'line', source: 'pm', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': NOITE ? .3 : .95, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 3.5], 'line-blur': .6 } },
+        { id: 'onda', type: 'line', source: 'pm', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': 2, 'line-blur': 1.5, 'line-offset': 0 } },
+      ]),
+
+      { id: 'mangue', type: 'fill', source: 'mangue', paint: { 'fill-color': T.mangue } },
+      { id: 'camp', type: 'fill', source: 'camp', paint: { 'fill-color': T.camp } },
+      { id: 'camp-borda', type: 'line', source: 'camp', paint: { 'line-color': '#C13CFF', 'line-width': 1.5, 'line-dasharray': [2, 2], 'line-opacity': .5 } },
+      { id: 'cam', type: 'line', source: 'cam', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': T.cam, 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 2, 18, 9] } },
+      { id: 'base', type: 'fill', source: 'base', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': .28 } },
+      { id: 'pulso', type: 'circle', source: 'ponto', paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': 3, 'circle-radius': 10, 'circle-stroke-opacity': .8, 'circle-pitch-alignment': 'map' } },
+      { id: 'brilho', type: 'circle', source: 'ponto', maxzoom: 14.6, paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 14.6, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 14, 1, 14.6, 0], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 14, 1, 14.6, 0] } },
+      { id: 'tenda', type: 'fill-extrusion', source: 'tenda', minzoom: 15, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': 1.8, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.6, .95] } },
+      { id: 'arv', type: 'fill-extrusion', source: 'arv', paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0, 15, T.arvF] } },
+      { id: 'feixe', type: 'fill-extrusion', source: 'feixe', minzoom: 14.5, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 20, 'fill-extrusion-opacity': NOITE ? .5 : 0 } },
+      { id: 'palco', type: 'fill-extrusion', source: 'palco', paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['coalesce', ['get', 'b'], 0], 'fill-extrusion-vertical-gradient': true } },
+      { id: 'g-estados', type: 'line', source: 'gEstados', minzoom: 3, paint: { 'line-color': NOITE ? '#5A4F8A' : '#ffffff', 'line-width': 1, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4, .9, 9, .9, 10, 0] } },
+      { id: 'g-paises', type: 'line', source: 'gPaises', paint: { 'line-color': NOITE ? '#7B6FB0' : '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .8, 6, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 1, 10, 0] } },
+      { id: 'viagem', type: 'line', source: 'viagem', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FF5E3A', 'line-width': 3, 'line-dasharray': [1, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 1, 12.5, 0] } },
+    ], sky: NOITE ? { 'sky-color': '#0E0B1C', 'horizon-color': '#3A1F66', 'fog-color': '#1B1733', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .5, 6, .2, 9, 0] }
+                  : { 'sky-color': '#9FD8F2', 'horizon-color': '#FFE1D6', 'fog-color': '#EFDDFF', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .6, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .45, 6, .2, 9, 0] },
+    light: { anchor: 'map', position: [1.4, 200, 40], intensity: .35 * T.luz + .1 } } });
+  U.palcos.forEach(p => { const d = document.createElement('div'); d.className = 'etq'; d.innerHTML = '<b style="background:' + p.cor + '">' + p.nome.split('·')[0].trim() + '</b><i></i>';
+    new maplibregl.Marker({ element: d, anchor: 'bottom', offset: [0, -30] }).setLngLat(LL(p.x, p.y)).addTo(map); });
+  (U.marcos || []).forEach(m => { const d = document.createElement('div'); d.className = 'marco'; d.textContent = m.nome; new maplibregl.Marker({ element: d }).setLngLat(LL(m.x, m.y)).addTo(map); });
+  const ONDE = { camping: LL(46, 60), maceio: [-35.735, -9.665], sp: [-46.633, -23.55] }[q.get('eu')];
+  if (ONDE) { const d = document.createElement('div'); d.className = 'eu'; new maplibregl.Marker({ element: d }).setLngLat(ONDE).addTo(map);
+    if (q.get('eu') !== 'camping') { const v = document.createElement('div'); v.className = 'voce'; v.innerHTML = '<b>Você</b>'; new maplibregl.Marker({ element: v, anchor: 'top', offset: [0, 16] }).setLngLat(ONDE).addTo(map); const vv = () => { v.style.display = map.getZoom() < 3.5 ? 'none' : ''; }; vv(); map.on('zoom', vv); }
+    if (q.get('eu') !== 'camping') { const F = LL(59, 37), R = Math.PI / 180, km = 6371 * 2 * Math.asin(Math.sqrt(Math.sin((F[1] - ONDE[1]) * R / 2) ** 2 + Math.cos(F[1] * R) * Math.cos(ONDE[1] * R) * Math.sin((F[0] - ONDE[0]) * R / 2) ** 2));
+      const linha = []; for (let k = 0; k <= 64; k++) linha.push([ONDE[0] + (F[0] - ONDE[0]) * k / 64, ONDE[1] + (F[1] - ONDE[1]) * k / 64]);
+      quandoPronto(() => map.getSource('viagem').setData(fc([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linha } }])));
+      const dd = document.createElement('div'); dd.className = 'dist'; dd.textContent = Math.round(km) + ' km até a ' + (U.nomeCurto || 'UP 19');
+      const mk = new maplibregl.Marker({ element: dd }).setLngLat(linha[32]).addTo(map); const vd = () => { const z = map.getZoom(); dd.style.display = z > 3.5 && z < 11 ? '' : 'none'; }; vd(); map.on('zoom', vd); } }
+  const ivP = setInterval(() => { if (map.getSource('viagem') && map.isStyleLoaded()) { clearInterval(ivP); fila.forEach(f => f()); } }, 200);
+  // estrelas no espaço em volta do globo
+  (() => { const e = document.getElementById('espaco'); let h = ''; for (let k = 0; k < 90; k++) h += '<i style="left:' + (rnd() * 100).toFixed(1) + '%;top:' + (rnd() * 100).toFixed(1) + '%;opacity:' + (.2 + rnd() * .7).toFixed(2) + '"></i>'; e.innerHTML = h; })();
+  const selo = document.createElement('div'); selo.className = 'selo'; selo.innerHTML = '<img src="icones/mandala-transparente-512.png" alt=""><b>' + (U.nomeCurto || 'UP 19') + '</b>';
+  new maplibregl.Marker({ element: selo, anchor: 'bottom', offset: [0, -14] }).setLngLat(LL(55, 45)).addTo(map);
+  const etqs = [...document.querySelectorAll('.etq,.marco')];
+  function arrumar() { const z = map.getZoom(); selo.style.display = z < 14.2 ? '' : 'none'; if (z < 14.2) { etqs.forEach(e => e.style.visibility = 'hidden'); return; } const ok = []; etqs.forEach(e => { e.style.visibility = 'hidden'; }); etqs.forEach(e => { const r = e.firstChild ? (e.querySelector('b') || e).getBoundingClientRect() : e.getBoundingClientRect(); if (ok.some(o => !(r.right + 6 < o.left || r.left - 6 > o.right || r.bottom + 18 < o.top || r.top - 18 > o.bottom))) return; e.style.visibility = 'visible'; ok.push(r); }); }
+  map.on('moveend', arrumar); map.on('zoom', () => { const z = map.getZoom(); if ((z < 14.2) !== (selo.style.display === '')) arrumar(); });
+  // animação: pulso nos palcos e ondas chegando na praia
+  const t0 = performance.now(); (function anima(t) { const f = ((t - t0) / 1800) % 1, w = ((t - t0) / 2600) % 1;
+    if (map.getLayer('pulso')) { map.setPaintProperty('pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 14, 3 + 9 * f, 18, (3 + 9 * f) * 12]); map.setPaintProperty('pulso', 'circle-stroke-opacity', .85 * (1 - f)); }
+    if (map.getLayer('onda')) { map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); map.setPaintProperty('onda', 'line-opacity', Math.max(0, (NOITE ? .35 : .9) * Math.sin(w * Math.PI))); }
+    if (!window.PARADO) requestAnimationFrame(anima); })(t0); quandoPronto(arrumar); map.on('move', () => { clearTimeout(window.tA); window.tA = setTimeout(arrumar, 120); });
+  quandoPronto(() => { const iv = setInterval(() => { if (map.areTilesLoaded()) { clearInterval(iv); arrumar(); setTimeout(() => { arrumar(); document.body.dataset.pronto = 1; }, 1200); } }, 300); });
+});
+</script></body></html>

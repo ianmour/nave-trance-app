@@ -38,15 +38,7 @@ def fone(t,cor,alt,w=370,i=2):
   h=int(w*796/368)
   return f'<div class="tile anima" style="--i:{i};background:{cor};padding:44px;flex:none"><img src="{TL[t]}" alt="{alt}" style="width:{w}px;height:{h}px;border-radius:48px;object-fit:cover;box-shadow:0 20px 50px rgba(20,17,43,.18)"></div>'
 S['cover']=f'''<section id="cover" lang="pt-BR" data-transition="fade" style="background:#FFFFFF;padding:0;position:relative;overflow:hidden">
-{tile('palcos',230,170,'position:absolute;left:140px;top:150px',1)}
-{tile('lineup',190,140,'position:absolute;left:430px;top:290px',2)}
-{tile('camping',230,170,'position:absolute;left:150px;top:470px',3)}
-{tile('pulseira',190,140,'position:absolute;left:420px;top:680px',4)}
-{tile('mapa',230,170,'position:absolute;right:140px;top:150px',1)}
-{tile('amigos',190,140,'position:absolute;right:430px;top:290px',2)}
-{tile('levar',230,170,'position:absolute;right:150px;top:470px',3)}
-{tile('sol',190,140,'position:absolute;right:420px;top:680px',4)}
-<div class="anima" style="position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center;gap:44px">
+<div class="anima" style="position:absolute;inset:0;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:44px">
 <img src="{MANDALA}" alt="Logo do FestOff: mandala que aponta, como rosa dos ventos" style="width:470px;height:470px">
 <img src="{NOME}" alt="FestOff" style="width:520px;height:116px;object-fit:contain">
 <p class="rotulo" style="font-size:26px">Samsara Leave · 16 e 17 de janeiro</p>

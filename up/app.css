@@ -446,3 +446,10 @@ body.com-hub{overflow:hidden}
 .pp-txt em{font-style:normal;font-size:12px;color:var(--laranja);font-weight:600;margin-top:2px}
 .pp-valor{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;font-size:17px;white-space:nowrap}
 .pp-valor i{font-style:normal;font-weight:500;font-size:10px;color:#8A90A6}
+/* NOTIFICAÇÕES: cartão para ativar */
+.cartao-push{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--card,#fff);border-radius:22px;padding:14px 40px 14px 14px;margin:-6px 0 18px;box-shadow:var(--sombra);border:2px solid transparent;background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A) border-box}
+.cartao-push .sino{font-size:26px;line-height:1}
+.cartao-push b{display:block;font-size:15px}
+.cartao-push small{display:block;font-size:12.5px;color:#6E6892;line-height:1.4;margin:2px 0 10px}
+.cartao-push .btn{height:40px;padding:0 18px;font-size:14px}
+.fechar-push{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;background:none;color:#8A90A6;font-size:15px}

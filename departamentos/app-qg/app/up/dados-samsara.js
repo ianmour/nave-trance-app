@@ -25,16 +25,16 @@ window.UP = {
   ],
   marcos: [],
   guia: [
-    { titulo: 'Entrada e ingresso', icone: 'ingresso', itens: [
+    { titulo: 'Entrada e ingresso', icone: 'ingresso', aviso: 'Salve o ingresso no celular antes de ir', itens: [
       'Deixe o ingresso salvo no celular (print ou PDF) antes de sair de casa: o sinal pode falhar na entrada.',
       'Leve documento com foto (físico ou digital).'] },
-    { titulo: 'Água e saúde', icone: 'saude', itens: [
+    { titulo: 'Água e saúde', icone: 'saude', aviso: 'Beba água várias vezes durante a noite', itens: [
       'Beba água várias vezes durante a noite, mesmo sem sede.',
       'Se alguém passar mal, procure a equipe de saúde ou a produção. Detalhes da organização em breve.'] },
-    { titulo: 'Volta pra casa', icone: 'onibus', itens: [
+    { titulo: 'Volta pra casa', icone: 'onibus', aviso: 'Combine a volta antes de sair de casa', itens: [
       'Combine com o grupo um ponto de encontro e a hora de ir embora.',
       'Planeje a volta antes de sair: carona, aplicativo ou táxi. Na saída, o sinal costuma ficar congestionado.'] },
-    { titulo: 'Informações da organização', icone: 'ajuda', itens: [
+    { titulo: 'Informações da organização', icone: 'ajuda', aviso: 'Mais avisos da organização em breve', itens: [
       'Horários, regras e serviços do festival entram aqui assim que a organização enviar.'] }
   ],
   fotos: ['samsara/capa.jpg', 'samsara/f2.jpg', 'samsara/f3.jpg', 'samsara/f4.jpg', 'samsara/f5.jpg', 'samsara/f6.jpg', 'samsara/f7.jpg', 'samsara/f8.jpg'],

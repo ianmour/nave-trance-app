@@ -337,9 +337,10 @@
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
     var pm = proximaMare(agora); if (pm && pm.t - agora < 36 * 3600000) h += '<div class="mare-mini">🌊 Próxima maré: <b>' + (pm.alta ? 'cheia' : 'seca') + ' às ' + hhmm(pm.t) + '</b> · ' + mFmt(pm.h) + '</div>';
-    var slides = U.slides ? U.slides.map(function (s) { return [U.fotos[s[0]], s[1], s[2], s[3].replace('{meus}', meus.length + ' DJ(s) marcados na sua lista')]; }) : [[U.fotos[1], 'Praia de Pratigi', 'A festa te espera', meus.length + ' DJ(s) marcados na sua lista'], [U.fotos[0], 'Main Floor', 'A borboleta vista de cima', 'Toque no mapa para ver cada palco'],
-      [U.fotos[5], 'Pôr do sol', 'Dia de praia, noite de pista', 'Seu roteiro do dia em "Meu dia"'], [U.fotos[3], 'Noite', 'Luzes da madrugada', 'Lembretes na sua Agenda Google']];
-    h += '<div class="heroi" id="heroi">' + slides.map(function (s) { return '<div class="slide"><img src="' + s[0] + '" alt=""><span class="selo">' + s[1] + '</span><div class="txt"><b>' + s[2] + '</b><span>' + s[3] + '</span></div></div>'; }).join('') + '</div>';
+    // Avisos do festival: cada cartão mostra um aviso do guia e abre a parte certa dele.
+    var avisos = (U.guia || []).map(function (g, k) { return [U.fotos[g.foto != null ? g.foto : (k + 1) % U.fotos.length], g.titulo, g.aviso || g.itens[0]]; });
+    var slides = avisos.length ? avisos : [[U.fotos[1], 'Avisos', 'A festa te espera']];
+    h += '<div class="heroi" id="heroi">' + slides.map(function (s, k) { return '<div class="slide" role="button" tabindex="0"' + (avisos.length ? ' data-acao="guia" data-sec="' + k + '"' : '') + '><img src="' + s[0] + '" alt=""><span class="selo">' + esc(s[1]) + '</span><div class="txt"><b>' + esc(s[2]) + '</b><span>Toque para ver tudo</span></div></div>'; }).join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
     h += cartaoProximo(pr);
     h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido do festival</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
@@ -519,14 +520,16 @@
   function diaSeguinte(isoD) { var d = data(isoD, '12:00'); d.setDate(d.getDate() + 1); return isoDia(d); }
 
   /* ---------- guia rápido (sem internet) ---------- */
-  function abrirGuia() {
+  function abrirGuia(sec) {
+    sec = sec == null ? 0 : +sec;
     var pg = $('#pagina'); pg.classList.add('tela-guia');
     pg.innerHTML = '<div class="capa" style="height:30vh;min-height:200px"><img src="' + U.fotos[1] + '" alt=""><button class="redondo voltar" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
       '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site do festival, guardadas no celular para ler sem sinal.</p>' +
       (U.guia || []).map(function (g, i) {
-        return '<details class="guia"' + (i === 0 ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+        return '<details class="guia" id="guia-' + i + '"' + (i === sec ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
       }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p></div>';
     pg.hidden = false; pg.scrollTop = 0;
+    if (sec > 0) { var alvo = $('#guia-' + sec); if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
   }
 
   /* ---------- gastos (cashless) ---------- */
@@ -947,6 +950,20 @@
     fr.readAsDataURL(arq);
   }
 
+  /* ---------- carrossel de avisos: passa sozinho, para um pouco quando a pessoa mexe ---------- */
+  var carrossel = { t: null, mexeu: 0 };
+  function ligarCarrossel() {
+    clearInterval(carrossel.t); var heroi = $('#heroi'); if (!heroi || heroi.children.length < 2) return;
+    var mexer = function () { carrossel.mexeu = Date.now(); };
+    heroi.addEventListener('touchstart', mexer, { passive: true }); heroi.addEventListener('pointerdown', mexer);
+    carrossel.t = setInterval(function () {
+      var h = $('#heroi'); if (h !== heroi || !document.body.contains(heroi)) return clearInterval(carrossel.t);
+      if (document.hidden || !$('#pagina').hidden || Date.now() - carrossel.mexeu < 8000) return;
+      var w = heroi.children[0].offsetWidth + 12, i = Math.round(heroi.scrollLeft / w), n = heroi.children.length;
+      heroi.scrollTo({ left: ((i + 1) % n) * w, behavior: 'smooth' });
+    }, 4500);
+  }
+
   /* ---------- desenhar ---------- */
   function redesenhar() {
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
@@ -955,6 +972,7 @@
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
     var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
     var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
+    ligarCarrossel();
     if ($('#mundo-vaga')) { if (usaMundo()) montarMundo(); else carregarMundo(function () { if (D.aba !== 'mapa') return; if (usaMundo()) montarMundo(); else redesenhar(); }); }
     else if ($('#visor')) { ligarVisor(); if (vis.W && !vis.recentrar) { vis.medir(); vis.aplicar(); } else { vis.recentrar = false; centrarMapa(); } }
     var cart = $('#cartoes'); if (cart) {
@@ -974,7 +992,7 @@
     if (ev.target.closest('#visor') && vis.arrastou) { ev.preventDefault(); return; }
     if (ev.target.closest('#mapa') && modo) { ev.preventDefault(); cliqueMapa(ev); return; }
     if (ev.target.closest('.meache')) return fecharEspecial();
-    var t = ev.target.closest('button,a'); if (!t) return;
+    var t = ev.target.closest('button,a,.slide[data-acao]'); if (!t) return;
     var ds = t.dataset;
     if (ds.aba) return irAba(ds.aba);
     if (ds.abaIr) return irAba(ds.abaIr);
@@ -1014,7 +1032,7 @@
     }
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
-      case 'guia': return abrirGuia();
+      case 'guia': return abrirGuia(ds.sec);
       case 'mandar-lista': return mandarLista();
       case 'colar-lista': return folhaColarLista();
       case 'ler-lista': return lerLista();

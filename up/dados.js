@@ -69,44 +69,44 @@ window.UP = {
 
   // Guia rápido (informações do site oficial universoparalello.org, guia 2025/2026). Funciona sem internet.
   guia: [
-    { titulo: 'Entrada e ingresso', icone: 'ingresso', itens: [
+    { titulo: 'Entrada e ingresso', icone: 'ingresso', aviso: 'Salve o ingresso no celular antes de ir', itens: [
       'Ingresso é o QR Code no celular: baixe antes (print ou PDF), porque o sinal é instável.',
       'Documento com foto: físico ou digital (CNH Digital / gov.br).',
       'Chegue cedo: a fila é grande, tem pouca sombra e quem chega primeiro pega os melhores lugares do camping.'] },
-    { titulo: 'Dinheiro e cashless', icone: 'cartao', itens: [
+    { titulo: 'Dinheiro e cashless', icone: 'cartao', aviso: 'Pulseira cashless: R$ 10 de taxa na 1ª carga', itens: [
       'Comida e bebida são pagas com a Pulseira Cashless (entregue na bilheteria).',
       'Ativação com o seu CPF. Na 1ª carga é cobrada uma taxa de R$ 10 (ex.: carrega R$ 100, ficam R$ 90).',
       'Dá para carregar nos caixas fixos, nos caixas volantes e nos autoatendimentos.',
       'Perdeu a pulseira? Vá rápido ao Info Point e peça o bloqueio com o CPF.',
       'Não há caixa eletrônico 24h. Leve um pouco de dinheiro vivo para emergência.'] },
-    { titulo: 'Comida e bebida', icone: 'comida', itens: [
+    { titulo: 'Comida e bebida', icone: 'comida', aviso: 'Água: leve garrafa e copo (até 15 litros)', itens: [
       'A Praça de Alimentação funciona direto, dia e noite, do dia 27 ao dia 04 (só cashless).',
       'Cozinha Comunitária: tem panelas, colheres e fogão a lenha, para quem quer economizar.',
       'Bebida alcoólica não entra (só 1 espumante para a virada). Comida e snacks pessoais, sim.',
       'Água: até 15 litros por recipiente plástico transparente. Leve seu copo.'] },
-    { titulo: 'Banho e camping', icone: 'barraca', itens: [
+    { titulo: 'Banho e camping', icone: 'barraca', aviso: 'Camping sem luz: lanterna é essencial', itens: [
       'A água dos chuveiros vem de poços: não use para escovar os dentes.',
       'Leve nécessaire transparente com alça e gancho em "S".',
       'O camping não tem iluminação: lanterna é essencial.',
       'O sol bate forte desde as 5h da manhã (pode chegar a 45 °C dentro da barraca).',
       'Guarda-volumes existe, mas é pago à parte.'] },
-    { titulo: 'Celular e bateria', icone: 'bateria', itens: [
+    { titulo: 'Celular e bateria', icone: 'bateria', aviso: 'No Modo Avião o GPS continua funcionando', itens: [
       'Sinal escasso; em alguns pontos a Vivo pega. Tem Wi-Fi pago (3 a 7 dias) e pontos de recarga pagos.',
       'Leve power bank e cabo reserva.',
       'Para durar mais: ligue o Modo Pouca Energia, baixe o brilho e deixe em Modo Avião quando não precisar de sinal (o GPS continua funcionando).',
       'Neste app, o GPS só fica ligado no Mapa e na Bússola: nas outras abas ele desliga sozinho.'] },
-    { titulo: 'Saúde', icone: 'saude', itens: [
+    { titulo: 'Saúde', icone: 'saude', aviso: 'Beba água e passe protetor o dia todo', itens: [
       'Existe posto médico no festival (quem usa insulina deve procurar o posto com a receita).',
       'Beba água e isotônico: evita câimbras e coisas piores no calor.',
       'Protetor solar FPS alto (pelo menos 2 frascos), boné ou chapéu e canga.',
       'SOS Natural e Zona de Terapias: espaços de cuidado do Circulou.',
       'Emergência: 192 (SAMU), 193 (Bombeiros), 190 (Polícia).'] },
-    { titulo: 'Regras de convivência', icone: 'coracao', itens: [
+    { titulo: 'Regras de convivência', icone: 'coracao', aviso: 'Não é não. Recolha seu lixo.', itens: [
       'Não é não: consentimento sempre.',
       'Respeite o espaço das pessoas e não empurre na pista.',
       'Cadeiras ficam nas bordas da pista.',
       'Recolha seu lixo: você é visitante de uma área natural.'] },
-    { titulo: 'Contatos oficiais', icone: 'info', itens: [
+    { titulo: 'Contatos oficiais', icone: 'info', aviso: 'Info Point: dúvidas e achados e perdidos', itens: [
       'Info Point do festival (dúvidas, achados e perdidos, bloqueio da pulseira).',
       'Instagram: @universoparalello · E-mail: info@universoparalello.org'] }
   ],

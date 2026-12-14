@@ -1,6 +1,7 @@
 // Pacote do festival SAMSARA LEAVE (Alagoas · 16 e 17/01/2027 · after oficial do Universo Paralello, segundo o Instagram @samsaraleave). PROVISÓRIO: montado antes da conversa com a organização.
 // Falta confirmar com eles: horário, local exato, palcos, line-up, mapa, logo, cores e fotos. As imagens são artes provisórias.
 window.UP = {
+  id: 'samsara', // usado no relatório de uso
   avisos: 'avisos/samsara.json', // avisos da organização: o app baixa quando tem internet (editar o arquivo e publicar)
   versao: '0.1',
   chave: 'festoff-samsara-dados', chaveMapa: 'festoff-samsara-mapa',

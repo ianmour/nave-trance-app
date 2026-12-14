@@ -650,14 +650,14 @@
   function rotuloFoto(r) { var q = new Date(r.t); return r.tag ? TAGS[r.tag] : hhmm(q) + (r.palco ? ' · ' + esc(palco(r.palco).nome.split(' ')[0]) : ''); }
   T.videos = function () {
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Meu rolê</h1><p class="sub" style="margin:0">Fotos que guardam o lugar e a hora · tudo no celular, sem internet</p></div></div>';
-    h += '<button class="btn largo laranja" data-acao="role-foto" style="height:58px;font-size:16px;margin:4px 0 10px">' + ic('foto') + 'Tirar foto do momento</button>';
+    h += '<button class="btn largo laranja" data-acao="role-foto" style="height:58px;font-size:16px;margin:4px 0 10px">📷 Tirar foto do momento</button>';
     h += '<div class="role-tags">' + Object.keys(TAGS).map(function (k) { return '<button class="chip" data-role-tag="' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>';
     h += '<button class="role-insta" data-acao="role-insta"><img src="icones/festa/sino.png" alt=""><span><b>Posta e marca o @festoff.app</b><small>Mostrou o app no story? Marca a gente que a gente reposta.</small></span></button>';
     if (!D.role.length) h += '<div class="vazio"><b>Nenhuma foto ainda</b>Tire foto da barraca, do carro ou do ponto de encontro: depois a bússola te leva de volta.</div>';
     else {
       var dias = {}; D.role.slice().reverse().forEach(function (r) { var k = isoDia(new Date(r.t)); (dias[k] = dias[k] || []).push(r); });
       Object.keys(dias).sort().reverse().forEach(function (k) {
-        h += '<div class="secao"><h2>' + diaCurto(k) + '</h2><span class="cinza" style="font-size:12px">' + dias[k].length + ' foto(s)</span></div><div class="grade-f">' +
+        var dc = diaCurto(k); h += '<div class="secao"><h2>' + dc.charAt(0).toUpperCase() + dc.slice(1) + '</h2><span class="cinza" style="font-size:12px">' + dias[k].length + (dias[k].length > 1 ? ' fotos' : ' foto') + '</span></div><div class="grade-f">' +
           dias[k].map(function (r) { return '<button class="foto-r" data-foto="' + r.id + '" data-mini="' + r.id + '"><i>' + rotuloFoto(r) + '</i></button>'; }).join('') + '</div>';
       });
     }
@@ -666,13 +666,16 @@
     return h;
   };
   function folhaFoto(id) {
-    var r = D.role.filter(function (x) { return x.id === id; })[0]; if (!r) return; var q = new Date(r.t);
-    var dist = gps && r.lat ? distGeo(gps, r) : null;
-    abrirFolha('<div class="foto-grande" id="foto-g"></div><h2 style="margin:12px 0 2px">' + diaCurto(isoDia(q)) + ' · ' + hhmm(q) + '</h2>' +
-      '<p class="cinza" style="margin:0 0 14px">' + (r.tag ? TAGS[r.tag] + ' · ' : '') + (r.palco ? esc(palco(r.palco).nome) + (r.dj ? ' · tocando: ' + esc(r.dj) : '') : (r.lat ? 'Lugar guardado' : 'Sem GPS nessa foto')) + '</p>' +
-      (r.lat ? '<button class="btn largo laranja" data-acao="bussola" data-destino="f:' + r.id + '" style="margin-bottom:10px">' + ic('seta') + 'Bússola até aqui' + (dist !== null ? ' · ' + (dist < 1000 ? Math.round(dist / 5) * 5 + ' m' : (dist / 1000).toFixed(1) + ' km') : '') + '</button>' : '') +
-      '<div class="botoes">' + ['barraca', 'carro', 'encontro'].map(function (k) { return '<button class="chip' + (r.tag === k ? ' on' : '') + '" data-foto-tag="' + r.id + ':' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>' +
-      '<button class="btn largo contorno" data-apagar-foto="' + r.id + '" style="margin-top:10px">Apagar foto</button>');
+    var r = D.role.filter(function (x) { return x.id === id; })[0]; if (!r) return; var q = new Date(r.t), dc = diaCurto(isoDia(q));
+    var dist = gps && r.lat ? distGeo(gps, r) : null; fecharFolha();
+    var pg = $('#pagina'); pg.className = 'pagina tela-foto';
+    pg.innerHTML = '<div class="foto-topo" id="foto-g"><button class="redondo voltar" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="foto-corpo">' +
+      '<h2>' + dc.charAt(0).toUpperCase() + dc.slice(1) + ' · ' + hhmm(q) + '</h2>' +
+      '<p class="cinza">' + (r.tag ? TAGS[r.tag] + (r.palco ? ' · ' : '') : '') + (r.palco ? esc(palco(r.palco).nome) + (r.dj ? ' · tocando: ' + esc(r.dj) : '') : (r.tag ? '' : (r.lat ? 'Lugar guardado' : 'Sem GPS nessa foto'))) + '</p>' +
+      (r.lat ? '<button class="btn largo laranja" data-acao="bussola" data-destino="f:' + r.id + '">' + ic('seta') + 'Bússola até aqui' + (dist !== null ? ' · ' + (dist < 1000 ? Math.round(dist / 5) * 5 + ' m' : (dist / 1000).toFixed(1) + ' km') : '') + '</button>' +
+        '<button class="btn largo branco" data-ver-foto="' + r.id + '">Ver no mapa</button>' : '') +
+      '<button class="btn largo contorno" data-apagar-foto="' + r.id + '">Apagar foto</button></div>';
+    pg.hidden = false; pg.scrollTop = 0;
     fotoLer(id, function (f) { var el = $('#foto-g'); if (f && f.grande && el) el.style.backgroundImage = 'url(' + URL.createObjectURL(f.grande) + ')'; });
   }
   // retrospectiva: imagem 1080×1920 para o story, com as cores e o nome do FestOff
@@ -680,8 +683,10 @@
     aviso('Montando a sua retrospectiva…');
     var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
     g.fillStyle = '#0E0B1C'; g.fillRect(0, 0, W, H);
-    var cores = ['#C13CFF', '#7B5CFF', '#00C2A8', '#FFB703', '#FF5E3A'];
-    [[200, 300, 0], [900, 700, 2], [300, 1500, 3], [950, 1700, 4], [600, 1000, 1]].forEach(function (b) { var rg = g.createRadialGradient(b[0], b[1], 0, b[0], b[1], 700); rg.addColorStop(0, cores[b[2]] + 'AA'); rg.addColorStop(1, cores[b[2]] + '00'); g.fillStyle = rg; g.fillRect(0, 0, W, H); });
+    var cg = g.createConicGradient ? g.createConicGradient(-67.5 * Math.PI / 180, W * .5, H * .52) : null;
+    if (cg) { ['#C13CFF', '#7B5CFF', '#00C2A8', '#FFB703', '#FF5E3A', '#C13CFF', '#7B5CFF', '#00C2A8', '#FFB703', '#FF5E3A', '#C13CFF'].forEach(function (c2, k, a) { cg.addColorStop(k / (a.length - 1), c2); });
+      g.save(); try { g.filter = 'blur(120px)'; } catch (e) {} g.globalAlpha = .5; g.fillStyle = cg; g.fillRect(-200, -200, W + 400, H + 400); g.restore(); }
+    var vel = g.createLinearGradient(0, 0, W, H); vel.addColorStop(0, 'rgba(14,11,28,.15)'); vel.addColorStop(1, 'rgba(14,11,28,.35)'); g.fillStyle = vel; g.fillRect(0, 0, W, H);
     var dias = Object.keys(D.uso || {}).filter(function (k) { return U.dias.indexOf(k) >= 0; }).length || new Set(D.role.map(function (r) { return isoDia(new Date(r.t)); })).size || 1;
     var sets = Object.keys(D.meus).length, fotos = D.role.length;
     var fim = function (logo, nome, minis) {
@@ -690,8 +695,8 @@
       g.fillStyle = '#fff'; g.font = '800 120px Poppins, sans-serif'; g.fillText(U.nomeCurto || U.festival, W / 2, 590);
       [[dias, 'dias'], [sets, 'sets'], [fotos, 'fotos']].forEach(function (n, k) { var x = 110 + k * 300; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, 660, 260, 220, 40); g.fill(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke();
         g.fillStyle = '#fff'; g.font = '800 96px Poppins, sans-serif'; g.fillText(String(n[0]), x + 130, 790); g.font = '500 36px Poppins, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(n[1], x + 130, 845); });
-      minis.slice(0, 4).forEach(function (im, k) { var x = 110 + (k % 2) * 440, y = 940 + Math.floor(k / 2) * 440, s = 420; g.save(); g.beginPath(); g.roundRect(x, y, s, s, 44); g.clip(); var sc = Math.max(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * sc) / 2, y + (s - im.height * sc) / 2, im.width * sc, im.height * sc); g.restore(); });
-      var ny = minis.length ? 1880 - 140 : 1300; g.drawImage(nome, W / 2 - 230, ny - 120, 460, 115); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 40px Poppins, sans-serif'; g.fillText('festoff.com.br', W / 2, ny + 40);
+      minis.slice(0, 4).forEach(function (im, k) { var s = 380, x = 150 + (k % 2) * 400, y = 930 + Math.floor(k / 2) * 400; g.save(); g.beginPath(); g.roundRect(x, y, s, s, 44); g.clip(); var sc = Math.max(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * sc) / 2, y + (s - im.height * sc) / 2, im.width * sc, im.height * sc); g.restore(); });
+      var ny = minis.length > 2 ? 1835 : minis.length ? 1435 : 1050; g.drawImage(nome, W / 2 - 230, ny - 120, 460, 115); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 40px Poppins, sans-serif'; g.fillText('festoff.com.br', W / 2, ny + 40);
       c.toBlob(function (b) {
         var arq = new File([b], 'meu-role-festoff.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [arq] })) navigator.share({ files: [arq], title: 'Meu rolê · FestOff' }).catch(function () {});
@@ -1091,7 +1096,7 @@
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { meAche.trava = w; }).catch(function () {}); } catch (e) {}
   }
   function fecharEspecial() {
-    var pg = $('#pagina'); var eraBussola = pg.classList.contains('tela-bussola'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache', 'tela-guia', 'tela-aviso'); pg.innerHTML = ''; if (eraBussola && D.aba !== 'mapa') desligarGPS();
+    var pg = $('#pagina'); var eraBussola = pg.classList.contains('tela-bussola'); pg.hidden = true; pg.classList.remove('tela-bussola', 'tela-meache', 'tela-guia', 'tela-aviso', 'tela-foto'); pg.innerHTML = ''; if (eraBussola && D.aba !== 'mapa') desligarGPS();
     clearInterval(meAche.t); if (meAche.som) { clearInterval(meAche.som.t); try { meAche.som.ac.close(); } catch (e) {} meAche.som = null; }
     if (meAche.trava) { try { meAche.trava.release(); } catch (e) {} meAche.trava = null; }
   }
@@ -1359,7 +1364,8 @@
     if (ds.roleTag) return tirarFoto(ds.roleTag);
     if (ds.foto) return folhaFoto(ds.foto);
     if (ds.fotoTag) { var ft = ds.fotoTag.split(':'), rf = D.role.filter(function (x) { return x.id === ft[0]; })[0]; if (rf) { rf.tag = rf.tag === ft[1] ? '' : ft[1]; gravar(); folhaFoto(rf.id); redesenhar(); } return; }
-    if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharFolha(); redesenhar(); } return; }
+    if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharEspecial(); redesenhar(); } return; }
+    if (ds.verFoto) { var rv = D.role.filter(function (x) { return x.id === ds.verFoto; })[0]; fecharEspecial(); irAba('mapa'); if (rv && rv.lat) setTimeout(function () { if (mundo.map) mundo.map.easeTo({ center: [rv.lon, rv.lat], zoom: 17, duration: 700 }); var vz = $('#visor'); if (vz) vz.scrollIntoView({ block: 'center' }); }, 700); return; }
     if (ds.tipo) {
       fecharFolha();
       if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };

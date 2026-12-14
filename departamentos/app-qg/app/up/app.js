@@ -400,7 +400,7 @@
   var T = {};
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
-    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.nomeCompleto || 'Universo Paralello 19') + ' · trocar ▾</small></span></button></div>' +
+    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'UP 19') + ' · não oficial' : (U.nomeCompleto || 'Universo Paralello 19')) + ' · trocar ▾</small></span></button></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + (TEM_ONIBUS ? '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic('onibus') + '</button>' : '') + '</div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_ONIBUS ? 'Você está no festival · ônibus da volta em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
@@ -598,7 +598,7 @@
     sec = sec == null ? 0 : +sec;
     var pg = $('#pagina'); pg.classList.add('tela-guia');
     pg.innerHTML = '<div class="capa" style="height:30vh;min-height:200px"><img src="' + U.fotos[1] + '" alt=""><button class="redondo voltar" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
-      '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site do festival, guardadas no celular para ler sem sinal.</p>' +
+      '<h1>Guia rápido</h1><p class="sobre">' + (U.naoOficial ? '<b>Guia não oficial, feito pelo FestOff.</b> Informações públicas do site do festival' : 'Informações oficiais do festival') + ', guardadas no celular para ler sem sinal.</p>' +
       (U.guia || []).map(function (g, i) {
         return '<details class="guia" id="guia-' + i + '"' + (i === sec ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
       }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p><p class="cinza" style="font-size:11px">Privacidade: o FestOff conta de forma anônima quantas pessoas usam cada parte do app (sem nome, telefone ou localização), para melhorar o app e mostrar ao festival.</p></div>';

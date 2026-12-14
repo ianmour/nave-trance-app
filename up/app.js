@@ -641,6 +641,31 @@
     if (sec > 0) { var alvo = $('#guia-' + sec); if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
   }
 
+  /* ---------- sons suaves (feitos no próprio app, sem arquivo): toque, passo do tour, fim, estrela ---------- */
+  var SOM = { ctx: null, ult: 0 };
+  function somCtx() { if (!SOM.ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; SOM.ctx = new A(); } if (SOM.ctx.state === 'suspended') SOM.ctx.resume(); return SOM.ctx; }
+  function nota(f, dur, vol, depois) {
+    var c = somCtx(); if (!c) return; var t = c.currentTime + (depois || 0) + .005;
+    var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 3500; o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .03);
+  }
+  function som(tipo) {
+    if (D.semSom) return;
+    try {
+      if (tipo === 'toque') nota(698, .12, .045);
+      else if (tipo === 'passo') nota(523, .26, .06);
+      else if (tipo === 'fim') { nota(523, .18, .055); nota(784, .45, .055, .16); }
+      else if (tipo === 'estrela') { nota(659, .09, .045); nota(880, .2, .045, .08); }
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    var t = ev.target.closest('button, a, .slide[data-acao]'); if (!t || ev.target.closest('#tour')) return;
+    var agora = Date.now(); if (agora - SOM.ult < 80) return; SOM.ult = agora;
+    som(t.dataset.marcar ? 'estrela' : 'toque');
+  }, true);
+
   /* ---------- tour guiado: tela escurece, acende uma parte, explica e passa sozinho ---------- */
   var TOUR = [
     { alvo: null, aba: 'inicio', t: 'Bem-vindo ao FestOff!', x: 'Em 30 segundos eu te mostro como o app funciona. Ele foi feito para funcionar <b>sem internet</b> lá dentro.' },
@@ -665,6 +690,7 @@
     // festival que não tem essa aba/parte: pula o passo (o tour serve pra qualquer festival)
     if (p.alvo && p.aba && !document.querySelector('.abas [data-aba="' + p.aba + '"]') && /abas/.test(p.alvo)) { tour.i++; return passoTour(); }
     if (p.aba && D.aba !== p.aba) { D.aba = p.aba; modo = null; redesenhar(); window.scrollTo(0, 0); }
+    if (tour.i > 0) som('passo');
     var alvo = p.alvo ? document.querySelector(p.alvo) : null, r = alvo ? alvo.getBoundingClientRect() : null, m = 8;
     if (p.alvo && !alvo) { tour.i++; return passoTour(); }
     var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
@@ -678,6 +704,7 @@
   document.addEventListener('click', function (ev) {
     var el = $('#tour'); if (!el || el.hidden || !el.contains(ev.target)) return; ev.preventDefault(); ev.stopPropagation();
     var b = ev.target.closest('[data-tour]'), a = b && b.dataset.tour;
+    if (a === 'fim') som('fim');
     if (a === 'pular' || a === 'fim') return fimTour();
     tour.i++; passoTour(); // tocar em qualquer lugar (ou em "Próximo") avança
   }, true);

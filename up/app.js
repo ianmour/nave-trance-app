@@ -533,13 +533,29 @@
     h += '<p class="dica">Lá não tem internet: os avisos vêm da sua <b>Agenda Google</b>, que toca mesmo offline. Quando os horários saírem, toque no botão acima e cole a mensagem na conversa com o Claude. Com o app aberto, ele também avisa 15 min antes.</p>';
     return h;
   };
+  /* ---------- avatar do DJ (sem foto): cor do palco + desenho do estilo + iniciais ---------- */
+  var nAv = 0;
+  function iniciais(nome) {
+    var ps = String(nome || '?').replace(/\(.*?\)/g, ' ').split(/[\s&+\/-]+/).filter(function (w) { return w && !/^(b2b|vs|x|e|and|feat|ft|dj|the|de|da|do)$/i.test(w); });
+    if (!ps.length) return '?'; if (ps.length === 1) return ps[0].slice(0, 2).toUpperCase(); return (ps[0][0] + ps[1][0]).toUpperCase();
+  }
+  function avatarDJ(d) {
+    var p = palco(d.palco), cor = p.cor || '#7B5CFF', est = ((p.nome || '') + ' ' + (p.estilo || '')).toLowerCase(), id = 'av' + (++nAv), des = '';
+    if (/chill|ambient/.test(est)) { for (var k = 0; k < 4; k++) { var y = 12 + k * 9; des += '<path d="M-2 ' + y + ' q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/>'; } }
+    else if (/psy|trance/.test(est)) { for (var a = 0; a < 8; a++) des += '<path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".22" transform="rotate(' + (a * 45) + ' 24 24)"/>'; }
+    else if (/house|techno|progress/.test(est)) { [20, 14, 8].forEach(function (r) { des += '<circle cx="24" cy="24" r="' + r + '" fill="none" stroke="#fff" stroke-width="2.4" opacity=".25"/>'; }); }
+    else { for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) des += '<circle cx="' + (6 + i * 12) + '" cy="' + (6 + j * 12) + '" r="2" fill="#fff" opacity=".3"/>'; }
+    return '<svg class="foto avatar" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>' +
+      '<rect width="48" height="48" rx="14" fill="' + cor + '"/>' + des + '<rect width="48" height="48" rx="14" fill="url(#' + id + ')"/>' +
+      '<text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Poppins,sans-serif" font-weight="800" font-size="' + (iniciais(d.nome).length > 1 ? 17 : 20) + '" fill="#fff">' + esc(iniciais(d.nome)) + '</text></svg>';
+  }
   function linhaDJ(d, c, comFoto) {
     var p = palco(d.palco), on = !!D.meus[d.id], agora = new Date(), cls = 'item' + (c && c[d.id] ? ' conflito' : '') + (d.fimData && d.fimData < agora ? ' passou' : '');
     var info = (comFoto ? esc(p.nome) + ' · ' : '') + (d.sub ? esc(d.sub) + ' · ' : '') + horaTxt(d);
     var qm = quemMarcou(d.id); if (qm.length) info += '<br><span class="tag verde">👥 ' + (D.meus[d.id] ? 'junto com ' : '') + esc(qm.join(', ')) + '</span>';
     if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
     if (TEM_ONIBUS && d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois do seu ônibus de volta</span>';
-    return '<div class="' + cls + '">' + (comFoto ? '<img class="foto" src="' + p.foto + '" alt="">' : '') + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
+    return '<div class="' + cls + '">' + avatarDJ(d) + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
       '<button class="estrela' + (on ? ' on' : '') + '" data-marcar="' + d.id + '" aria-label="' + (on ? 'Tirar da' : 'Pôr na') + ' minha lista">' + ic('estrela') + '</button></div>';
   }
 

@@ -81,7 +81,7 @@
     if (pushPossivel() && Notification.permission === 'denied') return '';
     var precisaInstalar = ehIOS && !instalado;
     if (!pushPossivel() && !precisaInstalar) return '';
-    return '<div class="cartao-push"><span class="sino">🔔</span><div><b>Receba os avisos no celular</b><small>' + (precisaInstalar ? 'No iPhone, primeiro adicione o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Horário mudou, portão abriu: chega na hora, mesmo com o app fechado.') + '</small>' +
+    return '<div class="cartao-push"><span class="sino">🔔</span><div><b>Receba os avisos antes do festival</b><small>' + (precisaInstalar ? 'No iPhone, primeiro adicione o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Horários, line-up e como chegar: chega no celular enquanto você tem internet.') + '</small>' +
       (precisaInstalar ? '' : '<button class="btn" data-acao="ativar-push">Ativar avisos</button>') + '</div><button class="fechar-push" data-acao="fechar-push" aria-label="Agora não">✕</button></div>';
   }
   // 1ª vez que abre (no iPhone: já instalado na Tela de Início): tela cheia perguntando dos avisos
@@ -91,8 +91,8 @@
     if (!$('#pagina').hidden || !$('#folha').hidden) return false;
     D.pushPerguntado = true; gravar();
     var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
-    pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Bem-vindo ao FestOff</p><h1>Quer receber os avisos do festival?</h1>' +
-      '<p class="aviso-txt">Horário que mudou, portão que abriu, chuva chegando: o aviso chega no celular na hora, mesmo com o app fechado.</p>' +
+    pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Bem-vindo ao FestOff</p><h1>Quer receber os avisos antes do festival?</h1>' +
+      '<p class="aviso-txt">Horários, line-up, como chegar e o que levar: a organização avisa no seu celular enquanto você ainda tem internet. Lá dentro quase não tem sinal, então tudo fica salvo no app.</p>' +
       '<button class="btn largo" data-acao="push-sim">Sim, quero os avisos</button><button class="btn largo contorno-escuro" data-acao="push-nao">Agora não</button></div>';
     pg.hidden = false; return true;
   }

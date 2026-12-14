@@ -36,3 +36,5 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - **Publicação:** `netlify.toml` na raiz do repositório publica só `departamentos/app-qg/app` no Netlify (conta grátis da pessoa, ligada ao GitHub, branch `claude/video-editor-setup-mkodfr`). Cada push atualiza o app sozinho.
 
 - Carrossel do início = avisos do festival. Vem do guia: cada parte do guia tem um campo `aviso` (frase curta) e pode ter `foto` (número da foto). Tocar no cartão abre o guia naquela parte. Passa sozinho a cada 4,5 s e para 8 s quando a pessoa mexe. (v36)
+- Patrocinador: `patrocinadores: [{ id, nome, chamada, texto, logo, foto, cor, x, y (ou lat, lon) }]` no pacote do festival. Aparece como cartão no carrossel e marcador grande no mapa; tocar abre a bússola até ele. Exemplo para apresentação: abrir o app com `?demo=1` (desliga com `?demo=0`).
+- Bússola até qualquer palco (botão na página do palco) e até cada amigo (botão na lista de Amigos). (v37)

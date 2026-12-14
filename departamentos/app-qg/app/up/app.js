@@ -52,6 +52,17 @@
   }
   function diaDeFesta(d) { return isoDia(new Date(d.getTime() - 8 * 3600000)); } // madrugada conta como a noite anterior
   function palco(id) { if (id === 'camping') { CAMPING.foto = U.fotoCamping; return CAMPING; } for (var i = 0; i < U.palcos.length; i++) if (U.palcos[i].id === id) return U.palcos[i]; return { id: '', nome: 'Palco a confirmar', estilo: '', cor: '#8A90A6', foto: U.fotos[0], x: 50, y: 50 }; }
+  /* ---------- patrocinadores: cartão no carrossel, marcador grande no mapa e bússola até eles ---------- */
+  try { var qs = location.search; if (/[?&]demo=1/.test(qs)) localStorage.setItem('festoff-demo', '1'); if (/[?&]demo=0/.test(qs)) localStorage.removeItem('festoff-demo'); } catch (e) {}
+  var DEMO = (function () { try { return localStorage.getItem('festoff-demo') === '1'; } catch (e) { return false; } })();
+  function patros() {
+    var l = (U.patrocinadores || []).slice();
+    if (DEMO && !l.length) l.push({ id: 'demo', nome: 'Seu patrocinador', chamada: 'Espaço do patrocinador', texto: 'A marca que apoia o festival aparece aqui, no mapa e na bússola.', cor: '#C13CFF', x: U.demoPatroX || 64, y: U.demoPatroY || 50 });
+    return l;
+  }
+  function patroGeo(p) { if (p.lat != null) return { lat: p.lat, lon: p.lon }; return p.x != null ? mapaParaGeo(p.x, p.y) : null; }
+  function patroSelo(p) { return p.logo ? '<img src="' + p.logo + '" alt="">' : '<b>' + esc((p.nome || '?').charAt(0)) + '</b>'; }
+  function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   function posPalco(p) { if (p.id === 'camping') return campingPos() || { x: 50, y: 50 }; return D.pos[p.id] || { x: p.x, y: p.y }; }
   var CAMPING = { id: 'camping', nome: 'Nosso camping', estilo: 'Ponto de volta', cor: '#21A697', sobre: 'Onde a gente se encontra e volta.' };
   function campingPos() {
@@ -175,6 +186,7 @@
     (U.marcos || []).forEach(function (m) { h += '<span class="marco fixo" style="left:' + m.x + '%;top:' + m.y + '%">' + esc(m.nome) + '</span>'; });
     U.palcos.forEach(function (p) { var q = posPalco(p); h += '<button class="pin' + (p.id === D.sel ? ' sel' : '') + (p.confirmar && !D.pos[p.id] ? ' duvida' : '') + '" data-pin="' + p.id + '" style="left:' + q.x + '%;top:' + q.y + '%"><span class="nome">' + esc(p.nome) + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>'; });
     var cp = campingPos(); if (cp) h += '<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping" style="left:' + cp.x + '%;top:' + cp.y + '%"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>';
+    patros().forEach(function (p) { if (p.x != null) h += patroPin(p, true); });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon); if (m) h += '<span class="amigo-pin" style="left:' + m.x + '%;top:' + m.y + '%"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>'; });
     D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; h += '<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%">' + esc(p.nome) + '</button>'; });
     if (eu && eu.gps) {
@@ -278,6 +290,7 @@
       mk('<button class="pin' + (p.id === D.sel ? ' sel' : '') + (p.confirmar && !D.pos[p.id] ? ' duvida' : '') + (meu ? ' ao-vivo' : '') + '" data-pin="' + p.id + '" style="--cor:' + p.cor + '"><span class="nome">' + esc(p.nome) + (dj ? ' · ' + esc(dj.nome) : '') + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', q.x, q.y, 'bottom', 'medio' + (p.id === D.sel ? ' frente' : '')); });
     var cp = campingPos(); if (cp) mk('<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', cp.x, cp.y, 'bottom', 'medio');
     D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; mk('<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '">' + esc(p.nome) + '</button>', p.x, p.y, 'center', 'medio'); });
+    patros().forEach(function (p) { if (p.lat != null) mk(patroPin(p), [p.lon, p.lat], 'bottom', 'patro-mk'); else if (p.x != null) mk(patroPin(p), p.x, p.y, 'bottom', 'patro-mk'); });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; mk('<span class="amigo-pin"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>', [a.lon, a.lat], 'center'); });
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon), pos = foraDoMapa(m) ? [gps.lon, gps.lat] : LL(m.x, m.y);
       mundo.eu = mk('<i class="precisao-mundo"></i><div class="eu">' + (bus.rumoCel !== null ? '<i class="cone"></i>' : '') + '</div>', pos, 'center', 'eu-mk'); ajustarCone(); }
@@ -339,8 +352,10 @@
     var pm = proximaMare(agora); if (pm && pm.t - agora < 36 * 3600000) h += '<div class="mare-mini">🌊 Próxima maré: <b>' + (pm.alta ? 'cheia' : 'seca') + ' às ' + hhmm(pm.t) + '</b> · ' + mFmt(pm.h) + '</div>';
     // Avisos do festival: cada cartão mostra um aviso do guia e abre a parte certa dele.
     var avisos = (U.guia || []).map(function (g, k) { return [U.fotos[g.foto != null ? g.foto : (k + 1) % U.fotos.length], g.titulo, g.aviso || g.itens[0]]; });
-    var slides = avisos.length ? avisos : [[U.fotos[1], 'Avisos', 'A festa te espera']];
-    h += '<div class="heroi" id="heroi">' + slides.map(function (s, k) { return '<div class="slide" role="button" tabindex="0"' + (avisos.length ? ' data-acao="guia" data-sec="' + k + '"' : '') + '><img src="' + s[0] + '" alt=""><span class="selo">' + esc(s[1]) + '</span><div class="txt"><b>' + esc(s[2]) + '</b><span>Toque para ver tudo</span></div></div>'; }).join('') + '</div>';
+    var slides = (avisos.length ? avisos : [[U.fotos[1], 'Avisos', 'A festa te espera']]).map(function (s, k) { return '<div class="slide" role="button" tabindex="0"' + (avisos.length ? ' data-acao="guia" data-sec="' + k + '"' : '') + '><img src="' + s[0] + '" alt=""><span class="selo">' + esc(s[1]) + '</span><div class="txt"><b>' + esc(s[2]) + '</b><span>Toque para ver tudo</span></div></div>'; });
+    patros().forEach(function (p, k) { var g = patroGeo(p);
+      slides.splice(Math.min(1 + k * 3, slides.length), 0, '<div class="slide slide-patro" role="button" tabindex="0"' + (g ? ' data-acao="bussola" data-destino="s:' + esc(p.id) + '"' : '') + ' style="--cor:' + (p.cor || '#C13CFF') + '">' + (p.foto ? '<img src="' + p.foto + '" alt="">' : '') + '<span class="selo">Patrocinador</span><span class="patro-logo grande">' + patroSelo(p) + '</span><div class="txt"><b>' + esc(p.chamada || p.nome) + '</b><span>' + (g ? 'Toque e a bússola te leva até lá' : esc(p.texto || '')) + '</span></div></div>'); });
+    h += '<div class="heroi" id="heroi">' + slides.join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
     h += cartaoProximo(pr);
     h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido do festival</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
@@ -620,7 +635,7 @@
     h += '<div class="secao"><h2>Onde eles estão</h2>' + (nomes.length ? '<button data-aba-ir="mapa">Ver no mapa</button>' : '') + '</div>';
     h += nomes.length ? '<div class="lista">' + nomes.map(function (n) {
       var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon), cp = campingPos(), dist = m && cp ? distanciaM(m, cp) : null;
-      return '<div class="item"><span class="redondo" style="flex:none">' + ic('pin') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">mandou ' + haQuanto(a.t) + (dist ? ' · ~' + Math.round(dist / 10) * 10 + ' m do camping' : '') + (m ? '' : ' · encaixe o GPS para ver no mapa') + '</div></div><button class="apagar" data-tirar-amigo="' + esc(n) + '" aria-label="Apagar">✕</button></div>';
+      return '<div class="item"><span class="redondo" style="flex:none">' + ic('pin') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">mandou ' + haQuanto(a.t) + (dist ? ' · ~' + Math.round(dist / 10) * 10 + ' m do camping' : '') + (m ? '' : ' · encaixe o GPS para ver no mapa') + '</div></div><button class="bus-mini" data-acao="bussola" data-destino="a:' + esc(n) + '">' + ic('seta') + 'Bússola</button><button class="apagar" data-tirar-amigo="' + esc(n) + '" aria-label="Apagar">✕</button></div>';
     }).join('') + '</div>' : '<div class="vazio"><b>Nenhuma posição ainda</b>Quando um amigo mandar o SMS, toque em "Colar posição que recebi".</div>';
     // programação do grupo
     var nl = Object.keys(D.listas);
@@ -722,12 +737,17 @@
     if (U.mapa && U.mapa.geo) l.push({ id: 'up', nome: 'Centro do festival', lat: U.mapa.geo.centro.lat, lon: U.mapa.geo.centro.lon });
     if (D.encontroGeo) l.push({ id: 'encontro', nome: 'Ponto de encontro', lat: D.encontroGeo.lat, lon: D.encontroGeo.lon });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; l.push({ id: 'a:' + n, nome: n + ' (' + haQuanto(a.t) + ')', lat: a.lat, lon: a.lon }); });
+    patros().forEach(function (p) { var g = patroGeo(p); if (g) l.push({ id: 's:' + p.id, nome: p.nome, lat: g.lat, lon: g.lon }); });
+    U.palcos.forEach(function (p) { var q = posPalco(p), g = mapaParaGeo(q.x, q.y); if (g) l.push({ id: 'p:' + p.id, nome: p.nome, lat: g.lat, lon: g.lon, palco: true }); });
     return l;
   }
   var bus = { alvo: null, rumoCel: null, ouvindo: false };
-  function abrirBussola() {
+  function abrirBussola(destino) {
     var alvos = alvosBussola();
+    if (destino && !alvos.some(function (a) { return a.id === destino; })) return aviso('Esse lugar ainda não tem posição no mapa');
+    if (destino) bus.alvo = destino;
     if (!alvos.length) return aviso('Marque o camping ou o ponto de encontro primeiro');
+    D.paginaPalco = null;
     if (!bus.alvo || !alvos.some(function (a) { return a.id === bus.alvo; })) bus.alvo = alvos[0].id;
     ligarGPS(); ligarBussola();
     var pg = $('#pagina'); pg.hidden = false; pg.classList.add('tela-bussola');
@@ -743,7 +763,7 @@
       giro = bus.rumoCel === null ? r : r - bus.rumoCel;
     }
     pg.innerHTML = '<div class="bussola-tela"><button class="redondo voltar-b" data-acao="fechar-especial" aria-label="Voltar">' + ic('voltar') + '</button>' +
-      '<div class="chips" style="justify-content:center">' + alvos.map(function (x) { return '<button class="chip' + (x.id === a.id ? ' on' : '') + '" data-alvo="' + esc(x.id) + '">' + esc(x.nome) + '</button>'; }).join('') + '</div>' +
+      '<div class="chips" style="justify-content:center">' + alvos.filter(function (x) { return !x.palco || x.id === a.id; }).map(function (x) { return '<button class="chip' + (x.id === a.id ? ' on' : '') + '" data-alvo="' + esc(x.id) + '">' + esc(x.nome) + '</button>'; }).join('') + '</div>' +
       '<div class="rosa-ventos"><div class="seta-b" style="transform:rotate(' + giro + 'deg)"><svg viewBox="0 0 100 100"><path d="M50 6 78 80 50 66 22 80z" fill="url(#gb)"/><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B932"/><stop offset="1" stop-color="#F16530"/></linearGradient></defs></svg></div></div>' +
       '<div class="dist-b">' + txt + '</div><div class="sub-b">' + (ok ? 'até ' + esc(a.nome) : '') + '</div>' +
       '<p class="dica" style="background:rgba(255,255,255,.08);color:#CFD8F0">' + (bus.rumoCel === null ? 'Sem bússola: a seta usa o <b>norte no topo da tela</b>. Toque em "Ligar bússola" e segure o celular deitado.' : 'Segure o celular <b>deitado</b>, na frente do corpo, e ande para onde a seta aponta.') + ' A precisão do GPS é de uns 10–20 m.</p>' +
@@ -798,7 +818,7 @@
     var p = palco(id), djs = todosDJs().filter(function (d) { return d.palco === id; }).sort(porHora), c = conflitos(meusDJs()), pg = $('#pagina');
     pg.innerHTML = '<div class="capa"><img src="' + p.foto + '" alt=""><button class="redondo voltar" data-acao="fechar-pagina" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
       '<h1>' + esc(p.nome) + '</h1><div class="estilo"><i style="background:' + p.cor + '"></i>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</div><p class="sobre">' + esc(p.sobre || '') + '</p>' + (p.confirmar && !D.pos[p.id] && U.mapa && U.mapa.geo ? '<p class="dica">Este palco não aparece no mapa da edição passada: o lugar no mapa é um palpite. Quando souber onde fica: Mapa → Marcar ponto → Mudar posição do palco.</p>' : '') +
-      '<div class="botoes"><button class="btn largo" data-rota="' + p.id + '">' + ic('pin') + 'Como chegar</button><button class="btn contorno" data-acao="novo-dj" data-palco-dj="' + p.id + '">+ DJ</button><button class="btn contorno" data-acao="colar" data-palco-dj="' + p.id + '">Colar lista</button></div>' +
+      '<div class="botoes"><button class="btn largo" data-rota="' + p.id + '">' + ic('pin') + 'Como chegar</button>' + (mapaParaGeo(posPalco(p).x, posPalco(p).y) ? '<button class="btn largo laranja" data-acao="bussola" data-destino="p:' + p.id + '">' + ic('seta') + 'Bússola até aqui</button>' : '') + '<button class="btn contorno" data-acao="novo-dj" data-palco-dj="' + p.id + '">+ DJ</button><button class="btn contorno" data-acao="colar" data-palco-dj="' + p.id + '">Colar lista</button></div>' +
       (djs.length ? '<div class="lista">' + djs.map(function (d) { return linhaDJ(d, c, false); }).join('') + '</div>' : '<div class="vazio"><b>Line-up deste palco ainda não entrou</b>Quando sair, o Claude coloca aqui. Ou adicione você mesmo.</div>') +
       '<p class="dica">Toque no nome do DJ para colocar dia e horário. Set de madrugada (ex.: 2h da noite do dia 28) → escolha o dia 29.</p></div>';
     pg.hidden = false; pg.scrollTop = 0; D.paginaPalco = id;
@@ -1051,7 +1071,7 @@
       case 'ler-pos': return lerPos();
       case 'estou-camping': return estouNoCamping();
       case 'estou-encontro': return estouNoEncontro();
-      case 'bussola': return abrirBussola();
+      case 'bussola': return abrirBussola(ds.destino);
       case 'ligar-bussola': return ligarBussola();
       case 'me-ache': return abrirMeAche();
       case 'fechar-especial': return fecharEspecial();

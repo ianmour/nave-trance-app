@@ -84,6 +84,18 @@
     return '<div class="cartao-push"><span class="sino">🔔</span><div><b>Receba os avisos no celular</b><small>' + (precisaInstalar ? 'No iPhone, primeiro adicione o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Horário mudou, portão abriu: chega na hora, mesmo com o app fechado.') + '</small>' +
       (precisaInstalar ? '' : '<button class="btn" data-acao="ativar-push">Ativar avisos</button>') + '</div><button class="fechar-push" data-acao="fechar-push" aria-label="Agora não">✕</button></div>';
   }
+  // 1ª vez que abre (no iPhone: já instalado na Tela de Início): tela cheia perguntando dos avisos
+  function perguntarPush() {
+    if (DEMO || !U.id || D.pushOk || D.pushPerguntado || !pushPossivel() || Notification.permission !== 'default') return false;
+    if (ehIOS && !instalado) return false;
+    if (!$('#pagina').hidden || !$('#folha').hidden) return false;
+    D.pushPerguntado = true; gravar();
+    var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Bem-vindo ao FestOff</p><h1>Quer receber os avisos do festival?</h1>' +
+      '<p class="aviso-txt">Horário que mudou, portão que abriu, chuva chegando: o aviso chega no celular na hora, mesmo com o app fechado.</p>' +
+      '<button class="btn largo" data-acao="push-sim">Sim, quero os avisos</button><button class="btn largo contorno-escuro" data-acao="push-nao">Agora não</button></div>';
+    pg.hidden = false; return true;
+  }
   function b64uBytes(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function inscreverPush(sub) { return fetch(RELATORIO + '/inscrever', { method: 'POST', body: JSON.stringify({ f: U.id, sub: sub.toJSON() }), headers: { 'Content-Type': 'text/plain' } }).then(function (r) { if (!r.ok) throw new Error('servidor'); D.pushOk = true; D.pushEm = Date.now(); gravar(); }); }
   function ativarPush() {
@@ -1129,6 +1141,8 @@
       case 'bussola': return abrirBussola(ds.destino);
       case 'ver-aviso': return mostrarAvisos(ds.av);
       case 'ativar-push': return ativarPush();
+      case 'push-sim': fecharEspecial(); redesenhar(); return ativarPush();
+      case 'push-nao': fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); return redesenhar();
       case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
       case 'aviso-ok': return avisoOk(ds.av);
       case 'ligar-bussola': return ligarBussola();
@@ -1216,7 +1230,7 @@
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
-  if (avisosNovos().length) mostrarAvisos();
+  if (!perguntarPush() && avisosNovos().length) mostrarAvisos();
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

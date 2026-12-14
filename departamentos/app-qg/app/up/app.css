@@ -453,3 +453,4 @@ body.com-hub{overflow:hidden}
 .cartao-push small{display:block;font-size:12.5px;color:#6E6892;line-height:1.4;margin:2px 0 10px}
 .cartao-push .btn{height:40px;padding:0 18px;font-size:14px}
 .fechar-push{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;background:none;color:#8A90A6;font-size:15px}
+.aviso-tela .contorno-escuro{background:transparent;color:#C9C4E4;box-shadow:none;border:1.5px solid rgba(255,255,255,.18)}

@@ -63,3 +63,10 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - Meu rolê (v62): a aba Vídeos (Diário da UP, abandonado) virou "Meu rolê": tirar foto (câmera do celular) que guarda hora, GPS, palco e DJ tocando; atalhos Barraca/Carro/Encontro (aparecem no mapa e na bússola); foto aberta com "Bússola até aqui", trocar marcação, apagar; retrospectiva 1080×1920 para o story (dias, sets marcados, fotos, 4 fotos, logo e festoff.com.br), compartilhada pelo menu do celular. Fotos ficam no celular (IndexedDB "festoff-fotos"), dados em D.role. Envio de vídeos: NÃO tem (pessoa não quer expor número; Dropbox grátis 2 GB enche; ninguém tem paciência de subir). No lugar: cartão "Posta e marca o @festoff.app" (abre o Instagram). Galeria do público com envio = ideia para festival pago (precisaria de armazenamento, ex. Cloudflare R2).
 - Instagram do app: @festoff.app (o @festoff estava preso). Nome sugerido: "FestOff | App offline para festivais".
 - Meu rolê igual à prévia aprovada (v63): foto aberta em TELA (foto grande em cima, Bússola, Ver no mapa, Apagar), retrospectiva com o gradiente da logo forte, dia com maiúscula, botão 📷. Prévia de referência: previas/festoff-meu-role-telas.png.
+
+## Fotos do público (Meu rolê) — v65
+- Na 1ª foto, o app pergunta se pode mandar as fotos pro FestOff (obrigatório pedir). Quem disser "Pode mandar": as fotos vão sozinhas quando o celular pegar internet. Dá para desligar no Meu rolê.
+- Vai junto: dia, hora, marcação (barraca/carro/encontro), palco e DJ. NÃO vai GPS nem nome.
+- Se a pessoa apaga a foto no app, ela some do servidor também.
+- Servidor: mesmo Cloudflare (festoff-relatorio), Durable Object "fotos-<festival>". Limite: 15 mil fotos por festival, 400 por celular, só JPG até 2 MB. Sem vídeo.
+- Página da pessoa: https://festoff-relatorio.festoff.workers.dev/fotos?f=up19&k=CHAVE (mesma chave do relatório). Filtra por dia, baixa .zip.

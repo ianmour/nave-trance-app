@@ -1349,7 +1349,7 @@
     var logo = ov.querySelector('.ab-logo'), anel = ov.querySelector('.ab-anel'), bus = ov.querySelector('.ab-bussola'), alvo = document.querySelector('.logo-up');
     if (alvo) alvo.style.opacity = '0';
     // 1. a bússola aparece
-    bus.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    bus.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     // 2. a mandala gira como agulha e para apontando pro norte
     logo.animate([
       { transform: 'scale(.5) rotate(-200deg)', opacity: 0 },
@@ -1358,22 +1358,22 @@
       { transform: 'scale(1) rotate(385deg)', offset: .72 },
       { transform: 'scale(1) rotate(352deg)', offset: .84 },
       { transform: 'scale(1) rotate(364deg)', offset: .93 },
-      { transform: 'scale(1) rotate(360deg)', opacity: 1 }], { duration: 1300, delay: 120, easing: 'ease-out', fill: 'forwards' });
+      { transform: 'scale(1) rotate(360deg)', opacity: 1 }], { duration: 1000, delay: 90, easing: 'ease-out', fill: 'forwards' });
     // 3. quando para, sai o brilho circular pela tela
     setTimeout(function () {
       bus.animate([{ boxShadow: '0 0 0 0 rgba(193,60,255,0)' }, { boxShadow: '0 0 60px 10px rgba(123,92,255,.35)' }, { boxShadow: '0 0 0 0 rgba(123,92,255,0)' }], { duration: 600, easing: 'ease-out' });
-      anel.animate([{ transform: 'scale(.4)', opacity: .95 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 850, easing: 'ease-out', fill: 'forwards' });
-    }, 1300);
+      anel.animate([{ transform: 'scale(.4)', opacity: .95 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 720, easing: 'ease-out', fill: 'forwards' });
+    }, 1000);
     // 4. a bússola some e a mandala voa pro quadradinho do topo
     setTimeout(function () {
       var r = logo.getBoundingClientRect(), t = alvo && alvo.getBoundingClientRect();
       var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width * .87 / r.width) + ') rotate(360deg)' : 'scale(.6) rotate(360deg)';
-      bus.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
-      logo.animate([{ transform: 'rotate(360deg)' }, { transform: fim }], { duration: 520, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
-      ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 440, delay: 100, easing: 'ease-in', fill: 'forwards' });
-      if (alvo) setTimeout(function () { alvo.style.transition = 'opacity .15s'; alvo.style.opacity = '1'; }, 440);
-      setTimeout(function () { if (alvo) { alvo.style.opacity = ''; alvo.style.transition = ''; } ov.remove(); }, 600);
-    }, 1650);
+      bus.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
+      logo.animate([{ transform: 'rotate(360deg)' }, { transform: fim }], { duration: 460, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 400, delay: 80, easing: 'ease-in', fill: 'forwards' });
+      if (alvo) setTimeout(function () { alvo.style.transition = 'opacity .15s'; alvo.style.opacity = '1'; }, 390);
+      setTimeout(function () { if (alvo) { alvo.style.opacity = ''; alvo.style.transition = ''; } ov.remove(); }, 540);
+    }, 1250);
   }
 
   /* ---------- começar ---------- */

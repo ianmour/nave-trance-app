@@ -1342,6 +1342,7 @@
   /* ---------- abertura animada: só quando o app abre do zero (voltar com ele aberto não repete) ---------- */
   function abertura() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hoje = isoDia(new Date()); try { if (localStorage.getItem('festoff-abertura') === hoje) return; localStorage.setItem('festoff-abertura', hoje); } catch (e) {} // só na 1ª vez do dia
     var ov = document.createElement('div'); ov.id = 'abertura';
     ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-transparente-512.png" alt="">';
     document.body.appendChild(ov);

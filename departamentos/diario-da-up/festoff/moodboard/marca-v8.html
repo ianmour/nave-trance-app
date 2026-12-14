@@ -2,12 +2,9 @@
 *{margin:0;box-sizing:border-box}body{background:#888}
 .pg{width:1920px;height:1080px;position:relative;overflow:hidden;page-break-after:always}
 .capa{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px}
-.capa .m{width:860px;height:860px}.capa .n{width:640px}
+.lock{display:flex;align-items:center;gap:56px}.capa .m{width:440px;height:440px}.capa .n{width:900px}.capa .n{width:640px}
 .preta{background:#0E0B1C}
-.nomeg{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:1180px}
-.grade{position:absolute;left:50%;transform:translateX(-50%);top:530px;display:grid;grid-template-columns:repeat(8,176px);grid-auto-rows:176px;gap:22px;justify-content:center}
-.grade .t{border-radius:34px}
-.grade .t:nth-child(n+9){transform:translateX(99px)}
+.grade{position:absolute;inset:90px 120px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:28px}
 .t{border-radius:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .t img{width:62%;height:62%;object-fit:contain}
 .clara{background:#F4F3FA}
@@ -17,18 +14,17 @@
 .vidro .r{position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.3) 38%,transparent 52%)}
 .disco{position:absolute;right:150px;top:110px;width:540px;height:540px;border-radius:50%;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);box-shadow:0 24px 60px rgba(123,92,255,.25)}
 .disco img{position:absolute;inset:90px;width:360px;height:360px;background:#fff;border-radius:50%;padding:40px}
-.cores{position:absolute;left:120px;bottom:135px;display:flex;gap:20px}
-.cores i{width:104px;height:104px;border-radius:50%;display:block;box-shadow:0 12px 28px rgba(20,17,43,.15)}
+.cores{position:absolute;left:120px;right:150px;bottom:120px;display:flex;justify-content:space-between}
+.cores i{width:180px;height:180px;border-radius:50%;display:block;box-shadow:0 12px 28px rgba(20,17,43,.15)}
 .av{position:absolute;right:150px;bottom:110px;display:flex;gap:26px}
 .av svg{width:150px;height:150px;border-radius:40px;box-shadow:0 12px 28px rgba(20,17,43,.15)}
 </style></head><body>
-<section class="pg capa"><img class="m" src="mandala-aponta.png"></section>
-<section class="pg preta"><img class="nomeg" src="nome-gradiente.png"><div class="grade">
+<section class="pg capa"><div class="lock"><img class="m" src="mandala-aponta.png"><img class="n" src="nome-gradiente.png"></div></section>
+<section class="pg preta"><div class="grade">
 <div class="t" style="background:#EFDDFF"><img src="../icones/v3/palcos.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/line-up.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/mapa.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/camping.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/amigos.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/por-do-sol.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/o-que-levar.png"></div><div class="t" style="background:#EFDDFF"><img src="../icones/v3/pulseira.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/sem-sinal.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/caminho.png"></div><div class="t" style="background:#D3F1EA"><img src="../icones/v3/onibus.png"></div><div class="t" style="background:#FFE1D6"><img src="../icones/v3/carro.png"></div><div class="t" style="background:#E1DBFF"><img src="../icones/v3/aviao.png"></div><div class="t" style="background:#FFEDC7"><img src="../icones/v3/sino.png"></div><div class="t" style="background:#EFDDFF"><img src="../icones/v3/bussola.png"></div>
 </div></section>
 <section class="pg clara">
 <div class="vidro"><div class="g"></div><div class="v"></div><div class="r"></div></div>
 <div class="disco"><img src="mandala-aponta.png"></div>
 <div class="cores"><i style="background:#C13CFF"></i><i style="background:#E64C9E"></i><i style="background:#FF5E3A"></i><i style="background:#FFB703"></i><i style="background:#00C2A8"></i><i style="background:#3D8FD5"></i><i style="background:#7B5CFF"></i></div>
-<div class="av"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#FF5E3A"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(0 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(45 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(90 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(135 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(180 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(225 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(270 24 24)"/><path d="M24 24 C27 17 27 9 24 2 C21 9 21 17 24 24Z" fill="#fff" opacity=".28" transform="rotate(315 24 24)"/></svg><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#00C2A8"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="2.4" opacity=".3"/><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-width="2.4" opacity=".3"/><circle cx="24" cy="24" r="8" fill="none" stroke="#fff" stroke-width="2.4" opacity=".3"/></svg><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#FFB703"/><path d="M-2 12 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/><path d="M-2 21 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/><path d="M-2 30 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/><path d="M-2 39 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/></svg><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#7B5CFF"/><circle cx="6" cy="6" r="2" fill="#fff" opacity=".35"/><circle cx="6" cy="18" r="2" fill="#fff" opacity=".35"/><circle cx="6" cy="30" r="2" fill="#fff" opacity=".35"/><circle cx="6" cy="42" r="2" fill="#fff" opacity=".35"/><circle cx="18" cy="6" r="2" fill="#fff" opacity=".35"/><circle cx="18" cy="18" r="2" fill="#fff" opacity=".35"/><circle cx="18" cy="30" r="2" fill="#fff" opacity=".35"/><circle cx="18" cy="42" r="2" fill="#fff" opacity=".35"/><circle cx="30" cy="6" r="2" fill="#fff" opacity=".35"/><circle cx="30" cy="18" r="2" fill="#fff" opacity=".35"/><circle cx="30" cy="30" r="2" fill="#fff" opacity=".35"/><circle cx="30" cy="42" r="2" fill="#fff" opacity=".35"/><circle cx="42" cy="6" r="2" fill="#fff" opacity=".35"/><circle cx="42" cy="18" r="2" fill="#fff" opacity=".35"/><circle cx="42" cy="30" r="2" fill="#fff" opacity=".35"/><circle cx="42" cy="42" r="2" fill="#fff" opacity=".35"/></svg></div>
 </section></body></html>

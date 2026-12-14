@@ -71,6 +71,34 @@
     if (chave === undefined) { if (!u[tipo]) { u[tipo] = 1; gravar(); } return; }
     u[tipo] = u[tipo] || {}; if (!u[tipo][chave]) { u[tipo][chave] = 1; gravar(); }
   }
+  /* ---------- notificações no celular (Web Push): a pessoa ativa num toque ---------- */
+  var VAPID_PUB = 'BHmkso_S_uQ2RGDzQAsxrG59LfcaVw0yz6osUcxnQs91Op0MASsUFE6zxdvutdam5T5ZV9uTBC-Oa36ZN-thMn0';
+  var ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var instalado = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  function pushPossivel() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function cartaoPush() {
+    if (DEMO || !U.id || D.pushOk || D.pushFechado) return '';
+    if (pushPossivel() && Notification.permission === 'denied') return '';
+    var precisaInstalar = ehIOS && !instalado;
+    if (!pushPossivel() && !precisaInstalar) return '';
+    return '<div class="cartao-push"><span class="sino">🔔</span><div><b>Receba os avisos no celular</b><small>' + (precisaInstalar ? 'No iPhone, primeiro adicione o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Horário mudou, portão abriu: chega na hora, mesmo com o app fechado.') + '</small>' +
+      (precisaInstalar ? '' : '<button class="btn" data-acao="ativar-push">Ativar avisos</button>') + '</div><button class="fechar-push" data-acao="fechar-push" aria-label="Agora não">✕</button></div>';
+  }
+  function b64uBytes(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function inscreverPush(sub) { return fetch(RELATORIO + '/inscrever', { method: 'POST', body: JSON.stringify({ f: U.id, sub: sub.toJSON() }), headers: { 'Content-Type': 'text/plain' } }).then(function (r) { if (!r.ok) throw new Error('servidor'); D.pushOk = true; D.pushEm = Date.now(); gravar(); }); }
+  function ativarPush() {
+    if (!pushPossivel()) return aviso('Este celular não aceita notificações do app');
+    if (navigator.onLine === false) return aviso('Precisa de internet para ativar');
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { aviso('Notificações não liberadas'); return redesenhar(); }
+      return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUB) }); }); })
+        .then(inscreverPush).then(function () { redesenhar(); aviso('Pronto! Os avisos vão chegar no celular'); });
+    }).catch(function () { aviso('Não deu para ativar agora. Tente de novo com internet.'); });
+  }
+  function renovarPush() { // de vez em quando confirma a inscrição (o celular pode trocar o endereço)
+    if (!D.pushOk || !pushPossivel() || Notification.permission !== 'granted' || navigator.onLine === false || (D.pushEm && Date.now() - D.pushEm < 3 * 86400000)) return;
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s) return inscreverPush(s); D.pushOk = false; gravar(); }).catch(function () {});
+  }
   function contouAbrir() { var u = usoHoje(); u.abriu = (u.abriu || 0) + 1; gravar(); }
   function aparelho() { try { var a = localStorage.getItem('festoff-aparelho'); if (!a) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('festoff-aparelho', a); } return a; } catch (e) { return ''; } }
   function enviarUso(forcar) {
@@ -375,6 +403,7 @@
       slides.splice(Math.min(1 + k * 3, slides.length), 0, '<div class="slide slide-patro" role="button" tabindex="0"' + (g ? ' data-acao="bussola" data-destino="s:' + esc(p.id) + '"' : '') + ' style="--cor:' + (p.cor || '#C13CFF') + '">' + (p.foto ? '<img src="' + p.foto + '" alt="">' : '') + '<span class="selo">Patrocinador</span><span class="patro-logo grande">' + patroSelo(p) + '</span><div class="txt"><b>' + esc(p.chamada || p.nome) + '</b><span>' + (g ? 'Toque e a bússola te leva até lá' : esc(p.texto || '')) + '</span></div></div>'); });
     h += '<div class="heroi" id="heroi">' + slides.join('') + '</div>';
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
+    h += cartaoPush();
     h += cartaoProximo(pr);
     h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido do festival</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
     h += '<div class="secao"><h2>Palcos</h2><button data-aba-ir="mapa">Ver no mapa</button></div><div class="trilho">' + U.palcos.map(function (p) {
@@ -1099,6 +1128,8 @@
       case 'estou-encontro': return estouNoEncontro();
       case 'bussola': return abrirBussola(ds.destino);
       case 'ver-aviso': return mostrarAvisos(ds.av);
+      case 'ativar-push': return ativarPush();
+      case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
       case 'aviso-ok': return avisoOk(ds.av);
       case 'ligar-bussola': return ligarBussola();
       case 'me-ache': return abrirMeAche();
@@ -1187,7 +1218,7 @@
   D.paginaPalco = null; redesenhar();
   if (avisosNovos().length) mostrarAvisos();
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
-  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); window.addEventListener('online', function () { enviarUso(); });
+  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);

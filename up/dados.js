@@ -47,19 +47,19 @@ window.UP = {
 
   // x, y = posição no mapa (0 a 100). confirmar = palco que não aparece no mapa da edição passada.
   palcos: [
-    { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#F16530', foto: 'artes/palco-main.jpg', x: 59.2, y: 37.1,
+    { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#FF5E3A', foto: 'artes/palco-main.jpg', x: 59.2, y: 37.1,
       sobre: 'O coração do festival: a maior pista, direto na praia, debaixo da tenda gigante colorida.' },
-    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#7B4BD6', foto: 'artes/palco-303.jpg', x: 72.0, y: 62.3,
+    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#C13CFF', foto: 'artes/palco-303.jpg', x: 72.0, y: 62.3,
       sobre: 'A pista à beira-mar mais acolhedora da UP, inteira de psytrance.' },
-    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E1474A', foto: 'artes/palco-tropik.jpg', x: 55.0, y: 29.0, confirmar: true,
+    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E64C9E', foto: 'artes/palco-tropik.jpg', x: 55.0, y: 29.0, confirmar: true,
       sobre: 'Na floresta à beira do oceano, o dark psytrance reina. A música vira ritual.' },
-    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#F6B932', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
+    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#FFB703', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
       sobre: 'Pé na areia: shows ao vivo, acústicos e projetos experimentais ao pôr do sol. Tem também o Chill Out.' },
-    { id: 'beach', nome: 'UP Beach Club', estilo: 'House · techno', cor: '#21A697', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
+    { id: 'beach', nome: 'UP Beach Club', estilo: 'House · techno', cor: '#00C2A8', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
       sobre: 'Ponto de encontro de dia, à beira-mar: lounges, drinks, house e techno, com surpresa no pôr do sol.' },
-    { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#2F7FE0', foto: 'artes/palco-artboat.jpg', x: 75.2, y: 69.1,
+    { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#3D8FD5', foto: 'artes/palco-artboat.jpg', x: 75.2, y: 69.1,
       sobre: 'Um barco antigo recuperado, instalado na areia, virou pista de house e techno.' },
-    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#B8D94A', foto: 'artes/palco-circulou.jpg', x: 51.3, y: 22.7,
+    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#7B5CFF', foto: 'artes/palco-circulou.jpg', x: 51.3, y: 22.7,
       sobre: 'Arte, música, dança, circo, cinema e o famoso cocar gigante.' }
   ],
   // Outros lugares da edição passada (aparecem como etiquetas no mapa)

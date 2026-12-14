@@ -57,6 +57,24 @@ I['o-que-levar']=mk(x=>{ // mochila
  const h=P();h.moveTo(39,27);h.bezierCurveTo(39,10,61,10,61,27);x.lineWidth=5.5;x.stroke(h);
  x.layer(rr(22,24,56,70,16));const f=P();f.moveTo(22,46);f.quadraticCurveTo(50,58,78,46);x.cutLine(f);
  x.layer(rr(32,62,36,26,8));const r=P();r.roundRect(36,66,28,18,5);x.cutLine(r);x.fillP(petal(50,62,9,2.6,180));});
+I['caminho']=mk(x=>{ // estrada em curva chegando num pin com a mandala
+ const r=P();r.moveTo(20,98);r.bezierCurveTo(20,74,70,78,66,56);r.bezierCurveTo(63,44,40,48,42,36);x.lineWidth=15;x.stroke(r);
+ x.globalCompositeOperation='destination-out';x.setLineDash([5,5]);x.lineWidth=2.6;x.stroke(r);x.setLineDash([]);x.globalCompositeOperation='source-over';
+ const pin=P();pin.moveTo(66,44);pin.bezierCurveTo(60,34,50,28,50,18);pin.arc(66,18,16,Math.PI,0);pin.bezierCurveTo(82,28,72,34,66,44);pin.closePath();x.layer(pin);
+ x.cut(circ(66,18,10));flor(x,66,18,8.6,2.4);});
+I['onibus']=mk(x=>{ // frente do ônibus, faróis = centro da logo
+ x.fillP(rr(16,8,68,78,14));x.cut(rr(24,17,52,28,6));x.fillP(petal(50,17,9,2.6,180));
+ x.cut(circ(32,63,8.5));centro(x,32,63,6.5);x.cut(circ(68,63,8.5));centro(x,68,63,6.5);
+ const bar=P();bar.moveTo(26,77);bar.lineTo(74,77);x.cutLine(bar);x.fillP(rr(22,86,14,9,4),rr(64,86,14,9,4));});
+I['sino']=mk(x=>{ // sino de aviso com badalo = centro da logo
+ const s=P();s.moveTo(50,10);s.bezierCurveTo(28,10,24,34,24,50);s.bezierCurveTo(24,62,18,68,12,74);s.lineTo(88,74);s.bezierCurveTo(82,68,76,62,76,50);s.bezierCurveTo(76,34,72,10,50,10);s.closePath();x.fillP(s);
+ x.fillP(petal(50,10,9,2.8,0));const f=P();f.moveTo(30,58);f.quadraticCurveTo(50,64,70,58);x.cutLine(f);
+ x.layer(circ(50,84,10));const r=P();r.arc(50,84,6.4,0,Math.PI*2);x.cutLine(r);x.cut(circ(50,84,2.8));
+ x.fillP(petal(14,30,10,3,-50),petal(86,30,10,3,50));});
+I['bussola']=mk(x=>{ // bússola: aro + rosa dos ventos da logo
+ x.fillP(circ(50,50,44));x.cut(circ(50,50,38));
+ x.layer(lens(50,50,50,14,7.5),lens(50,50,50,86,7.5),lens(50,50,14,50,5.5),lens(50,50,86,50,5.5));
+ x.cut(circ(50,50,9));centro(x,50,50,7.5);});
 const out={};for(const k in I)out[k]=I[k];return out;});
 for(const k in res){fs.writeFileSync(OUT+k+'.png',Buffer.from(res[k].split(',')[1],'base64'));}
 console.log(Object.keys(res).join(' '));await b.close();})();

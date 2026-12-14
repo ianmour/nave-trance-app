@@ -63,9 +63,22 @@
   function patroGeo(p) { if (p.lat != null) return { lat: p.lat, lon: p.lon }; return p.x != null ? mapaParaGeo(p.x, p.y) : null; }
   function patroSelo(p) { return p.logo ? '<img src="' + p.logo + '" alt="">' : '<b>' + esc((p.nome || '?').charAt(0)) + '</b>'; }
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
-  function contar(tipo, chave) { // para o relatório: 1 por celular por dia (tocar 50 vezes conta 1)
-    D.metricas = D.metricas || {}; var dia = isoDia(new Date()), m = D.metricas[tipo] = D.metricas[tipo] || {}; m[dia] = m[dia] || {};
-    if (!m[dia][chave]) { m[dia][chave] = 1; gravar(); }
+  /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
+  var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
+  function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
+  function contar(tipo, chave) { // tocar 50 vezes conta 1
+    var u = usoHoje();
+    if (chave === undefined) { if (!u[tipo]) { u[tipo] = 1; gravar(); } return; }
+    u[tipo] = u[tipo] || {}; if (!u[tipo][chave]) { u[tipo][chave] = 1; gravar(); }
+  }
+  function contouAbrir() { var u = usoHoje(); u.abriu = (u.abriu || 0) + 1; gravar(); }
+  function aparelho() { try { var a = localStorage.getItem('festoff-aparelho'); if (!a) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('festoff-aparelho', a); } return a; } catch (e) { return ''; } }
+  function enviarUso(forcar) {
+    if (DEMO || !U.id || !D.uso || !window.fetch || navigator.onLine === false) return;
+    if (!forcar && D.usoEnviado && Date.now() - D.usoEnviado < 10 * 60000) return;
+    var a = aparelho(); if (!a) return;
+    var dias = {}; Object.keys(D.uso).sort().slice(-40).forEach(function (k) { dias[k] = D.uso[k]; });
+    try { fetch(RELATORIO + '/u', { method: 'POST', body: JSON.stringify({ f: U.id, a: a, dias: dias }), headers: { 'Content-Type': 'text/plain' }, keepalive: true }).then(function (r) { if (r.ok) { D.usoEnviado = Date.now(); gravar(); } }).catch(function () {}); } catch (e) {}
   }
   function posPalco(p) { if (p.id === 'camping') return campingPos() || { x: 50, y: 50 }; return D.pos[p.id] || { x: p.x, y: p.y }; }
   var CAMPING = { id: 'camping', nome: 'Nosso camping', estilo: 'Ponto de volta', cor: '#21A697', sobre: 'Onde a gente se encontra e volta.' };
@@ -547,7 +560,7 @@
       '<h1>Guia rápido</h1><p class="sobre">Informações oficiais do site do festival, guardadas no celular para ler sem sinal.</p>' +
       (U.guia || []).map(function (g, i) {
         return '<details class="guia" id="guia-' + i + '"' + (i === sec ? ' open' : '') + '><summary>' + esc(g.titulo) + '</summary><ul>' + g.itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
-      }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p></div>';
+      }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p><p class="cinza" style="font-size:11px">Privacidade: o FestOff conta de forma anônima quantas pessoas usam cada parte do app (sem nome, telefone ou localização), para melhorar o app e mostrar ao festival.</p></div>';
     pg.hidden = false; pg.scrollTop = 0;
     if (sec > 0) { var alvo = $('#guia-' + sec); if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
   }
@@ -756,6 +769,7 @@
     var alvos = alvosBussola();
     if (destino && !alvos.some(function (a) { return a.id === destino; })) return aviso('Esse lugar ainda não tem posição no mapa');
     if (destino) bus.alvo = destino;
+    contar('bussola');
     if (!alvos.length) return aviso('Marque o camping ou o ponto de encontro primeiro');
     D.paginaPalco = null;
     if (!bus.alvo || !alvos.some(function (a) { return a.id === bus.alvo; })) bus.alvo = alvos[0].id;
@@ -1014,7 +1028,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
+  function irAba(a) { contar('abas', a); if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
@@ -1166,17 +1180,18 @@
       '<p class="cinza" style="font-size:12px;text-align:center;margin-top:10px">Fica guardado no carrossel do início, mesmo sem internet.</p></div>';
     pg.hidden = false; pg.scrollTop = 0;
   }
-  function avisoOk(id) { D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
+  function avisoOk(id) { contar('avisoLido'); D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
 
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
   if (avisosNovos().length) mostrarAvisos();
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
+  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) desligarGPS(); else { vigiarSets(); redesenhar(); buscarAvisos(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {
     var ehAtualizacao = false, recarregou = false;

@@ -1,5 +1,5 @@
 // Guarda o app inteiro (com fotos) no celular: depois de aberto uma vez com sinal, funciona sem internet.
-var CACHE = 'up19-v55';
+var CACHE = 'up19-v56';
 var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'festivais.js', 'hub.js', 'manifest.webmanifest', 'fontes/fontes.css',
   'fontes/poppins-400-ext.woff2','fontes/poppins-400-lat.woff2','fontes/poppins-500-ext.woff2','fontes/poppins-500-lat.woff2','fontes/poppins-600-ext.woff2','fontes/poppins-600-lat.woff2','fontes/poppins-700-ext.woff2','fontes/poppins-700-lat.woff2','fontes/poppins-800-ext.woff2','fontes/poppins-800-lat.woff2',
   'fotos/mapa-up18.jpg','fotos/mapa-up18-suave.webp','artes/arte-1.jpg','artes/arte-2.jpg','artes/arte-3.jpg','artes/arte-4.jpg','artes/arte-5.jpg','artes/arte-6.jpg','artes/arte-7.jpg','artes/arte-8.jpg','artes/arte-9.jpg','artes/arte-10.jpg','artes/arte-11.jpg','artes/arte-12.jpg','artes/arte-13.jpg','artes/palco-main.jpg','artes/palco-303.jpg','artes/palco-tropik.jpg','artes/palco-paralello.jpg','artes/palco-beach.jpg','artes/palco-artboat.jpg','artes/palco-circulou.jpg',
@@ -15,6 +15,18 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   if (/\/avisos\//.test(e.request.url)) return; // avisos sempre da internet (o app guarda a última cópia)
+  // Páginas e código do app: com internet, sempre a versão nova (espera até 4 s); sem sinal, a cópia guardada.
+  var u = new URL(e.request.url);
+  if (e.request.mode === 'navigate' || /\.(js|css|json|webmanifest)$/.test(u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      var rede = fetch(e.request, { cache: 'no-cache' }).then(function (r) { if (r.ok) c.put(e.request, r.clone()); return r; });
+      var limite = new Promise(function (ok, nao) { setTimeout(nao, 4000); });
+      return Promise.race([rede, limite]).catch(function () {
+        return caches.match(e.request, { ignoreSearch: true }).then(function (g) { return g || rede.catch(function () { return c.match('index.html'); }); });
+      });
+    }));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(function (c) {
     // procura em todas as caixas (inclusive a do mapa do mundo, que não é apagada a cada versão)
     return caches.match(e.request, { ignoreSearch: true }).then(function (guardado) {

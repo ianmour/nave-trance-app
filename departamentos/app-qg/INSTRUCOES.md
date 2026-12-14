@@ -70,3 +70,11 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - Se a pessoa apaga a foto no app, ela some do servidor também.
 - Servidor: mesmo Cloudflare (festoff-relatorio), Durable Object "fotos-<festival>". Limite: 15 mil fotos por festival, 400 por celular, só JPG até 2 MB. Sem vídeo.
 - Página da pessoa: https://festoff-relatorio.festoff.workers.dev/fotos?f=up19&k=CHAVE (mesma chave do relatório). Filtra por dia, baixa .zip.
+
+## Mapa novo (v66) — mapa reto + satélite + 3D
+- Mapa reto do mundo (repete para os lados, como o Google). De longe fica reto; inclina conforme aproxima (máx. 0° < z7, 30° < z11, 50° < z13, 70° perto).
+- Satélite: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0 — crédito obrigatório, já está em Ajustes). Quadros em `up/mundo/sat/` (lista em `lista.json`); o app guarda tudo no celular em segundo plano (cache `festoff-satelite`).
+- Mundo desenhado por baixo: `up/mundo/globo.json` (Natural Earth).
+- 3D: `up/mapa3d.js` (estilo, desenho, animação a 12 qps só com o mapa na tela) + `up/modelos3d.js` (three.js + modelos Kenney CC0). Contornos do festival em `dados.js` → `mapa3d` (em % do mapa). Clareira sem árvores em volta dos palcos.
+- A foto aérea da UP 18 saiu do mapa principal (só fica se a pessoa escolher a própria foto).
+- Longe da festa (> 3 km), aparece a linha tracejada "Você → festa" e "X km até a UP 19".

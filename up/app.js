@@ -57,12 +57,16 @@
   var DEMO = (function () { try { return localStorage.getItem('festoff-demo') === '1'; } catch (e) { return false; } })();
   function patros() {
     var l = (U.patrocinadores || []).slice();
-    if (DEMO && !l.length) l.push({ id: 'demo', nome: 'Seu patrocinador', chamada: 'Espaço do patrocinador', texto: 'A marca que apoia o festival aparece aqui, no mapa e na bússola.', cor: '#C13CFF', x: U.demoPatroX || 64, y: U.demoPatroY || 50 });
+    if (DEMO && !l.length) l.push({ id: 'demo', nome: 'Seu patrocinador', chamada: 'Espaço do patrocinador', texto: 'A marca que apoia o festival aparece aqui, no mapa e na bússola.', cor: '#C13CFF', x: U.demoPatroX || 64, y: U.demoPatroY || 50, produtos: [{ nome: 'Produto do patrocinador', valor: 15, cat: 'bebida' }] });
     return l;
   }
   function patroGeo(p) { if (p.lat != null) return { lat: p.lat, lon: p.lon }; return p.x != null ? mapaParaGeo(p.x, p.y) : null; }
   function patroSelo(p) { return p.logo ? '<img src="' + p.logo + '" alt="">' : '<b>' + esc((p.nome || '?').charAt(0)) + '</b>'; }
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
+  function contar(tipo, chave) { // para o relatório: 1 por celular por dia (tocar 50 vezes conta 1)
+    D.metricas = D.metricas || {}; var dia = isoDia(new Date()), m = D.metricas[tipo] = D.metricas[tipo] || {}; m[dia] = m[dia] || {};
+    if (!m[dia][chave]) { m[dia][chave] = 1; gravar(); }
+  }
   function posPalco(p) { if (p.id === 'camping') return campingPos() || { x: 50, y: 50 }; return D.pos[p.id] || { x: p.x, y: p.y }; }
   var CAMPING = { id: 'camping', nome: 'Nosso camping', estilo: 'Ponto de volta', cor: '#21A697', sobre: 'Onde a gente se encontra e volta.' };
   function campingPos() {
@@ -559,6 +563,11 @@
     h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">' + (ultAj ? 'Conferido por você ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou <b>' + reais(gasto) + '</b>' + (carregado ? ' · carregou ' + reais(carregado) : '') + '</div>' +
       '<div class="acoes"><button class="btn" data-acao="meu-saldo">Meu saldo é…</button><button class="btn claro" data-acao="carga">+ Carreguei</button></div></div>';
     h += '<div class="secao"><h2>Anotar gasto</h2></div>';
+    var prods = []; patros().forEach(function (p) { (p.produtos || []).forEach(function (q, i) { prods.push([p, q, i]); }); });
+    if (prods.length) {
+      h += '<div class="patro-prods">' + prods.map(function (x) { var p = x[0], q = x[1]; contar('patroVisto', p.id);
+        return '<button class="patro-prod" data-produto="' + esc(p.id) + ':' + x[2] + '" style="--cor:' + (p.cor || '#C13CFF') + '"><span class="patro-logo">' + patroSelo(p) + '</span><span class="pp-txt"><small>' + esc(p.nome) + '</small><b>' + esc(q.nome) + '</b>' + (q.oferta ? '<em>' + esc(q.oferta) + '</em>' : '') + '</span><span class="pp-valor">' + reais(q.valor) + '<i>toque para anotar</i></span></button>'; }).join('') + '</div>';
+    }
     if (!D.catGasto) D.catGasto = 'comida';
     h += '<div class="chips" style="margin-bottom:10px">' + CATS.map(function (c) { return '<button class="chip' + (D.catGasto === c[0] ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
     h += '<div class="rapidos">' + [5, 10, 15, 20, 25, 30, 40, 50].map(function (v) { return '<button data-rapido="' + v + '">R$ ' + v + '</button>'; }).join('') + '</div>';
@@ -1035,6 +1044,8 @@
     if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
     if (ds.alvo) { bus.alvo = ds.alvo; return desenharBussola(); }
     if (ds.cat) { D.catGasto = ds.cat; gravar(); var vg = $('#valor-gasto').value, dg = $('#desc-gasto').value; redesenhar(); $('#valor-gasto').value = vg; $('#desc-gasto').value = dg; return; }
+    if (ds.produto) { var pr = ds.produto.split(':'), pp = patros().filter(function (x) { return x.id === pr[0]; })[0], qq = pp && pp.produtos && pp.produtos[+pr[1]]; if (!qq) return;
+      D.gastos.push({ id: novoId(), v: qq.valor, desc: qq.nome, cat: qq.cat || 'outros', t: Date.now(), patro: pp.id }); contar('patroUso', pp.id); gravar(); redesenhar(); return aviso('−' + reais(qq.valor) + ' · ' + qq.nome + ' · saldo ' + reais(saldoAtual())); }
     if (ds.rapido) { var vr = +ds.rapido, cr = CATS.filter(function (c) { return c[0] === (D.catGasto || 'outros'); })[0]; D.gastos.push({ id: novoId(), v: vr, desc: '', cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); return aviso('−' + reais(vr) + ' · ' + cr[1] + ' · saldo ' + reais(saldoAtual())); }
     if (ds.tirarGasto) { if (confirm('Apagar este gasto?')) { D.gastos = D.gastos.filter(function (g) { return g.id !== ds.tirarGasto; }); gravar(); redesenhar(); } return; }
     if (ds.tirarCarga) { if (confirm('Apagar esta carga?')) { D.cargas = D.cargas.filter(function (g) { return g.id !== ds.tirarCarga; }); gravar(); redesenhar(); } return; }

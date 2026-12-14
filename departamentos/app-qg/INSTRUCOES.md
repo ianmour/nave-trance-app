@@ -46,3 +46,4 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - Notificação testada no iPhone de verdade (14/12/2026): chegou com a logo. O "from FestOff" embaixo do título é o iPhone que coloca em app da Tela de Início (não dá para tirar).
 - Sem fotos da UP (v44): trocadas por artes com as cores e os ícones do FestOff (`app/up/artes/`, geradas por `artes/gerar-artes.js`). Fotos antigas guardadas fora do app em `fotos-up-tiradas-do-app/` (não publicar). UP marcada como "não oficial" (topo, lista e guia). Só o mapa da edição 18 continua (referência).
 - Samsara BLOQUEADA (`bloqueado: true` em festivais.js): não aparece nem com código nem com link. Só liberar quando a pessoa disser.
+- Samsara TIRADA do site (v45): arquivos guardados em `departamentos/app-qg/samsara-guardado/` (dados, imagens, avisos e o bloco de festivais.js). Foco só na UP. Os fundos provisórios da Samsara foram reprovados: refazer quando voltar.

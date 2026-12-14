@@ -149,6 +149,7 @@
     lista: '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/><path d="M9 2.5v3M15 2.5v3"/>',
     mochila: '<path d="M7 8a5 5 0 0 1 10 0v12H7z"/><path d="M9.5 8V5.5a2.5 2.5 0 0 1 5 0V8"/><path d="M7 13h10M10 13v3h4v-3"/>',
     camera: '<rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/>',
+    foto: '<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',
     sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     carro: '<path d="M3 16v-3.5l2.2-4.6A2 2 0 0 1 7 6.8h10a2 2 0 0 1 1.8 1.1L21 12.5V16"/><path d="M3 12.5h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
     aviao: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z"/><path d="M10 13.5 21 4"/>',
@@ -361,6 +362,7 @@
     var cp = campingPos(); if (cp) mk('<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', cp.x, cp.y, 'bottom', 'medio');
     D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; mk('<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '">' + esc(p.nome) + '</button>', p.x, p.y, 'center', 'medio'); });
     patros().forEach(function (p) { if (p.lat != null) mk(patroPin(p), [p.lon, p.lat], 'bottom', 'patro-mk'); else if (p.x != null) mk(patroPin(p), p.x, p.y, 'bottom', 'patro-mk'); });
+    (D.role || []).forEach(function (r) { if (r.tag && r.lat) mk('<button class="marco-foto" data-foto="' + r.id + '">' + TAGS[r.tag].split(' ')[0] + '</button>', [r.lon, r.lat], 'center', 'perto'); });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; mk('<span class="amigo-pin"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>', [a.lon, a.lat], 'center'); });
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon), pos = foraDoMapa(m) ? [gps.lon, gps.lat] : LL(m.x, m.y);
       mundo.eu = mk('<i class="precisao-mundo"></i><div class="eu">' + (bus.rumoCel !== null ? '<i class="cone"></i>' : '') + '</div>', pos, 'center', 'eu-mk'); ajustarCone(); }
@@ -594,15 +596,116 @@
   T.itens = function () {
     return '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotoCamping + '" alt=""><div class="txt"><b>O que levar</b><span>Marque quando estiver na mochila</span></div></div>' + listaChecavel('itens', 'na mochila');
   };
+  /* ---------- Meu rolê: fotos que guardam o lugar e a hora (tudo no celular, sem internet) ---------- */
+  D.role = D.role || [];
+  var FDB = null;
+  function fotosDB(cb) {
+    if (FDB) return cb(FDB); if (!window.indexedDB) return cb(null);
+    var r = indexedDB.open('festoff-fotos', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('fotos'); };
+    r.onsuccess = function () { FDB = r.result; cb(FDB); }; r.onerror = function () { cb(null); };
+  }
+  function fotoGuardar(id, dados, cb) { fotosDB(function (db) { if (!db) return cb && cb(false); var tx = db.transaction('fotos', 'readwrite'); tx.objectStore('fotos').put(dados, id); tx.oncomplete = function () { cb && cb(true); }; tx.onerror = function () { cb && cb(false); }; }); }
+  function fotoLer(id, cb) { fotosDB(function (db) { if (!db) return cb(null); var q = db.transaction('fotos').objectStore('fotos').get(id); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; }); }
+  function fotoApagar(id) { fotosDB(function (db) { if (db) db.transaction('fotos', 'readwrite').objectStore('fotos').delete(id); }); }
+  var TAGS = { barraca: '⛺ Barraca', carro: '🚗 Carro', encontro: '📍 Encontro' };
+  var roleTag = '';
+  function reduzir(img, max, q, cb) {
+    var w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(cb, 'image/jpeg', q);
+  }
+  function novaFoto(file) {
+    if (!file) return; var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      reduzir(img, 1600, .82, function (grande) { reduzir(img, 360, .72, function (mini) {
+        URL.revokeObjectURL(url);
+        var id = 'f' + novoId(), agora = Date.now(), reg = { id: id, t: agora, tag: roleTag || '' };
+        var p = gps && agora - gps.t < 60000 ? gps : null; if (p) { reg.lat = p.lat; reg.lon = p.lon; }
+        var perto = p ? palcoMaisPerto() : null; if (perto) { reg.palco = perto.id; var dj = tocandoEm(perto.id, new Date(agora)); if (dj) reg.dj = dj.nome; }
+        fotoGuardar(id, { grande: grande, mini: mini }, function (ok) {
+          if (!ok) return aviso('Não consegui guardar a foto (memória cheia?)');
+          D.role.push(reg); gravar(); roleTag = ''; redesenhar(); aviso(reg.lat ? 'Foto guardada com o lugar ✓' : 'Foto guardada · procurando o GPS…');
+          if (!reg.lat && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (g) {
+            gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() };
+            reg.lat = gps.lat; reg.lon = gps.lon; var pp = palcoMaisPerto(); if (pp) { reg.palco = pp.id; var d2 = tocandoEm(pp.id, new Date(reg.t)); if (d2) reg.dj = d2.nome; }
+            gravar(); if (D.aba === 'videos') redesenhar();
+          }, function () {}, { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+        });
+      }); });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); aviso('Não consegui abrir essa foto'); };
+    img.src = url;
+  }
+  function tirarFoto(tag) {
+    roleTag = tag || ''; var inp = $('#role-cam');
+    if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.id = 'role-cam'; inp.hidden = true; document.body.appendChild(inp);
+      inp.addEventListener('change', function () { novaFoto(inp.files[0]); inp.value = ''; }); }
+    if (navigator.geolocation && !(gps && Date.now() - gps.t < 60000)) navigator.geolocation.getCurrentPosition(function (g) { gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() }; }, function () {}, { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+    inp.click();
+  }
+  function encherMinis() {
+    [].forEach.call(document.querySelectorAll('[data-mini]'), function (el) { fotoLer(el.dataset.mini, function (f) { if (f && f.mini) el.style.backgroundImage = 'url(' + URL.createObjectURL(f.mini) + ')'; }); });
+  }
+  function rotuloFoto(r) { var q = new Date(r.t); return r.tag ? TAGS[r.tag] : hhmm(q) + (r.palco ? ' · ' + esc(palco(r.palco).nome.split(' ')[0]) : ''); }
   T.videos = function () {
-    return '<div class="slide" style="height:170px;margin-bottom:14px"><img src="' + U.fotos[2] + '" alt=""><div class="txt"><b>' + esc(U.diario || 'Diário da UP') + '</b><span>O que gravar para o Instagram</span></div></div>' +
-      '<button class="btn largo laranja" data-acao="marcar-take" style="height:58px;font-size:16px;margin-bottom:8px">' + ic('camera') + 'Marcar take agora</button>' +
-      (D.takes.length ? '<div class="secao" style="margin-top:14px"><h2>Takes marcados · ' + D.takes.length + '</h2><button data-acao="copiar-takes">Mandar pro Claude</button></div><div class="lista" style="margin-bottom:16px">' + D.takes.slice().reverse().map(function (k) { var d = new Date(k.t);
-        return '<div class="item"><span class="redondo" style="flex:none;font-size:18px">' + ['', '🙂', '🔥', '🤯'][k.nota] + '</span><div class="corpo"><div class="nome" style="font-weight:500">' + esc(k.frase || 'Take sem descrição') + '</div><div class="info">' + diaCurto(isoDia(d)) + ' · ' + hhmm(d) + ' · ' + esc(nomeLugar(k.palco)) + (k.dj ? ' · ' + esc(k.dj) : '') + '</div></div><button class="apagar" data-tirar-take="' + k.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>' : '') +
-      (U.drive ? '<a class="btn largo" href="' + U.drive + '" target="_blank" rel="noopener" style="margin-bottom:10px">' + ic('drive') + 'Abrir pasta "Takes para o Claude"</a>' : '') +
-      '<p class="dica"><b>Marcar take:</b> logo depois de gravar, toque no botão laranja. O app guarda a hora, o palco e quem está tocando. Quando subir os clipes, toque em "Mandar pro Claude" e cole na conversa: fica mais fácil achar os melhores momentos e escrever a legenda.<br><b>Drive:</b> precisa de sinal. Suba clipes curtos (até 1 min cada).</p>' +
-      listaChecavel('videos', 'gravados', function (x, i) { return '<button class="mini' + (x.sub ? ' ok' : '') + '" style="margin-top:6px" data-sub="' + i + '">' + (x.sub ? 'Subiu ✓' : 'Subiu?') + '</button>'; });
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Meu rolê</h1><p class="sub" style="margin:0">Fotos que guardam o lugar e a hora · tudo no celular, sem internet</p></div></div>';
+    h += '<button class="btn largo laranja" data-acao="role-foto" style="height:58px;font-size:16px;margin:4px 0 10px">' + ic('foto') + 'Tirar foto do momento</button>';
+    h += '<div class="role-tags">' + Object.keys(TAGS).map(function (k) { return '<button class="chip" data-role-tag="' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>';
+    h += '<button class="role-insta" data-acao="role-insta"><img src="icones/festa/sino.png" alt=""><span><b>Posta e marca o @festoff.app</b><small>Mostrou o app no story? Marca a gente que a gente reposta.</small></span></button>';
+    if (!D.role.length) h += '<div class="vazio"><b>Nenhuma foto ainda</b>Tire foto da barraca, do carro ou do ponto de encontro: depois a bússola te leva de volta.</div>';
+    else {
+      var dias = {}; D.role.slice().reverse().forEach(function (r) { var k = isoDia(new Date(r.t)); (dias[k] = dias[k] || []).push(r); });
+      Object.keys(dias).sort().reverse().forEach(function (k) {
+        h += '<div class="secao"><h2>' + diaCurto(k) + '</h2><span class="cinza" style="font-size:12px">' + dias[k].length + ' foto(s)</span></div><div class="grade-f">' +
+          dias[k].map(function (r) { return '<button class="foto-r" data-foto="' + r.id + '" data-mini="' + r.id + '"><i>' + rotuloFoto(r) + '</i></button>'; }).join('') + '</div>';
+      });
+    }
+    h += '<button class="role-retro" data-acao="retrospectiva"><span><b>Sua retrospectiva</b><small>Um card pro story com o seu festival</small></span><em>✨</em></button>';
+    setTimeout(encherMinis, 0);
+    return h;
   };
+  function folhaFoto(id) {
+    var r = D.role.filter(function (x) { return x.id === id; })[0]; if (!r) return; var q = new Date(r.t);
+    var dist = gps && r.lat ? distGeo(gps, r) : null;
+    abrirFolha('<div class="foto-grande" id="foto-g"></div><h2 style="margin:12px 0 2px">' + diaCurto(isoDia(q)) + ' · ' + hhmm(q) + '</h2>' +
+      '<p class="cinza" style="margin:0 0 14px">' + (r.tag ? TAGS[r.tag] + ' · ' : '') + (r.palco ? esc(palco(r.palco).nome) + (r.dj ? ' · tocando: ' + esc(r.dj) : '') : (r.lat ? 'Lugar guardado' : 'Sem GPS nessa foto')) + '</p>' +
+      (r.lat ? '<button class="btn largo laranja" data-acao="bussola" data-destino="f:' + r.id + '" style="margin-bottom:10px">' + ic('seta') + 'Bússola até aqui' + (dist !== null ? ' · ' + (dist < 1000 ? Math.round(dist / 5) * 5 + ' m' : (dist / 1000).toFixed(1) + ' km') : '') + '</button>' : '') +
+      '<div class="botoes">' + ['barraca', 'carro', 'encontro'].map(function (k) { return '<button class="chip' + (r.tag === k ? ' on' : '') + '" data-foto-tag="' + r.id + ':' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>' +
+      '<button class="btn largo contorno" data-apagar-foto="' + r.id + '" style="margin-top:10px">Apagar foto</button>');
+    fotoLer(id, function (f) { var el = $('#foto-g'); if (f && f.grande && el) el.style.backgroundImage = 'url(' + URL.createObjectURL(f.grande) + ')'; });
+  }
+  // retrospectiva: imagem 1080×1920 para o story, com as cores e o nome do FestOff
+  function retrospectiva() {
+    aviso('Montando a sua retrospectiva…');
+    var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    g.fillStyle = '#0E0B1C'; g.fillRect(0, 0, W, H);
+    var cores = ['#C13CFF', '#7B5CFF', '#00C2A8', '#FFB703', '#FF5E3A'];
+    [[200, 300, 0], [900, 700, 2], [300, 1500, 3], [950, 1700, 4], [600, 1000, 1]].forEach(function (b) { var rg = g.createRadialGradient(b[0], b[1], 0, b[0], b[1], 700); rg.addColorStop(0, cores[b[2]] + 'AA'); rg.addColorStop(1, cores[b[2]] + '00'); g.fillStyle = rg; g.fillRect(0, 0, W, H); });
+    var dias = Object.keys(D.uso || {}).filter(function (k) { return U.dias.indexOf(k) >= 0; }).length || new Set(D.role.map(function (r) { return isoDia(new Date(r.t)); })).size || 1;
+    var sets = Object.keys(D.meus).length, fotos = D.role.length;
+    var fim = function (logo, nome, minis) {
+      g.drawImage(logo, W / 2 - 110, 150, 220, 220);
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'center'; g.font = '600 38px Poppins, sans-serif'; g.fillText('M E U   R O L Ê   N A', W / 2, 460);
+      g.fillStyle = '#fff'; g.font = '800 120px Poppins, sans-serif'; g.fillText(U.nomeCurto || U.festival, W / 2, 590);
+      [[dias, 'dias'], [sets, 'sets'], [fotos, 'fotos']].forEach(function (n, k) { var x = 110 + k * 300; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, 660, 260, 220, 40); g.fill(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = '#fff'; g.font = '800 96px Poppins, sans-serif'; g.fillText(String(n[0]), x + 130, 790); g.font = '500 36px Poppins, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(n[1], x + 130, 845); });
+      minis.slice(0, 4).forEach(function (im, k) { var x = 110 + (k % 2) * 440, y = 940 + Math.floor(k / 2) * 440, s = 420; g.save(); g.beginPath(); g.roundRect(x, y, s, s, 44); g.clip(); var sc = Math.max(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * sc) / 2, y + (s - im.height * sc) / 2, im.width * sc, im.height * sc); g.restore(); });
+      var ny = minis.length ? 1880 - 140 : 1300; g.drawImage(nome, W / 2 - 230, ny - 120, 460, 115); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 40px Poppins, sans-serif'; g.fillText('festoff.com.br', W / 2, ny + 40);
+      c.toBlob(function (b) {
+        var arq = new File([b], 'meu-role-festoff.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [arq] })) navigator.share({ files: [arq], title: 'Meu rolê · FestOff' }).catch(function () {});
+        else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-role-festoff.png'; document.body.appendChild(a); a.click(); a.remove(); aviso('Imagem salva'); }
+      }, 'image/png');
+    };
+    var carregar = function (src, cb) { var im = new Image(); im.onload = function () { cb(im); }; im.onerror = function () { cb(null); }; im.src = src; };
+    carregar('icones/mandala-transparente-512.png', function (logo) { carregar('icones/nome-gradiente.png', function (nome) {
+      var ids = D.role.slice().reverse().slice(0, 4).map(function (r) { return r.id; }), minis = [], n = 0;
+      if (!ids.length) return fim(logo, nome, []);
+      ids.forEach(function (id) { fotoLer(id, function (f) { if (f && f.grande) carregar(URL.createObjectURL(f.grande), function (im) { if (im) minis.push(im); if (++n === ids.length) fim(logo, nome, minis); }); else if (++n === ids.length) fim(logo, nome, minis); }); });
+    }); });
+  }
+
 
   // Cálculo do nascer/pôr do sol (algoritmo da NOAA). Retorna instantes (Date) absolutos.
   function solDoDia(ano, mes, dia, lat, lon) {
@@ -676,7 +779,7 @@
     { alvo: '.abas [data-aba="amigos"]', aba: 'amigos', t: 'Amigos', x: 'Mande a sua posição por <b>SMS</b> e combine o ponto de encontro. A bússola te leva até eles.' },
     { alvo: '.abas [data-aba="gastos"]', aba: 'gastos', t: 'Gastos', x: 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.' },
     { alvo: '.abas [data-aba="itens"]', aba: 'itens', t: 'Itens', x: 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.' },
-    { alvo: '.abas [data-aba="videos"]', aba: 'videos', t: 'Vídeos', x: 'Gravou um momento bom? <b>Marque o take</b> para achar depois.' },
+    { alvo: '.abas [data-aba="videos"]', aba: 'videos', t: 'Meu rolê', x: 'Tire foto da <b>barraca, do carro ou do ponto de encontro</b>: ela guarda o lugar, e a bússola te leva de volta. No fim, sua retrospectiva pro story.' },
     { alvo: '[data-acao="guia"].redondo', aba: 'inicio', t: 'Ficou com dúvida?', x: 'O <b>?</b> abre o guia completo do festival a qualquer hora.' },
     { alvo: null, aba: 'inicio', t: 'Tudo pronto!', x: 'Antes de viajar, <b>abra o app uma vez com internet</b>. Depois é só curtir. Bora pro rolê!', fim: true }];
   var tour = { i: 0, t: null };
@@ -722,7 +825,7 @@
       ['amigos', 'Amigos', 'Mande a sua posição por <b>SMS</b> (só precisa de sinal de celular) e combine o ponto de encontro.', 'data-aba-ir="amigos"'],
       ['pulseira', 'Gastos', 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.', 'data-aba-ir="gastos"'],
       ['o-que-levar', 'Itens', 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.', 'data-aba-ir="itens"'],
-      ['palcos', 'Vídeos', 'Gravou um momento bom? <b>Marque o take</b> para achar depois.', 'data-aba-ir="videos"']];
+      ['palcos', 'Meu rolê', 'Foto da <b>barraca, do carro ou do encontro</b>: a bússola te leva de volta.', 'data-aba-ir="videos"']];
     var pg = $('#pagina'); pg.className = 'pagina tela-guia';
     pg.innerHTML = '<div class="corpo-pag" style="margin-top:0;padding-top:calc(18px + var(--seg-t))"><button class="redondo" data-acao="fechar-especial" aria-label="Voltar" style="margin-bottom:12px">' + ic('voltar') + '</button>' +
       '<h1>Como usar o FestOff</h1><p class="sobre">Toque em cada parte para ir até ela.</p><div class="tuto">' +
@@ -926,6 +1029,7 @@
     if (D.encontroGeo) l.push({ id: 'encontro', nome: 'Ponto de encontro', lat: D.encontroGeo.lat, lon: D.encontroGeo.lon });
     Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; l.push({ id: 'a:' + n, nome: n + ' (' + haQuanto(a.t) + ')', lat: a.lat, lon: a.lon }); });
     patros().forEach(function (p) { var g = patroGeo(p); if (g) l.push({ id: 's:' + p.id, nome: p.nome, lat: g.lat, lon: g.lon }); });
+    (D.role || []).forEach(function (r) { if (r.lat) l.push({ id: 'f:' + r.id, nome: r.tag ? TAGS[r.tag] : 'Foto ' + hhmm(new Date(r.t)), lat: r.lat, lon: r.lon, palco: !r.tag }); });
     U.palcos.forEach(function (p) { var q = posPalco(p), g = mapaParaGeo(q.x, q.y); if (g) l.push({ id: 'p:' + p.id, nome: p.nome, lat: g.lat, lon: g.lon, palco: true }); });
     return l;
   }
@@ -935,6 +1039,7 @@
     if (destino && !alvos.some(function (a) { return a.id === destino; })) return aviso('Esse lugar ainda não tem posição no mapa');
     if (destino) bus.alvo = destino;
     contar('bussola');
+    fecharFolha();
     if (!alvos.length) return aviso('Marque o camping ou o ponto de encontro primeiro');
     D.paginaPalco = null;
     if (!bus.alvo || !alvos.some(function (a) { return a.id === bus.alvo; })) bus.alvo = alvos[0].id;
@@ -1251,6 +1356,10 @@
     if (ds.tirarLista) { if (confirm('Tirar a lista de ' + ds.tirarLista + '?')) { delete D.listas[ds.tirarLista]; gravar(); redesenhar(); } return; }
     if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
     if (ds.modo) { D.viagem.modo = ds.modo; gravar(); calcViagem(); folhaViagem(); return redesenhar(); }
+    if (ds.roleTag) return tirarFoto(ds.roleTag);
+    if (ds.foto) return folhaFoto(ds.foto);
+    if (ds.fotoTag) { var ft = ds.fotoTag.split(':'), rf = D.role.filter(function (x) { return x.id === ft[0]; })[0]; if (rf) { rf.tag = rf.tag === ft[1] ? '' : ft[1]; gravar(); folhaFoto(rf.id); redesenhar(); } return; }
+    if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharFolha(); redesenhar(); } return; }
     if (ds.tipo) {
       fecharFolha();
       if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };
@@ -1270,6 +1379,9 @@
       case 'salvar-saldo': var txs = $('#valor-saldo').value; if (!txs.trim()) return aviso('Digite o valor'); var vs = numero(txs); D.ajustes.push({ id: novoId(), v: vs - saldoAtual(), t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Saldo: ' + reais(vs));
       case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); D.cargas.push({ id: novoId(), v: vc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga anotada');
       case 'marcar-take': return folhaTake();
+      case 'role-foto': return tirarFoto('');
+      case 'role-insta': return window.open('https://instagram.com/festoff.app', '_blank');
+      case 'retrospectiva': return retrospectiva();
       case 'salvar-take': return salvarTake();
       case 'copiar-takes': return copiarTakes();
       case 'mandar-sms': return mandarSMS();

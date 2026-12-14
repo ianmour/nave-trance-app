@@ -435,3 +435,14 @@ body.com-hub{overflow:hidden}
 .slide-aviso:not(:has(img)):before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(193,60,255,.55),transparent 45%),radial-gradient(circle at 10% 90%,rgba(0,194,168,.45),transparent 50%)}
 .slide-aviso .selo{background:linear-gradient(90deg,#C13CFF,#FF5E3A);color:#fff}
 .aviso-tela .btn{flex:none;height:54px;margin-top:6px}
+/* PATROCINADOR nos Gastos: botão do produto (anota com um toque) */
+.patro-prods{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.patro-prod{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px 10px 10px;border-radius:20px;border:3px solid transparent;background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A) border-box;box-shadow:var(--sombra);font-family:inherit;color:var(--tinta)}
+.patro-prod:active{transform:scale(.98)}
+.patro-prod .patro-logo{width:52px;height:52px}
+.pp-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pp-txt small{font-size:11px;font-weight:600;color:#7B5CFF;letter-spacing:.5px;text-transform:uppercase}
+.pp-txt b{font-size:16px;line-height:1.2}
+.pp-txt em{font-style:normal;font-size:12px;color:var(--laranja);font-weight:600;margin-top:2px}
+.pp-valor{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;font-size:17px;white-space:nowrap}
+.pp-valor i{font-style:normal;font-weight:500;font-size:10px;color:#8A90A6}

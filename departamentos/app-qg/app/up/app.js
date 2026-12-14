@@ -425,7 +425,6 @@
     var volta = VOLTA - agora;
     if (TEM_ONIBUS) h += '<div class="escuro"><div class="linha"><span class="redondo" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none;flex:none">' + ic('onibus') + '</span><div><div class="rot">' + (agora < IDA ? 'IDA · SÁB 26/12 À 1H' : 'VOLTA · DOM 03/01 ÀS 16H') + '</div>' +
       '<h3 style="font-size:18px">' + (agora < IDA ? 'Ônibus da ida em ' + conta(IDA) : volta > 0 ? 'Ônibus da volta em ' + falta(volta) : 'Viagem concluída') + '</h3><div class="conta">Alarmes na sua Agenda Google</div></div></div></div>';
-    h += '<div class="secao"><h2>Clima do festival</h2><span class="cinza" style="font-size:12px">edições passadas</span></div><div class="galeria">' + U.fotos.slice(4).map(function (f) { return '<img src="' + f + '" alt="" loading="lazy">'; }).join('') + '</div>';
     return h;
   };
   function cartaoProximo(pr) {

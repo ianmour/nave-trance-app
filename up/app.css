@@ -499,3 +499,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tuto-passo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:var(--sombra);font-family:inherit;color:var(--tinta);font-size:14px;line-height:1.4}
 .tuto-passo img{width:52px;height:52px;flex:none;object-fit:contain}
 .tuto-passo small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7B5CFF;margin-bottom:2px}
+/* TOUR GUIADO */
+#tour{position:fixed;inset:0;z-index:90}
+.tour-luz{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(14,11,28,.78);transition:all .35s ease;pointer-events:none;outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
+.tour-sem{left:50%;top:50%;width:0;height:0;outline:0}
+.tour-balao{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;background:#fff;color:var(--tinta);border-radius:24px;padding:16px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:entra .3s ease-out}
+.tour-balao small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7B5CFF}
+.tour-balao>b{display:block;font-size:20px;margin:2px 0 4px}
+.tour-balao p b{display:inline;font-size:inherit;margin:0}
+.tour-balao p{font-size:14.5px;line-height:1.45;margin:0 0 12px;color:#3D3760}
+.tour-barra{height:4px;border-radius:9px;background:#EEEAF8;overflow:hidden;margin-bottom:10px}
+.tour-barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A);transform-origin:left;animation:tourBarra linear forwards}
+@keyframes tourBarra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tour-bt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tour-bt .btn{height:44px;padding:0 22px}
+.tour-pular{border:0;background:none;color:#8A90A6;font:600 13px inherit;font-family:inherit;padding:8px 4px}

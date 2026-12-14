@@ -461,3 +461,25 @@ body.com-hub{overflow:hidden}
 .slide:after{background:linear-gradient(180deg,rgba(20,17,43,0) 40%,rgba(20,17,43,.5))}
 .hub-fc .o{background:linear-gradient(transparent 35%,rgba(20,17,43,.5))}
 .slide .txt b,.slide .txt span,.hub-fc .o b,.hub-fc .o small{text-shadow:0 2px 14px rgba(20,17,43,.45)}
+/* CARROSSEL: cartões com ícone (cor clara da marca + ícone grande) */
+.slide-ic{background:var(--tint,#EFDDFF);border:1.5px solid rgba(255,255,255,.9)}
+.slide-ic:after{display:none}
+.slide-ic .ic-slide{position:absolute;right:14px;top:50%;transform:translateY(-58%);width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(20,17,43,.12))}
+.slide-ic .txt{right:140px;color:var(--tinta)}
+.slide-ic .txt b{font-size:21px;text-shadow:none}.slide-ic .txt span{text-shadow:none;color:#5A5478;opacity:1}
+.slide-ic .selo{background:#fff;border:0}
+/* CELULAR DEITADO: o app continua no tamanho de celular, centralizado, e o menu de baixo fica compacto */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (orientation:landscape) and (max-height:540px){
+  main{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:90px}
+  .abas{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));bottom:calc(6px + var(--seg-b))}
+  .abas button{padding-top:6px;padding-bottom:6px}
+  .abas button span,.abas button b,.abas button small{font-size:10px}
+  .slide{height:180px}
+  .folha{max-height:92vh}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .abas button span{display:none}
+  .abas{padding-top:4px;padding-bottom:4px;border-radius:20px}
+  main{padding-bottom:70px}
+}

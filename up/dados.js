@@ -1,7 +1,8 @@
 // Dados fixos do app da UP. É AQUI que o Claude atualiza palcos, DJs, horários e o mapa.
 // O que cada pessoa marca no celular (meus DJs, horários digitados, itens, vídeos, GPS) fica só no aparelho dela.
 window.UP = {
-  naoOficial: true, nomeCurto: 'UP 19', // guia feito pelo FestOff, sem parceria com o festival: mostra "não oficial"
+  naoOficial: true, nomeCurto: 'UP 19',
+  dicaRota: 'Fuja de Gandu: 2 rotas só de asfalto', // frase do cartão "Como chegar" no início // guia feito pelo FestOff, sem parceria com o festival: mostra "não oficial"
   id: 'up19', // usado no relatório de uso
   avisos: 'avisos/up19.json', // avisos da organização: o app baixa quando tem internet (editar o arquivo e publicar)
   versao: '2.7',

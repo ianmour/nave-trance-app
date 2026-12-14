@@ -1339,10 +1339,34 @@
   }
   function avisoOk(id) { contar('avisoLido'); D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
 
+  /* ---------- abertura animada: só quando o app abre do zero (voltar com ele aberto não repete) ---------- */
+  function abertura() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ov = document.createElement('div'); ov.id = 'abertura';
+    ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-transparente-512.png" alt="">';
+    document.body.appendChild(ov);
+    var logo = ov.querySelector('.ab-logo'), anel = ov.querySelector('.ab-anel'), alvo = document.querySelector('.logo-up');
+    if (alvo) alvo.style.opacity = '0';
+    // 1. a mandala aparece no meio (sem girar)
+    logo.animate([{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1.04)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    // 2. o brilho circular sai pela tela
+    anel.animate([{ transform: 'scale(.4)', opacity: .95 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 750, delay: 250, easing: 'ease-out', fill: 'forwards' });
+    // 3. a mandala vai pro quadradinho do topo
+    setTimeout(function () {
+      var r = logo.getBoundingClientRect(), t = alvo && alvo.getBoundingClientRect();
+      var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width * .87 / r.width) + ')' : 'scale(.6)';
+      logo.animate([{ transform: 'none' }, { transform: fim }], { duration: 460, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 400, delay: 80, easing: 'ease-in', fill: 'forwards' });
+      if (alvo) setTimeout(function () { alvo.style.transition = 'opacity .15s'; alvo.style.opacity = '1'; }, 390);
+      setTimeout(function () { if (alvo) { alvo.style.opacity = ''; alvo.style.transition = ''; } ov.remove(); }, 540);
+    }, 800);
+  }
+
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
-  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 400); else if (avisosNovos().length) mostrarAvisos(); }
+  abertura();
+  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 1500); else if (avisosNovos().length) mostrarAvisos(); }
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

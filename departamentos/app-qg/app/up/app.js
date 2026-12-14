@@ -653,7 +653,9 @@
     h += '<button class="btn largo laranja" data-acao="role-foto" style="height:58px;font-size:16px;margin:4px 0 10px">📷 Tirar foto do momento</button>';
     h += '<div class="role-tags">' + Object.keys(TAGS).map(function (k) { return '<button class="chip" data-role-tag="' + k + '">' + TAGS[k] + '</button>'; }).join('') + '</div>';
     h += '<button class="role-insta" data-acao="role-insta"><img src="icones/festa/sino.png" alt=""><span><b>Posta e marca o @festoff.app</b><small>Mostrou o app no story? Marca a gente que a gente reposta.</small></span></button>';
-    if (!D.role.length) h += '<div class="vazio"><b>Nenhuma foto ainda</b>Tire foto da barraca, do carro ou do ponto de encontro: depois a bússola te leva de volta.</div>';
+    if (!D.role.length) h += '<div class="secao"><h2>Suas fotos aparecem aqui</h2><span class="cinza" style="font-size:12px">toque para tirar</span></div><div class="grade-f exemplo">' +
+      [['palco-main', '', 'Palco'], ['arte-3', 'barraca', TAGS.barraca], ['palco-303', '', 'Set favorito'], ['arte-5', 'encontro', TAGS.encontro], ['palco-beach', 'carro', TAGS.carro], ['arte-8', '', 'Pôr do sol']].map(function (e) {
+        return '<button class="foto-r" ' + (e[1] ? 'data-role-tag="' + e[1] + '"' : 'data-acao="role-foto"') + ' style="background-image:url(artes/' + e[0] + '.jpg)"><i>' + e[2] + '</i></button>'; }).join('') + '</div>';
     else {
       var dias = {}; D.role.slice().reverse().forEach(function (r) { var k = isoDia(new Date(r.t)); (dias[k] = dias[k] || []).push(r); });
       Object.keys(dias).sort().reverse().forEach(function (k) {

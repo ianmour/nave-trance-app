@@ -660,7 +660,8 @@
       else if (tipo === 'estrela') { nota(659, .09, .045); nota(880, .2, .045, .08); }
     } catch (e) {}
   }
-  document.addEventListener('pointerdown', function (ev) {
+  // só no clique de verdade (arrastar a tela não conta como clique, então não faz som)
+  document.addEventListener('click', function (ev) {
     var t = ev.target.closest('button, a, .slide[data-acao]'); if (!t || ev.target.closest('#tour')) return;
     var agora = Date.now(); if (agora - SOM.ult < 80) return; SOM.ult = agora;
     som(t.dataset.marcar ? 'estrela' : 'toque');

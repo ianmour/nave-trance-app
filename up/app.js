@@ -662,8 +662,11 @@
   }
   function passoTour() {
     clearTimeout(tour.t); var p = TOUR[tour.i], el = $('#tour'); if (!p || !el) return fimTour();
+    // festival que não tem essa aba/parte: pula o passo (o tour serve pra qualquer festival)
+    if (p.alvo && p.aba && !document.querySelector('.abas [data-aba="' + p.aba + '"]') && /abas/.test(p.alvo)) { tour.i++; return passoTour(); }
     if (p.aba && D.aba !== p.aba) { D.aba = p.aba; modo = null; redesenhar(); window.scrollTo(0, 0); }
     var alvo = p.alvo ? document.querySelector(p.alvo) : null, r = alvo ? alvo.getBoundingClientRect() : null, m = 8;
+    if (p.alvo && !alvo) { tour.i++; return passoTour(); }
     var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
     var embaixo = r && r.top < innerHeight / 2, pos = !r ? 'top:50%;transform:translateY(-50%)' : embaixo ? 'top:' + (r.bottom + m + 14) + 'px' : 'bottom:' + (innerHeight - r.top + m + 14) + 'px';
     el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-barra"><i style="animation-duration:' + (p.fim ? 0 : TEMPO_TOUR) + 'ms"></i></div>' +
@@ -1367,7 +1370,13 @@
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
   abertura();
-  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 1500); else if (avisosNovos().length) mostrarAvisos(); }
+  // pergunta dos avisos, tour e avisos novos só depois que a pessoa entra no festival (não por cima da tela de escolher festival)
+  function depoisDeEntrar(fn) {
+    if (!document.body.classList.contains('com-hub')) return fn();
+    var ob = new MutationObserver(function () { if (!document.body.classList.contains('com-hub')) { ob.disconnect(); setTimeout(fn, 400); } });
+    ob.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  setTimeout(function () { depoisDeEntrar(function () { if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, document.body.dataset.entrouAgora ? 300 : 1100); else if (avisosNovos().length) mostrarAvisos(); } }); }, 400);
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

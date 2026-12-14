@@ -483,3 +483,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .abas{padding-top:4px;padding-bottom:4px;border-radius:20px}
   main{padding-bottom:70px}
 }
+/* bordas: sem moldura branca nos cartões claros; fio fino só no cartão colorido; sombra mais suave */
+.slide{border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(20,17,43,.10)}
+.slide-ic{border:0;box-shadow:0 8px 20px rgba(20,17,43,.07)}
+.hub-fc{border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(20,17,43,.10)}
+@media (orientation:landscape) and (max-height:540px){
+  .heroi{margin:0;padding:4px 0 6px;gap:16px;border-radius:28px}
+}

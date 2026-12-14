@@ -1343,7 +1343,7 @@
   function abertura() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var ov = document.createElement('div'); ov.id = 'abertura';
-    ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-512.png" alt="">';
+    ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-transparente-512.png" alt="">';
     document.body.appendChild(ov);
     var logo = ov.querySelector('.ab-logo'), anel = ov.querySelector('.ab-anel'), alvo = document.querySelector('.logo-up');
     if (alvo) alvo.style.opacity = '0';
@@ -1351,10 +1351,12 @@
     anel.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 760, delay: 180, easing: 'ease-out', fill: 'forwards' });
     setTimeout(function () {
       var r = logo.getBoundingClientRect(), t = alvo && alvo.getBoundingClientRect();
-      var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width / r.width) + ')' : 'scale(.6)';
-      logo.animate([{ transform: 'none', borderRadius: '24%' }, { transform: fim, borderRadius: '24%' }], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      // a mandala pousa dentro do quadradinho branco do topo (ela ocupa ~87% dele)
+      var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width * .87 / r.width) + ')' : 'scale(.6)';
+      logo.animate([{ transform: 'none' }, { transform: fim }], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      if (alvo) setTimeout(function () { alvo.style.transition = 'opacity .15s'; alvo.style.opacity = '1'; }, 400);
       ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 420, delay: 80, easing: 'ease-in', fill: 'forwards' });
-      setTimeout(function () { if (alvo) alvo.style.opacity = ''; ov.remove(); }, 500);
+      setTimeout(function () { if (alvo) { alvo.style.opacity = ''; alvo.style.transition = ''; } ov.remove(); }, 560);
     }, 620);
   }
 

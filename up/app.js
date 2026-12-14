@@ -422,7 +422,7 @@
     h += '<div class="pontos" id="pontos">' + slides.map(function (s, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>';
     h += cartaoPush();
     h += cartaoProximo(pr);
-    h += '<button class="cartao-guia" data-acao="guia"><img src="' + U.fotos[7] + '" alt=""><span><b>Guia rápido do festival</b><small>Cashless, comida, banho, saúde, bateria e regras · funciona sem internet</small></span><i>' + ic('seta') + '</i></button>';
+    h += '<button class="cartao-guia" data-acao="tutorial"><img src="icones/mandala-192.png" alt="" style="background:#fff;padding:6px;object-fit:contain"><span><b>Como usar o FestOff</b><small>Um passo a passo rápido de cada parte do app</small></span><i>' + ic('seta') + '</i></button>';
     h += '<div class="secao"><h2>Palcos</h2><button data-aba-ir="mapa">Ver no mapa</button></div><div class="trilho">' + U.palcos.map(function (p) {
       var n = todosDJs().filter(function (d) { return d.palco === p.id; }).length, m = meus.filter(function (d) { return d.palco === p.id; }).length;
       return '<button class="palco-card" data-palco="' + p.id + '"><img src="' + p.foto + '" alt=""><i class="cor" style="background:' + p.cor + '"></i><div class="txt"><b>' + esc(p.nome) + '</b><span>' + esc(p.estilo) + (m ? ' · ' + m + ' seu(s)' : n ? ' · ' + n + ' DJ(s)' : '') + '</span></div></button>';
@@ -624,6 +624,25 @@
       }).join('') + '<p class="cinza" style="font-size:11px">Fonte: universoparalello.org (guia da edição). Confira mudanças no Info Point.</p><p class="cinza" style="font-size:11px">Privacidade: o FestOff conta de forma anônima quantas pessoas usam cada parte do app (sem nome, telefone ou localização), para melhorar o app e mostrar ao festival.</p></div>';
     pg.hidden = false; pg.scrollTop = 0;
     if (sec > 0) { var alvo = $('#guia-' + sec); if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+  }
+
+  /* ---------- tutorial: como usar o app ---------- */
+  function abrirTutorial() {
+    var P = [
+      ['sem-sinal', 'Antes de ir', 'Abra o app <b>uma vez com internet</b>. Tudo fica salvo no celular e funciona sem sinal lá dentro.', ''],
+      ['sino', 'Avisos', 'Ative os avisos para receber as novidades do festival <b>antes de viajar</b>.', 'data-acao="ativar-push"'],
+      ['line-up', 'Meu dia', 'Toque na <b>⭐</b> dos DJs que quer ver. Em <b>Meu dia</b> aparece a sua programação e o app avisa se dois shows batem.', 'data-aba-ir="prog"'],
+      ['mapa', 'Mapa', 'O <b>GPS funciona sem internet</b>. Veja onde fica cada palco e marque o seu camping.', 'data-aba-ir="mapa"'],
+      ['bussola', 'Bússola', 'Escolha um palco, o camping ou um amigo e <b>a seta te leva até lá</b>.', 'data-acao="bussola"'],
+      ['amigos', 'Amigos', 'Mande a sua posição por <b>SMS</b> (só precisa de sinal de celular) e combine o ponto de encontro.', 'data-aba-ir="amigos"'],
+      ['pulseira', 'Gastos', 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.', 'data-aba-ir="gastos"'],
+      ['o-que-levar', 'Itens', 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.', 'data-aba-ir="itens"'],
+      ['palcos', 'Vídeos', 'Gravou um momento bom? <b>Marque o take</b> para achar depois.', 'data-aba-ir="videos"']];
+    var pg = $('#pagina'); pg.className = 'pagina tela-guia';
+    pg.innerHTML = '<div class="corpo-pag" style="margin-top:0;padding-top:calc(18px + var(--seg-t))"><button class="redondo" data-acao="fechar-especial" aria-label="Voltar" style="margin-bottom:12px">' + ic('voltar') + '</button>' +
+      '<h1>Como usar o FestOff</h1><p class="sobre">Toque em cada parte para ir até ela.</p><div class="tuto">' +
+      P.map(function (x, k) { return '<button class="tuto-passo" ' + x[3] + '><img src="icones/festa/' + x[0] + '.png" alt=""><span><small>' + (k + 1) + ' · ' + x[1] + '</small>' + x[2] + '</span></button>'; }).join('') + '</div></div>';
+    pg.hidden = false; pg.scrollTop = 0;
   }
 
   /* ---------- gastos (cashless) ---------- */
@@ -1100,7 +1119,7 @@
     var t = ev.target.closest('button,a,.slide[data-acao]'); if (!t) return;
     var ds = t.dataset;
     if (ds.aba) return irAba(ds.aba);
-    if (ds.abaIr) return irAba(ds.abaIr);
+    if (ds.abaIr) { if (!$('#pagina').hidden && $('#pagina').classList.contains('tela-guia')) fecharEspecial(); return irAba(ds.abaIr); }
     if (ds.rota) return irRota(ds.rota);
     if (ds.verRota) return verRota(ds.verRota);
     if (ds.noite) { D.noiteMapa = ehNoite() ? 'nao' : 'sim'; gravar(); redesenhar(); return aviso(ehNoite() ? 'Modo noite' : 'Modo dia'); }
@@ -1140,6 +1159,7 @@
     switch (ds.acao) {
       case 'fechar': return fecharFolha();
       case 'guia': return abrirGuia(ds.sec);
+      case 'tutorial': return abrirTutorial();
       case 'mandar-lista': return mandarLista();
       case 'colar-lista': return folhaColarLista();
       case 'ler-lista': return lerLista();

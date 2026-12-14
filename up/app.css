@@ -553,3 +553,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .grade-f{gap:8px}.foto-r{border-radius:16px}
 .role-envio{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;font-family:inherit;font-size:12.5px;color:#6E6892;padding:0 4px 12px;text-align:left}
 .role-envio u{color:var(--tinta,#14112B);font-weight:700;text-decoration:none;flex:none}
+.visor.mundo:not(.z-longe) .mk.longe-so{display:none}
+.dist-festa{display:inline-block;font:800 12.5px Poppins,sans-serif;color:#14112B;background:#fff;padding:5px 12px;border-radius:99px;box-shadow:0 8px 18px rgba(20,17,43,.25);white-space:nowrap}

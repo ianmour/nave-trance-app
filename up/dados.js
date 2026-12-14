@@ -1,6 +1,7 @@
 // Dados fixos do app da UP. É AQUI que o Claude atualiza palcos, DJs, horários e o mapa.
 // O que cada pessoa marca no celular (meus DJs, horários digitados, itens, vídeos, GPS) fica só no aparelho dela.
 window.UP = {
+  naoOficial: true, nomeCurto: 'UP 19', // guia feito pelo FestOff, sem parceria com o festival: mostra "não oficial"
   id: 'up19', // usado no relatório de uso
   avisos: 'avisos/up19.json', // avisos da organização: o app baixa quando tem internet (editar o arquivo e publicar)
   versao: '2.7',
@@ -46,19 +47,19 @@ window.UP = {
 
   // x, y = posição no mapa (0 a 100). confirmar = palco que não aparece no mapa da edição passada.
   palcos: [
-    { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#F16530', foto: 'fotos/main-floor.jpg', x: 59.2, y: 37.1,
+    { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#F16530', foto: 'artes/palco-main.jpg', x: 59.2, y: 37.1,
       sobre: 'O coração do festival: a maior pista, direto na praia, debaixo da tenda gigante colorida.' },
-    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#7B4BD6', foto: 'fotos/303-stage.jpg', x: 72.0, y: 62.3,
+    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#7B4BD6', foto: 'artes/palco-303.jpg', x: 72.0, y: 62.3,
       sobre: 'A pista à beira-mar mais acolhedora da UP, inteira de psytrance.' },
-    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E1474A', foto: 'fotos/tropikalien.jpg', x: 55.0, y: 29.0, confirmar: true,
+    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E1474A', foto: 'artes/palco-tropik.jpg', x: 55.0, y: 29.0, confirmar: true,
       sobre: 'Na floresta à beira do oceano, o dark psytrance reina. A música vira ritual.' },
-    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#F6B932', foto: 'fotos/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
+    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#F6B932', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
       sobre: 'Pé na areia: shows ao vivo, acústicos e projetos experimentais ao pôr do sol. Tem também o Chill Out.' },
-    { id: 'beach', nome: 'UP Beach Club', estilo: 'House · techno', cor: '#21A697', foto: 'fotos/up-beach-club.jpg', x: 63.7, y: 46.2, confirmar: true,
+    { id: 'beach', nome: 'UP Beach Club', estilo: 'House · techno', cor: '#21A697', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
       sobre: 'Ponto de encontro de dia, à beira-mar: lounges, drinks, house e techno, com surpresa no pôr do sol.' },
-    { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#2F7FE0', foto: 'fotos/artboat.jpg', x: 75.2, y: 69.1,
+    { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#2F7FE0', foto: 'artes/palco-artboat.jpg', x: 75.2, y: 69.1,
       sobre: 'Um barco antigo recuperado, instalado na areia, virou pista de house e techno.' },
-    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#B8D94A', foto: 'fotos/circulou.jpg', x: 51.3, y: 22.7,
+    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#B8D94A', foto: 'artes/palco-circulou.jpg', x: 51.3, y: 22.7,
       sobre: 'Arte, música, dança, circo, cinema e o famoso cocar gigante.' }
   ],
   // Outros lugares da edição passada (aparecem como etiquetas no mapa)
@@ -112,9 +113,8 @@ window.UP = {
       'Info Point do festival (dúvidas, achados e perdidos, bloqueio da pulseira).',
       'Instagram: @universoparalello · E-mail: info@universoparalello.org'] }
   ],
-  fotos: ['fotos/geral-1.jpg', 'fotos/geral-12.jpg', 'fotos/geral-9.jpg', 'fotos/geral-3.jpg', 'fotos/geral-7.jpg', 'fotos/geral-11.jpg',
-    'fotos/geral-13.jpg', 'fotos/geral-6.jpg', 'fotos/geral-10.jpg', 'fotos/geral-16.jpg', 'fotos/geral-4.jpg', 'fotos/geral-8.jpg', 'fotos/geral-14.jpg'],
-  fotoCamping: 'fotos/geral-14.jpg',
+  fotos: ['artes/arte-1.jpg', 'artes/arte-2.jpg', 'artes/arte-3.jpg', 'artes/arte-4.jpg', 'artes/arte-5.jpg', 'artes/arte-6.jpg', 'artes/arte-7.jpg', 'artes/arte-8.jpg', 'artes/arte-9.jpg', 'artes/arte-10.jpg', 'artes/arte-11.jpg', 'artes/arte-12.jpg', 'artes/arte-13.jpg'],
+  fotoCamping: 'artes/arte-4.jpg',
 
   // Line-up OFICIAL por palco (site universoparalello.org). Horários ainda não saíram: dia/ini/fim ficam vazios.
   // favorito = já vem marcado na primeira vez que o app abre.

@@ -523,3 +523,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #abertura{position:fixed;inset:0;z-index:120;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #abertura .ab-logo{width:150px;height:150px;position:relative;z-index:1}
 #abertura .ab-anel{position:absolute;width:220px;height:220px;border-radius:50%;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%);mask:radial-gradient(circle,transparent 60%,#000 61%);opacity:0}
+#abertura .ab-bussola{position:absolute;width:236px;height:236px;border-radius:50%;opacity:0}
+#abertura .ab-aro{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);-webkit-mask:radial-gradient(circle,transparent 66.5%,#000 67.5%);mask:radial-gradient(circle,transparent 66.5%,#000 67.5%)}
+#abertura .ab-risco{position:absolute;left:50%;top:0;width:2px;height:100%;margin-left:-1px}
+#abertura .ab-risco:before{content:"";position:absolute;left:0;top:44px;width:2px;height:7px;border-radius:2px;background:#C9C2E6}
+#abertura .ab-risco.grande:before{height:12px;width:3px;left:-.5px;background:#9C90D6}
+#abertura .ab-norte{position:absolute;left:50%;top:-14px;margin-left:-9px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid #FF5E3A}

@@ -1366,7 +1366,7 @@
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
   abertura();
-  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 400); else if (avisosNovos().length) mostrarAvisos(); }
+  if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 1500); else if (avisosNovos().length) mostrarAvisos(); }
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

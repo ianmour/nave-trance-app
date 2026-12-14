@@ -519,3 +519,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .modo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:18px;background:#F4F2F8;border:2px solid transparent;font:600 13px inherit;font-family:inherit;color:var(--tinta)}
 .modo img{width:54px;height:54px;object-fit:contain}
 .modo.on{background:#fff;border-color:#7B5CFF;box-shadow:0 6px 16px rgba(123,92,255,.18)}
+/* ABERTURA ANIMADA */
+#abertura{position:fixed;inset:0;z-index:120;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#abertura .ab-logo{width:150px;height:150px;border-radius:24%;position:relative;z-index:1}
+#abertura .ab-anel{position:absolute;width:220px;height:220px;border-radius:50%;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%);mask:radial-gradient(circle,transparent 60%,#000 61%);opacity:0}

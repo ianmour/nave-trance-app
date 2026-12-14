@@ -1339,9 +1339,29 @@
   }
   function avisoOk(id) { contar('avisoLido'); D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
 
+  /* ---------- abertura animada: só quando o app abre do zero (voltar com ele aberto não repete) ---------- */
+  function abertura() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ov = document.createElement('div'); ov.id = 'abertura';
+    ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-512.png" alt="">';
+    document.body.appendChild(ov);
+    var logo = ov.querySelector('.ab-logo'), anel = ov.querySelector('.ab-anel'), alvo = document.querySelector('.logo-up');
+    if (alvo) alvo.style.opacity = '0';
+    logo.animate([{ transform: 'scale(.3) rotate(-120deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(8deg)', opacity: 1, offset: .75 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    anel.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 760, delay: 180, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(function () {
+      var r = logo.getBoundingClientRect(), t = alvo && alvo.getBoundingClientRect();
+      var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width / r.width) + ')' : 'scale(.6)';
+      logo.animate([{ transform: 'none', borderRadius: '24%' }, { transform: fim, borderRadius: '24%' }], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 420, delay: 80, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(function () { if (alvo) alvo.style.opacity = ''; ov.remove(); }, 500);
+    }, 620);
+  }
+
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
   D.paginaPalco = null; redesenhar();
+  abertura();
   if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, 400); else if (avisosNovos().length) mostrarAvisos(); }
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); });

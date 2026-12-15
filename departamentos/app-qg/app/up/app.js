@@ -349,7 +349,8 @@
       var q = posPalco(palco(D.sel)), lim = U.mundo.limites;
       mundo.noite = noite;
       mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: 16, pitch: 50, minZoom: 1.5, maxZoom: 19, maxPitch: 70, renderWorldCopies: true,
-        attributionControl: { compact: true }, pitchWithRotate: true, dragRotate: true, touchPitch: true, fadeDuration: 0 });
+        attributionControl: { compact: true }, pitchWithRotate: true, dragRotate: true, touchPitch: true, fadeDuration: 0,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2), maxTileCacheSize: 600, refreshExpiredTiles: false });
       mundo.map.on('style.load', aposEstilo); Mapa3D.animar(mundo.map, true);
       // de longe o mapa fica reto (como o Google); inclina conforme aproxima da festa
       var inclinacao = function () { var z = mundo.map.getZoom(), mx = z < 7 ? 0 : z < 11 ? 30 : z < 13 ? 50 : 70; if (mundo.map.getMaxPitch() !== mx) mundo.map.setMaxPitch(mx); };
@@ -819,8 +820,8 @@
     var sets = Object.keys(D.meus).length, fotos = D.role.length;
     var fim = function (logo, nome, minis) {
       g.drawImage(logo, W / 2 - 110, 150, 220, 220);
-      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'center'; g.font = '600 38px Poppins, sans-serif'; g.fillText('M E U   R O L Ê   E M', W / 2, 460);
-      g.fillStyle = '#fff'; g.font = '800 120px Poppins, sans-serif'; g.fillText(U.nomeCurto || U.festival, W / 2, 590);
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'center'; g.font = '600 38px Poppins, sans-serif'; g.fillText('M E U   R O L Ê   N O', W / 2, 460);
+      g.fillStyle = '#fff'; g.font = '800 120px Poppins, sans-serif'; g.fillText('Festival', W / 2, 590);
       [[dias, 'dias'], [sets, 'sets'], [fotos, 'fotos']].forEach(function (n, k) { var x = 110 + k * 300; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, 660, 260, 220, 40); g.fill(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke();
         g.fillStyle = '#fff'; g.font = '800 96px Poppins, sans-serif'; g.fillText(String(n[0]), x + 130, 790); g.font = '500 36px Poppins, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(n[1], x + 130, 845); });
       minis.slice(0, 4).forEach(function (im, k) { var s = 380, x = 150 + (k % 2) * 400, y = 930 + Math.floor(k / 2) * 400; g.save(); g.beginPath(); g.roundRect(x, y, s, s, 44); g.clip(); var sc = Math.max(s / im.width, s / im.height); g.drawImage(im, x + (s - im.width * sc) / 2, y + (s - im.height * sc) / 2, im.width * sc, im.height * sc); g.restore(); });

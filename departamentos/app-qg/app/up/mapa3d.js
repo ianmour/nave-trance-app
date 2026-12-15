@@ -82,9 +82,10 @@
   // Animação leve (pulso nos palcos e ondas): 12 quadros por segundo, só com o mapa na tela e de perto (economiza bateria)
   var anim = null;
   function animar(map, ligado) {
-    clearInterval(anim); anim = null; if (!ligado) return; var t0 = Date.now();
+    clearInterval(anim); anim = null; if (!ligado) return; var t0 = Date.now(), mexendo = false;
+    map.on('movestart', function () { mexendo = true; }); map.on('moveend', function () { mexendo = false; }); // pausa as ondas enquanto mexe no mapa
     anim = setInterval(function () {
-      if (document.hidden || !map.getLayer('pulso') || map.getZoom() < 13.5) return;
+      if (document.hidden || mexendo || !map.getLayer('pulso') || map.getZoom() < 13.5) return;
       var t = Date.now() - t0, f = (t / 1800) % 1, w = (t / 2600) % 1, N = map.getLayer('feixe') && map.getLayoutProperty('feixe', 'visibility') === 'visible';
       map.setPaintProperty('pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 14, 3 + 9 * f, 18, (3 + 9 * f) * 12]); map.setPaintProperty('pulso', 'circle-stroke-opacity', .85 * (1 - f));
       map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); map.setPaintProperty('onda', 'line-opacity', Math.max(0, (N ? .35 : .9) * Math.sin(w * Math.PI)));

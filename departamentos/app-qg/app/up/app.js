@@ -385,7 +385,7 @@
     var agora = new Date(), cc = U.comoChegar;
     if (cc && cc.lugares) cc.lugares.forEach(function (l) { mk('<span class="cidade' + (l.ruim ? ' ruim' : '') + '">' + esc(l.nome) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
     if (cc && cc.alertas) cc.alertas.forEach(function (l) { mk('<span class="alerta-estrada">' + esc(l.texto) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
-    mk('<span class="festa-rot">' + esc(U.festival) + '</span>', 50, 50, 'center', 'festa-mk');
+    mk('<span class="festa-rot"><img src="icones/mandala-transparente-512.png" alt="">Local da festa</span>', 50, 50, 'center', 'festa-mk');
     (U.marcos || []).forEach(function (m) { mk('<span class="marco fixo">' + esc(m.nome) + '</span>', m.x, m.y, 'center', 'perto'); });
     U.palcos.forEach(function (p) { var q = posPalco(p), dj = tocandoEm(p.id, agora), meu = dj && D.meus[dj.id];
       mk('<button class="pin' + (p.id === D.sel ? ' sel' : '') + (p.confirmar && !D.pos[p.id] ? ' duvida' : '') + (meu ? ' ao-vivo' : '') + '" data-pin="' + p.id + '" style="--cor:' + p.cor + '"><span class="nome">' + esc(p.nome) + (dj ? ' · ' + esc(dj.nome) : '') + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', q.x, q.y, 'bottom', 'medio' + (p.id === D.sel ? ' frente' : '')); });
@@ -401,7 +401,7 @@
     var festa = LL(50, 50), longe = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0, meio = null;
     if (window.Mapa3D) meio = Mapa3D.viagem(mundo.map, longe > 3000 ? [gps.lon, gps.lat] : null, festa);
     enquadrarSeLonge();
-    if (meio) mk('<span class="dist-festa">' + (longe < 100000 ? (longe / 1000).toFixed(1).replace('.', ',') : Math.round(longe / 1000)) + ' km até a ' + esc(U.nomeCurto || U.festival) + '</span>', meio, 'center', 'longe-so');
+    if (meio) mk('<span class="dist-festa">' + (longe < 100000 ? (longe / 1000).toFixed(1).replace('.', ',') : Math.round(longe / 1000)) + ' km até a festa</span>', meio, 'center', 'longe-so');
     zoomMundo();
   }
   function ajustarCone() { var e = mundo.eu && mundo.eu.querySelector('.cone'); if (e && bus.rumoCel !== null) e.style.setProperty('--h', (bus.rumoCel - mundo.map.getBearing()) + 'deg'); }
@@ -430,7 +430,7 @@
   }
   function textoRota() {
     var sel = palco(D.sel), eu = ondeEstou();
-    if (gps && U.mapa && U.mapa.geo && mapaPadrao()) { var mm = geoParaMapa(gps.lat, gps.lon); if (foraDoMapa(mm)) { var dd = distGeo(gps, U.mapa.geo.centro); return 'Você está a <b>' + (dd < 1000 ? Math.round(dd / 10) * 10 + ' m' : (dd / 1000).toFixed(1).replace('.', ',') + ' km') + '</b> da UP, ' + rumoNome(rumo(gps, U.mapa.geo.centro)) + ' · use a <b>Bússola</b>'; } }
+    if (gps && U.mapa && U.mapa.geo && mapaPadrao()) { var mm = geoParaMapa(gps.lat, gps.lon); if (foraDoMapa(mm)) { var dd = distGeo(gps, U.mapa.geo.centro); return 'Você está a <b>' + (dd < 1000 ? Math.round(dd / 10) * 10 + ' m' : (dd / 1000).toFixed(1).replace('.', ',') + ' km') + '</b> da festa, ' + rumoNome(rumo(gps, U.mapa.geo.centro)) + ' · use a <b>Bússola</b>'; } }
     if (!eu) return 'Toque em <b>GPS</b> (ou marque o camping) para ver o caminho';
     var m = distanciaM(eu, posPalco(sel));
     return (eu.gps ? 'Você' : 'Camping') + ' → ' + esc(sel.nome) + (m ? ' · ~' + Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 70)) + ' min a pé' : '');

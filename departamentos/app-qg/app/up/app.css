@@ -365,7 +365,7 @@ body.com-hub{overflow:hidden}
 .mare-mini{font-size:13px;color:var(--cinza);margin:-8px 0 16px;padding-left:4px}.mare-mini b{color:var(--tinta)}
 .mare-item small{display:block;font-size:10px;white-space:nowrap;letter-spacing:-.01em}
 /* mapa infinito (MapLibre) */
-.visor.mundo{background:#E9E6DF;touch-action:auto}
+.visor.mundo{background:#0E0B1C;touch-action:auto}
 .visor.mundo.noite{background:#1D1B2E}
 #mundo-vaga,#mundo-mapa{position:absolute;inset:0}
 .carregando-mapa{position:absolute;inset:0;display:grid;place-items:center;color:#8A90A6;font-size:13px;margin:0}

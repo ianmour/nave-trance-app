@@ -1007,3 +1007,7 @@ html.android body{padding-bottom:calc(124px + var(--seg-b))}
 /* mapa mais alto agora que os cartões grandes saíram */
 /* o mapa ocupa a tela até logo acima da barra de baixo (sem ficar atrás dela) */
 @media (max-width:999px) and (min-height:541px){.visor.mundo:not(.cheio){height:clamp(270px,calc(100vh - 316px - var(--seg-t) - var(--seg-b)),700px);height:clamp(270px,calc(100svh - 316px - var(--seg-t) - var(--seg-b)),700px)}}
+
+/* botão de marcar logo abaixo do título; a explicação vem embaixo dele */
+.lugares .lug-add{margin:10px 0 6px}
+.lugares .lug-vazio{margin:8px 0 2px}

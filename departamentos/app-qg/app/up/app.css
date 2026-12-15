@@ -674,3 +674,5 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .perm-tela .perm{padding:10px 12px}
 .perm-tela .perm b{font-size:14px}.perm-tela .perm small{font-size:12px}
 .perm-tela .btn{height:50px;margin-top:2px}
+.perm-depois{display:block;margin:4px auto 0;padding:10px 16px;background:none;border:0;color:#A59FC8;font:500 14px Poppins,sans-serif}
+.perm-tela .btn{height:56px;font-size:17px}

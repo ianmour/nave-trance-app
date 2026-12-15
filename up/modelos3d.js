@@ -29,7 +29,7 @@ export async function instalar(map, cfg) {
   cena.add(new THREE.HemisphereLight(NOITE ? 0x7a70c0 : 0xd8ecff, NOITE ? 0x14112b : 0x6b5a3a, NOITE ? .9 : 1.5));
   // sol de fim de tarde vindo do continente (oeste): sombras compridas apontando pro mar
   const sol = new THREE.DirectionalLight(NOITE ? 0x9b7bff : 0xffe2b8, NOITE ? .6 : 2.6); sol.position.set(-420, 300, -160); sol.target.position.set(0, 0, 0); cena.add(sol, sol.target);
-  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -900, right: 900, top: 1300, bottom: -1300, near: 10, far: 2000 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4;
+  sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); sol.shadow.autoUpdate = false; sol.shadow.needsUpdate = true; Object.assign(sol.shadow.camera, { left: -900, right: 900, top: 1300, bottom: -1300, near: 10, far: 2000 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4;
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(4000, 5000), new THREE.ShadowMaterial({ opacity: NOITE ? .25 : .38 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
 
   if (!MODELOS) { try { const m = {}; for (const g of Object.keys(ARQ)) m[g] = await Promise.all(ARQ[g].map(carregar)); MODELOS = m; }
@@ -131,11 +131,12 @@ export async function instalar(map, cfg) {
   function matriz(args) { const mm = args && args.defaultProjectionData ? args.defaultProjectionData.mainMatrix : args;
     const l = new THREE.Matrix4().makeTranslation(origem.x, origem.y, origem.z).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
     camera.projectionMatrix = new THREE.Matrix4().fromArray(mm).multiply(l); }
-  function criar(m, gl) { if (!RENDER) { RENDER = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); RENDER.autoClear = false; RENDER.shadowMap.enabled = true; RENDER.shadowMap.type = THREE.PCFSoftShadowMap; } }
+  function criar(m, gl) { if (!RENDER) { RENDER = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); RENDER.autoClear = false; RENDER.shadowMap.enabled = true; RENDER.shadowMap.autoUpdate = false; RENDER.shadowMap.type = THREE.PCFShadowMap; } }
   const camadaChao = { id: 'chao-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
     render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = performance.now() / 1000; RENDER.resetState(); RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cenaChao, camera); } };
+  let sombraPendente = true; // as sombras não mudam: calcula uma vez só (bem mais leve na pinça)
   const camada = { id: 'modelos-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
+    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); if (sombraPendente) { RENDER.shadowMap.needsUpdate = true; sombraPendente = false; } RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
   map.addLayer(camadaChao, map.getLayer('espuma') ? 'espuma' : undefined);
   map.addLayer(camada, map.getLayer('feixe') ? 'feixe' : undefined);
   window.MODELOS_OK = true;

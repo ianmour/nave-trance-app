@@ -677,3 +677,9 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .perm-depois{display:block;margin:4px auto 0;padding:10px 16px;background:none;border:0;color:#A59FC8;font:500 14px Poppins,sans-serif}
 .perm-tela .btn{height:56px;font-size:17px}
 .mk .festa-rot img{width:18px;height:18px;margin-left:-4px;background:#fff;border-radius:50%;padding:1px}
+/* botão (i) dos créditos do mapa: maior e mais para dentro (fácil de tocar) */
+.visor.mundo .maplibregl-ctrl-bottom-right{right:8px;bottom:8px}
+.visor.mundo .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){min-height:36px;min-width:36px;padding:0;border-radius:50%}
+.visor.mundo .maplibregl-ctrl-attrib-button{width:36px;height:36px;background-size:20px;background-repeat:no-repeat;background-position:center;border-radius:50%}
+.visor.cheio .maplibregl-ctrl-bottom-right{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+.visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}

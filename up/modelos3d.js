@@ -97,7 +97,8 @@ export async function instalar(map, cfg) {
     geoMar.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geoMar.computeBoundingSphere();
   }
   montarMar(); if (instalar.ouvinte) map.off('sourcedata', instalar.ouvinte);
-  instalar.ouvinte = (e) => { if (e.sourceId === 'protomaps' && e.isSourceLoaded) montarMar(); }; map.on('sourcedata', instalar.ouvinte);
+  // refaz o mar só quando o mapa para (refazer durante o zoom travava a tela)
+  let tMar = null; instalar.ouvinte = (e) => { if (e.sourceId === 'protomaps' && e.isSourceLoaded && map.getZoom() >= 13) { clearTimeout(tMar); tMar = setTimeout(() => { if (!map.isMoving()) montarMar(); }, 900); } }; map.on('sourcedata', instalar.ouvinte);
   // grão do chão: textura de grama em tons de cinza multiplicada por cima do satélite (só perto)
   const det = new THREE.TextureLoader().load('modelos3d/texturas/detalhe-chao.jpg'); det.wrapS = det.wrapT = THREE.RepeatWrapping;
   const grao = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { d: { value: det } },

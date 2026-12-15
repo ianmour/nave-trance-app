@@ -41,7 +41,7 @@
     var T = N ? { mar: '#0B1430', terra: '#1A2116', linha: '#7B6FB0' } : { mar: '#13304D', terra: '#55693F', linha: '#ffffff' }; // perto das cores do satélite
     var fontes = {
       protomaps: { type: 'vector', tiles: ['fo://' + o.U.mundo.pasta + '/{z}/{x}/{y}.pbf'], minzoom: 8, maxzoom: o.U.mundo.maxzoom || 15, attribution: '© OpenStreetMap · Protomaps' },
-      sat: { type: 'raster', tiles: ['fo://mundo/sat/{z}/{x}/{y}.jpg'], tileSize: 256, maxzoom: 14, attribution: 'Sentinel-2 cloudless 2016 by EOX (Copernicus)' },
+      sat: { type: 'raster', tiles: ['fo://mundo/sat/{z}/{x}/{y}.jpg'], tileSize: 512, maxzoom: 14, attribution: 'Sentinel-2 cloudless 2016 by EOX (Copernicus)' },
       gTerra: { type: 'geojson', data: G.terra || fc([]), attribution: 'Natural Earth' }, gLagos: { type: 'geojson', data: G.lagos || fc([]) }, gPaises: { type: 'geojson', data: G.paises || fc([]) }, gEstados: { type: 'geojson', data: G.estados || fc([]) },
       viagem: { type: 'geojson', data: fc([]) }, camp: { type: 'geojson', data: D.camping }, cam: { type: 'geojson', data: D.caminhos }, base: { type: 'geojson', data: D.base }, ponto: { type: 'geojson', data: D.pontos }, feixe: { type: 'geojson', data: D.feixe }
     };

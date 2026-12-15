@@ -273,6 +273,8 @@
 
   /* ---------- mapa infinito: mapa do mundo guardado no celular (MapLibre + OpenStreetMap) com a foto aérea do festival por cima ---------- */
   var mapaCheio = false;
+  // cor da barra do celular (em cima): escura no mapa e na tela cheia, clara no resto
+  function corBarra() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', mapaCheio || D.aba === 'mapa' ? '#0E0B1C' : '#F4F5F9'); }
   var mundo = { map: null, el: null, mk: [], noite: null, carregando: false, falhou: false };
   function temMundo() { return !!(U.mundo && transf() && !mundo.falhou); }
   function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO && !!window.Mapa3D; }
@@ -284,31 +286,68 @@
     ['vendor/maplibre-gl.js', 'mundo/estilo.js', 'mapa3d.js'].forEach(function (src) { var sc = document.createElement('script'); sc.src = src; sc.onload = um; sc.onerror = function () { mundo.falhou = true; um(); }; document.head.appendChild(sc); });
   }
   // Os pedaços do mapa vêm da memória do celular (sem internet). Pedaço que não existe = pedaço vazio.
+  // Os pedaços do mapa vêm da memória do celular (sem internet). Pedaço que não existe = vazio;
+  // no satélite, pedaço que não existe é montado a partir de um pedaço maior (menos nítido), para nunca ficar buraco.
+  var SAT = { lista: null, memo: {}, ordem: [] };
+  function guardaMemo(u, b) { SAT.memo[u] = b; SAT.ordem.push(u); if (SAT.ordem.length > 400) delete SAT.memo[SAT.ordem.shift()]; }
+  function lerBytes(url) {
+    return caches.match(url).then(function (r) { return r || fetch(url); }).then(function (r) {
+      if (!r || !r.ok || /html/.test(r.headers.get('content-type') || '')) return null;
+      return r.arrayBuffer();
+    }).catch(function () { return null; });
+  }
+  function recortarDoPai(z, x, y) {
+    for (var d = 1; d <= z; d++) { var pz = z - d, px = x >> d, py = y >> d, chave = pz + '/' + px + '/' + py + '.jpg';
+      if (SAT.lista && SAT.lista[chave]) return (function (d, px, py, chave) {
+        return lerBytes('mundo/sat/' + chave).then(function (b) {
+          if (!b) return null; return createImageBitmap(new Blob([b], { type: 'image/jpeg' })).then(function (img) {
+            var lado = 256 / Math.pow(2, d), sx = (x - (px << d)) * lado, sy = (y - (py << d)) * lado;
+            var cv = window.OffscreenCanvas ? new OffscreenCanvas(256, 256) : document.createElement('canvas'); cv.width = cv.height = 256;
+            var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, lado, lado, 0, 0, 256, 256);
+            var blob = cv.convertToBlob ? cv.convertToBlob({ type: 'image/jpeg', quality: .85 }) : new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', .85); });
+            return blob.then(function (bl) { return bl.arrayBuffer(); });
+          });
+        });
+      })(d, px, py, chave);
+    }
+    return Promise.resolve(null);
+  }
   function iniciarProtocolo() {
+    fetch('mundo/sat/lista.json').then(function (r) { return r.json(); }).then(function (l) { var o = {}; l.forEach(function (t) { o[t] = 1; }); SAT.lista = o; }).catch(function () {});
     maplibregl.addProtocol('fo', function (params) {
-      var url = params.url.slice(5);
-      var vazio = { data: new ArrayBuffer(0) };
-      return caches.match(url).then(function (r) { return r || fetch(url); }).then(function (r) {
-        if (!r || !r.ok || /html/.test(r.headers.get('content-type') || '')) return vazio;
-        return r.arrayBuffer().then(function (b) { return { data: b }; });
-      }).catch(function () { return vazio; });
+      var url = params.url.slice(5), vazio = { data: new ArrayBuffer(0) };
+      if (SAT.memo[url]) return Promise.resolve({ data: SAT.memo[url].slice(0) });
+      var m = url.match(/^mundo\/sat\/(\d+)\/(\d+)\/(\d+)\.jpg$/);
+      var existe = !m || !SAT.lista || SAT.lista[m[1] + '/' + m[2] + '/' + m[3] + '.jpg'];
+      var p = existe ? lerBytes(url) : Promise.resolve(null);
+      return p.then(function (b) { return b || (m ? recortarDoPai(+m[1], +m[2], +m[3]) : null); })
+        .then(function (b) { if (!b) return vazio; if (m) guardaMemo(url, b); return { data: m ? b.slice(0) : b }; })
+        .catch(function () { return vazio; });
     });
   }
+
   // Guarda o mapa do mundo da região no celular (uma vez), em segundo plano.
   function guardarSatelite() {
     if (!window.caches) return;
     caches.open('festoff-satelite').then(function (c) { return c.match('ok').then(function (ok) { if (ok) return;
       return fetch('mundo/sat/lista.json').then(function (r) { return r.json(); }).then(function (l) {
-        var i = 0; function lote() { var parte = l.slice(i, i + 12); i += 12; if (!parte.length) return c.put('ok', new Response('1'));
-          return Promise.all(parte.map(function (t) { var u = 'mundo/sat/' + t; return c.match(u).then(function (j) { return j || fetch(u).then(function (r) { if (r.ok) return c.put(u, r); }); }); })).then(lote); }
+        // devagar e pausando enquanto a pessoa mexe no mapa (para não disputar com o zoom)
+        var i = 0; function lote() {
+          if (mundo.map && mundo.map.isMoving()) return new Promise(function (ok) { setTimeout(ok, 700); }).then(lote);
+          var parte = l.slice(i, i + 4); i += 4; if (!parte.length) return c.put('ok', new Response('1'));
+          return Promise.all(parte.map(function (t) { var u = 'mundo/sat/' + t; return c.match(u).then(function (j) { return j || fetch(u).then(function (r) { if (r.ok) return c.put(u, r); }); }); }))
+            .then(function () { return new Promise(function (ok) { setTimeout(ok, 120); }); }).then(lote); }
         return lote(); }); }); }).catch(function () {});
   }
   function guardarMundo() { guardarSatelite();
     if (!U.mundo || !window.caches) return; var nome = 'festoff-mundo-' + U.mundo.pasta.replace(/\W/g, '-');
     caches.open(nome).then(function (c) { return c.match('ok').then(function (ok) { if (ok) return;
       return fetch(U.mundo.pasta + '/lista.json').then(function (r) { return r.json(); }).then(function (l) {
-        var i = 0; function lote() { var parte = l.slice(i, i + 12); i += 12; if (!parte.length) return c.put('ok', new Response('1'));
-          return Promise.all(parte.map(function (t) { var u = U.mundo.pasta + '/' + t; return c.match(u).then(function (j) { return j || fetch(u).then(function (r) { if (r.ok) return c.put(u, r); }); }); })).then(lote); }
+        var i = 0; function lote() {
+          if (mundo.map && mundo.map.isMoving()) return new Promise(function (ok) { setTimeout(ok, 700); }).then(lote);
+          var parte = l.slice(i, i + 6); i += 6; if (!parte.length) return c.put('ok', new Response('1'));
+          return Promise.all(parte.map(function (t) { var u = U.mundo.pasta + '/' + t; return c.match(u).then(function (j) { return j || fetch(u).then(function (r) { if (r.ok) return c.put(u, r); }); }); }))
+            .then(function () { return new Promise(function (ok) { setTimeout(ok, 80); }); }).then(lote); }
         return lote();
       }); }); }).catch(function () {});
   }
@@ -1449,7 +1488,7 @@
   }
   function redesenhar() {
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
-    document.body.dataset.aba = D.aba || 'inicio'; lateral();
+    document.body.dataset.aba = D.aba || 'inicio'; lateral(); corBarra();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
@@ -1582,7 +1621,7 @@
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
-      case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
+      case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; corBarra(); document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
       case 'cancelar': modo = null; return redesenhar();
       case 'foto-mapa': return $('#foto-mapa').click();
       case 'exportar': return exportar();
@@ -1708,7 +1747,7 @@
     try {
       r = r && r.festoff ? r : { aba: 'inicio' };
       if (r.aba !== D.aba) irAba(r.aba);
-      if (!!r.cheio !== !!mapaCheio) { mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
+      if (!!r.cheio !== !!mapaCheio) { mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); corBarra(); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
       var pg = $('#pagina');
       if (r.pag && r.pag.palco) { if (pg.className.indexOf('tela-') >= 0) fecharEspecial(); abrirPalco(r.pag.palco); }
       else if (!r.pag && pg && !pg.hidden) { fecharEspecial(); fecharPagina(); }

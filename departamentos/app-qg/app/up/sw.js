@@ -1,5 +1,5 @@
 // Guarda o app inteiro (com fotos) no celular: depois de aberto uma vez com sinal, funciona sem internet.
-var CACHE = 'up19-v74';
+var CACHE = 'up19-v75';
 var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'festivais.js', 'hub.js', 'manifest.webmanifest', 'fontes/fontes.css',
   'fontes/poppins-400-ext.woff2','fontes/poppins-400-lat.woff2','fontes/poppins-500-ext.woff2','fontes/poppins-500-lat.woff2','fontes/poppins-600-ext.woff2','fontes/poppins-600-lat.woff2','fontes/poppins-700-ext.woff2','fontes/poppins-700-lat.woff2','fontes/poppins-800-ext.woff2','fontes/poppins-800-lat.woff2',
   'fotos/mapa-up18.jpg','artes/arte-1.jpg','artes/arte-2.jpg','artes/arte-3.jpg','artes/arte-4.jpg','artes/arte-5.jpg','artes/arte-6.jpg','artes/arte-7.jpg','artes/arte-8.jpg','artes/arte-9.jpg','artes/arte-10.jpg','artes/arte-11.jpg','artes/arte-12.jpg','artes/arte-13.jpg','artes/palco-main.jpg','artes/palco-303.jpg','artes/palco-tropik.jpg','artes/palco-paralello.jpg','artes/palco-beach.jpg','artes/palco-artboat.jpg','artes/palco-circulou.jpg',

@@ -361,12 +361,24 @@
     } else { vaga.appendChild(mundo.el); mundo.map.resize(); if (mundo.noite !== noite) { mundo.noite = noite; mundo.map.setStyle(estiloMundo(noite)); } }
     $('#visor').classList.toggle('noite', noite);
     marcadoresMundo();
-    if (vis.recentrar) { vis.recentrar = false; var p = posPalco(palco(D.sel)); mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), 15.5) }); }
+    var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;
+    if (vis.recentrar) { vis.recentrar = false; if (!longeDaFesta) { var p = posPalco(palco(D.sel));
+      if (gps) { var bb = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); bb.extend(LL(p.x, p.y)); mundo.map.fitBounds(bb, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: 16.5, duration: 0 }); mundo.enquadrado = true; }
+      else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), 15.5) }); } }
   }
   function mk(html, x, y, anc, cls) {
     if (Array.isArray(x)) { cls = anc; anc = y; } // mk(html, [lon, lat], âncora, classe)
     var d = document.createElement('div'); d.className = 'mk ' + (cls || ''); d.innerHTML = html;
     var m = new maplibregl.Marker({ element: d, anchor: anc || 'center' }).setLngLat(Array.isArray(x) ? x : LL(x, y)).addTo(mundo.map); mundo.mk.push(m); return d;
+  }
+  // Longe da festa: ao abrir o mapa, mostra você e a festa juntos na tela (uma vez por abertura do mapa)
+  function enquadrarSeLonge() {
+    var m = mundo.map; if (!m || !gps || mundo.enquadrado || !U.mapa || !U.mapa.geo || !window.maplibregl) return;
+    if (distGeo(gps, U.mapa.geo.centro) < 3000) { mundo.enquadrado = true; var pp = posPalco(palco(D.sel)), b0 = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); b0.extend(LL(pp.x, pp.y));
+      var cv = m.project([gps.lon, gps.lat]), cx = m.getContainer(); if (cv.x < 30 || cv.y < 30 || cv.x > cx.clientWidth - 30 || cv.y > cx.clientHeight - 30) m.fitBounds(b0, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: 16.5, duration: 600 }); return; }
+    var dist = distGeo(gps, U.mapa.geo.centro); mundo.enquadrado = true; var f = LL(50, 50), b = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); b.extend(f);
+    // muito longe: para num zoom em que o satélite guardado cobre a região toda (sem 'remendos')
+    m.fitBounds(b, { padding: { top: 70, bottom: 70, left: 50, right: 70 }, maxZoom: dist > 60000 ? 5.4 : 12, pitch: 0, bearing: 0, duration: 0 });
   }
   function marcadoresMundo() {
     if (!mundo.map) return; mundo.mk.forEach(function (m) { m.remove(); }); mundo.mk = [];
@@ -388,6 +400,7 @@
     // longe da festa (outra cidade, outro estado): linha tracejada até lá e quanto falta
     var festa = LL(50, 50), longe = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0, meio = null;
     if (window.Mapa3D) meio = Mapa3D.viagem(mundo.map, longe > 3000 ? [gps.lon, gps.lat] : null, festa);
+    enquadrarSeLonge();
     if (meio) mk('<span class="dist-festa">' + (longe < 100000 ? (longe / 1000).toFixed(1).replace('.', ',') : Math.round(longe / 1000)) + ' km até a ' + esc(U.nomeCurto || U.festival) + '</span>', meio, 'center', 'longe-so');
     zoomMundo();
   }
@@ -1453,7 +1466,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { contar('abas', a); if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
+  function irAba(a) { contar('abas', a); if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); if (a !== 'mapa') mundo.enquadrado = false; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */

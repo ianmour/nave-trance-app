@@ -949,7 +949,7 @@
 
   /* ---------- tour guiado: tela escurece, acende uma parte, explica e passa sozinho ---------- */
   var TOUR = [
-    { alvo: null, aba: 'inicio', t: 'Bem-vindo ao FestOff!', x: 'Em 30 segundos eu te mostro como o app funciona. Ele foi feito para funcionar <b>sem internet</b> lá dentro.' },
+    { alvo: null, aba: 'inicio', t: 'Bem-vindo ao FestOff!', x: 'Rapidinho eu te mostro como o app funciona. Ele foi feito para funcionar <b>sem internet</b> lá dentro.' },
     { alvo: '#heroi', aba: 'inicio', t: 'Guia e avisos', x: 'Deslize para o lado: o guia do festival, como chegar e os avisos da organização.' },
     { alvo: '.abas [data-aba="prog"]', aba: 'prog', t: 'Meu dia', x: 'Toque na <b>⭐</b> dos DJs que quer ver. Aqui aparece a sua programação, e o app avisa se dois shows batem.' },
     { alvo: '.abas [data-aba="mapa"]', aba: 'mapa', t: 'Mapa', x: 'O <b>GPS funciona sem internet</b>. Veja os palcos, marque o seu camping e use a bússola.' },
@@ -976,10 +976,10 @@
     if (p.alvo && !alvo) { tour.i++; return passoTour(); }
     var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
     var embaixo = r && r.top < innerHeight / 2, pos = !r ? 'top:50%;transform:translateY(-50%)' : embaixo ? 'top:' + (r.bottom + m + 14) + 'px' : 'bottom:' + (innerHeight - r.top + m + 14) + 'px';
-    el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-barra"><i style="animation-duration:' + (p.fim ? 0 : TEMPO_TOUR) + 'ms"></i></div>' +
+    el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-pontos">' + TOUR.map(function (x, k) { return '<i' + (k === tour.i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
       '<small>' + (tour.i + 1) + ' de ' + TOUR.length + '</small><b>' + p.t + '</b><p>' + p.x + '</p>' +
       '<div class="tour-bt">' + (p.fim ? '<button class="btn largo" data-tour="fim">Começar</button>' : '<button class="tour-pular" data-tour="pular">Pular</button><button class="btn" data-tour="prox">Próximo</button>') + '</div></div>';
-    if (!p.fim) tour.t = setTimeout(function () { tour.i++; passoTour(); }, TEMPO_TOUR);
+    // sem tempo: a pessoa passa no tempo dela (Próximo) ou pula
   }
   function fimTour() { clearTimeout(tour.t); var el = $('#tour'); if (el) { el.hidden = true; el.innerHTML = ''; } D.tourVisto = true; D.aba = 'inicio'; gravar(); redesenhar(); window.scrollTo(0, 0); }
   document.addEventListener('click', function (ev) {

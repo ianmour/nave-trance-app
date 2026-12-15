@@ -1567,7 +1567,7 @@
 
   /* ---------- folhas ---------- */
   function abrirFolha(h) { var f = $('#folha'); f.classList.remove('folha-tec'); f.innerHTML = '<button class="fechar" data-acao="fechar" aria-label="Fechar">✕</button>' + h; f.hidden = false; $('#fundo-folha').hidden = false; }
-  function fecharFolha() { $('#folha').hidden = true; $('#fundo-folha').hidden = true; $('#folha').classList.remove('folha-tec'); tec = null; }
+  function fecharFolha() { soltarTeclado(); $('#folha').hidden = true; $('#fundo-folha').hidden = true; $('#folha').classList.remove('folha-tec'); tec = null; }
 
   function folhaDJ(id, palcoNovo) {
     var dj = id ? todosDJs().filter(function (d) { return d.id === id; })[0] : { id: '', nome: '', palco: palcoNovo || D.sel, dia: '', ini: '', fim: '' };
@@ -1763,6 +1763,9 @@
     h += '<div class="lat-card lat-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"><div><b>Vai pra festa?</b><span>Aponte a câmera do celular e abra o app lá. Ele funciona sem internet.</span><em>festoff.com.br</em></div></div>';
     el.innerHTML = h; el.dataset.feito = p ? 'p' : 'o';
   }
+  // iPhone: fechar uma janela com o teclado aberto deixava a tela "achando" que o teclado ainda estava lá (a barra de baixo ficava no meio da tela)
+  function soltarTeclado() { var a = document.activeElement; if (a && a !== document.body && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) a.blur(); }
+  if (window.visualViewport) { var tVV; visualViewport.addEventListener('resize', function () { clearTimeout(tVV); tVV = setTimeout(function () { var a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; window.scrollTo(window.scrollX, window.scrollY); document.documentElement.style.transform = 'translateZ(0)'; requestAnimationFrame(function () { document.documentElement.style.transform = ''; }); }, 250); }); }
   function redesenhar() {
     if (!mapaCheio) travarRolagem(false); // segurança: a página nunca fica travada fora da tela cheia do mapa
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');

@@ -880,13 +880,13 @@
   // Uma tela só com as 3 permissões (avisos, localização, fotos), cada uma com chave para desligar
   // computador (mouse, sem toque): não pede nada ao abrir; o GPS dá pra ligar no mapa
   var ehComputador = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) && !(navigator.maxTouchPoints > 0) && !/Android|iP(hone|ad|od)/.test(navigator.userAgent);
-  function precisaPedirDirecao() { return !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'); }
+  function precisaPedirDirecao() { return !!(ehIOS && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'); } // só o iPhone pergunta; no Android já vem liberado
   function pendentes() {
     var l = [];
     if (ehComputador) return l;
     if (!DEMO && U.id && !D.pushOk && !D.pushPerguntado && pushPossivel() && Notification.permission === 'default' && !(ehIOS && !instalado)) l.push(['push', 'sino', 'Avisos antes do festival', 'Horários, line-up e como chegar, direto no celular.']);
     if (!DEMO && !D.gpsPerguntado && navigator.geolocation) l.push(['gps', 'bussola', 'Sua localização', 'Para o mapa e a bússola. Fica só no seu celular.']);
-    if (!DEMO && precisaPedirDirecao() && !D.dirPerguntado && !D.dirOk) l.push(['dir', 'caminho', 'Direção da bússola', 'Para a seta apontar para onde você está virado.']);
+    if (!DEMO && l.length && precisaPedirDirecao() && !D.dirPerguntado && !D.dirOk) l.push(['dir', 'caminho', 'Direção da bússola', 'Para a seta apontar para onde você está virado.']);
     return l;
   }
   function perguntarTudo() {
@@ -916,7 +916,7 @@
     setTimeout(function () {
       if (!$('#pagina').hidden) return;
       if (perguntarTudo()) return;
-      if (!D.tourVisto) abrirTour(); else if (avisosNovos().length) mostrarAvisos();
+      if (!D.tourVisto) perguntarTour(); else if (avisosNovos().length) mostrarAvisos();
     }, espera || 300);
   }
   function perguntarEnvio(boasVindas) {
@@ -1104,6 +1104,26 @@
     { alvo: null, aba: 'inicio', t: 'Tudo pronto!', x: 'Antes de viajar, <b>abra o app uma vez com internet</b>. Depois é só curtir. Bora pro rolê!', fim: true }];
   var tour = { i: 0, t: null };
   var TEMPO_TOUR = 6000;
+  // antes do tour: pergunta se a pessoa quer (tem gente que prefere explorar primeiro)
+  function perguntarTour() {
+    fecharEspecial(); fecharFolha();
+    var el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
+    el.hidden = false;
+    el.innerHTML = '<div class="tour-luz tour-sem"></div><div class="tour-balao tour-pergunta" style="top:50%;transform:translateY(-50%)"><img src="icones/mandala-192.png" alt=""><b>Quer um tour rapidinho?</b><p>Leva 1 minuto: eu te mostro onde fica cada coisa do app.</p>' +
+      '<div class="tour-bt"><button class="tour-pular" data-tour="nao-tour">Agora não, quero explorar</button><button class="btn" data-tour="sim-tour">Sim, me mostra</button></div></div>';
+  }
+  // disse "agora não": mostra onde fica o tutorial para quando quiser
+  function mostrarOndeTour() {
+    D.tourVisto = true; D.aba = 'inicio'; gravar(); redesenhar();
+    var el = $('#tour'), alvo = document.querySelector('[data-acao="tutorial"].cartao-guia') || document.querySelector('[data-acao="guia"].redondo');
+    if (!alvo) { el.hidden = true; el.innerHTML = ''; return; }
+    alvo.scrollIntoView({ block: 'center' });
+    setTimeout(function () {
+      var r = alvo.getBoundingClientRect(), m = 8, embaixo = r.top < innerHeight / 2;
+      el.innerHTML = '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' +
+        '<div class="tour-balao" style="' + (embaixo ? 'top:' + (r.bottom + m + 14) : 'bottom:' + (innerHeight - r.top + m + 14)) + 'px"><b>O tutorial fica aqui</b><p>Quando quiser, é só tocar em <b>Como usar o FestOff</b>.</p><div class="tour-bt"><span></span><button class="btn" data-tour="ok-onde">Entendi</button></div></div>';
+    }, 350);
+  }
   function abrirTour() {
     fecharEspecial(); fecharFolha(); tour.i = 0; tour.hist = [];
     var el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
@@ -1136,6 +1156,9 @@
     var el = $('#tour'); if (!el || el.hidden || !el.contains(ev.target)) return; ev.preventDefault(); ev.stopPropagation();
     var b = ev.target.closest('[data-tour]'), a = b && b.dataset.tour;
     if (a === 'fim') som('fim');
+    if (a === 'sim-tour') return abrirTour();
+    if (a === 'nao-tour') return mostrarOndeTour();
+    if (a === 'ok-onde') { el.hidden = true; el.innerHTML = ''; return; }
     if (a === 'pular' || a === 'fim') return fimTour();
     if (a === 'voltar') { tour.hist = tour.hist || []; tour.hist.pop(); var ant = tour.hist.pop(); if (ant !== undefined) { tour.i = ant; tour.voltando = true; passoTour(); } return; }
     if (a === 'prox') { tour.i++; passoTour(); } // só o botão Próximo avança (toque sem querer não pula o passo)

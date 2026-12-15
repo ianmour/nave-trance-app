@@ -1011,3 +1011,14 @@ html.android body{padding-bottom:calc(124px + var(--seg-b))}
 /* botão de marcar logo abaixo do título; a explicação vem embaixo dele */
 .lugares .lug-add{margin:10px 0 6px}
 .lugares .lug-vazio{margin:8px 0 2px}
+
+/* tela de permissões: no meio da tela (não grudada em cima) */
+.perm-tela{justify-content:center}
+/* pergunta antes do tour */
+.tour-pergunta{text-align:center}
+.tour-pergunta img{width:64px;height:64px;border-radius:18px;margin:4px auto 8px;display:block;box-shadow:0 8px 20px rgba(123,92,255,.25)}
+.tour-pergunta>b{font-size:21px}
+.tour-pergunta .tour-bt{flex-direction:column-reverse;gap:6px}
+.tour-pergunta .tour-bt .btn{width:100%;height:50px;min-height:50px;flex:none;font-size:16px}
+.tour-pergunta .tour-pular{font-size:14px;padding:10px}
+html.tema-escuro .tour-balao p{color:#D9D4EE}

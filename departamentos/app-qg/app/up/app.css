@@ -685,12 +685,14 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + var(--seg-b))}
 .tour-pontos{display:flex;gap:5px;margin:0 0 8px}.tour-pontos i{width:6px;height:6px;border-radius:99px;background:#E1DEEC;transition:.2s}.tour-pontos i.on{width:18px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
 /* Android: margem de segurança nas abas e no topo, mesmo se o celular não informar o tamanho das barras */
-html{color-scheme:light}
+/* o app tem modo noturno próprio: pede ao celular (Samsung, Chrome) para NÃO escurecer as cores por conta própria */
+html{color-scheme:only light}
+@media (prefers-color-scheme:dark){:root{--sistema-escuro:1}} /* sinal de que o app tem tema escuro (o Samsung Internet procura isso) */
 html.android .abas{bottom:calc(14px + var(--seg-b))}
 html.android body{padding-bottom:calc(104px + var(--seg-b))}
 
 /* ================= MODO NOTURNO (escolhido pela pessoa ou seguindo o celular) ================= */
-html.tema-escuro{color-scheme:dark;
+html.tema-escuro{color-scheme:only dark;
   --bg:#0E0B1C; --card:#1A1630; --tinta:#F1EEFA; --tinta-2:#D6D0F0; --cinza:#B3ADD3; --linha:#2C2650;
   --sombra:0 10px 30px rgba(0,0,0,.35); --sombra-forte:0 18px 40px rgba(0,0,0,.5)}
 /* coisas que usavam a "tinta" escura como fundo continuam escuras (um tom acima do fundo) */
@@ -908,3 +910,5 @@ html.tema-escuro .taxa-op{background:#262046}
 html.tema-escuro details.guia ul{color:#E9E5F7}
 html.tema-escuro .pagina p.sobre,html.tema-escuro .folha p,html.tema-escuro .caminho .km,html.tema-escuro .tour-balao p,html.tema-escuro .slide-ic .txt span{color:#D9D4EE}
 html.tema-escuro .cartao-push small,html.tema-escuro .role-insta small,html.tema-escuro .role-envio,html.tema-escuro .lat-corpo small,html.tema-escuro .lat-qr span,html.tema-escuro .hub-lado-qr span{color:#C3BDE0}
+
+html.tema-escuro .slide:not(.slide-ic) .selo{color:#14112B}

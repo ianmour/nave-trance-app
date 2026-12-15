@@ -880,11 +880,13 @@
   // Uma tela só com as 3 permissões (avisos, localização, fotos), cada uma com chave para desligar
   // computador (mouse, sem toque): não pede nada ao abrir; o GPS dá pra ligar no mapa
   var ehComputador = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) && !(navigator.maxTouchPoints > 0) && !/Android|iP(hone|ad|od)/.test(navigator.userAgent);
+  function precisaPedirDirecao() { return !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'); }
   function pendentes() {
     var l = [];
     if (ehComputador) return l;
     if (!DEMO && U.id && !D.pushOk && !D.pushPerguntado && pushPossivel() && Notification.permission === 'default' && !(ehIOS && !instalado)) l.push(['push', 'sino', 'Avisos antes do festival', 'Horários, line-up e como chegar, direto no celular.']);
     if (!DEMO && !D.gpsPerguntado && navigator.geolocation) l.push(['gps', 'bussola', 'Sua localização', 'Para o mapa e a bússola. Fica só no seu celular.']);
+    if (!DEMO && precisaPedirDirecao() && !D.dirPerguntado && !D.dirOk) l.push(['dir', 'caminho', 'Direção da bússola', 'Para a seta apontar para onde você está virado.']);
     return l;
   }
   function perguntarTudo() {
@@ -900,6 +902,7 @@
     var quer = {}; pendentes().forEach(function (x) { quer[x[0]] = true; });
     if (quer.push) D.pushPerguntado = true;
     if (quer.gps) D.gpsPerguntado = true;
+    if (quer.dir) { D.dirPerguntado = true; ligarBussola(true); } // o iPhone só deixa pedir no toque: pede antes de tudo
     gravar(); fecharEspecial(); redesenhar();
     // pede na ordem: avisos (precisa ser no toque) → localização; o celular mostra um pedido de cada vez
     var p1 = quer.push ? ativarPush() : Promise.resolve();
@@ -1509,7 +1512,7 @@
       '<p class="dica" style="background:rgba(255,255,255,.08);color:#CFD8F0">' + (bus.rumoCel === null ? 'Sem bússola: a seta usa o <b>norte no topo da tela</b>. Toque em "Ligar bússola" e segure o celular deitado.' : 'Segure o celular <b>deitado</b>, na frente do corpo, e ande para onde a seta aponta.') + ' A precisão do GPS é de uns 10–20 m.</p>' +
       (bus.rumoCel === null ? '<button class="btn largo" data-acao="ligar-bussola">Ligar bússola</button>' : '') + '</div>';
   }
-  function ligarBussola() {
+  function ligarBussola(semAviso) {
     if (bus.ouvindo) return;
     var ouvir = function () {
       bus.ouvindo = true;
@@ -1524,7 +1527,10 @@
       window.addEventListener('deviceorientationabsolute', f); window.addEventListener('deviceorientation', f);
     };
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') ouvir(); else aviso('Bússola não liberada'); }).catch(function () {});
+      DeviceOrientationEvent.requestPermission().then(function (r) {
+        if (r === 'granted') { D.dirOk = true; gravar(); ouvir(); }
+        else { D.dirOk = false; gravar(); if (!semAviso) aviso('A seta da bússola precisa da permissão de movimento. Se não apareceu o pedido, feche o app de vez, abra de novo e abra a bússola.'); }
+      }).catch(function () { if (!semAviso) aviso('Toque na bússola de novo para liberar a direção'); });
     } else ouvir();
   }
   var meAche = { t: null, som: null, trava: null };
@@ -2098,6 +2104,7 @@
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
   // GPS já permitido: liga sozinho quando o mapa aparece (inclusive quando o app abre direto na aba Mapa)
+  document.addEventListener('click', function () { if (D.dirOk && !bus.ouvindo) ligarBussola(true); }, true);
   function gpsAoAbrir() { if (D.aba === 'mapa' && D.gpsLigado && navigator.geolocation) ligarGPS(function () { atualizarMapa(); }); }
   try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted' && !D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); }).catch(gpsAoAbrir); else gpsAoAbrir(); } catch (e) { gpsAoAbrir(); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });

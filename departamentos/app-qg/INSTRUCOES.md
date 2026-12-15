@@ -78,3 +78,7 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - 3D: `up/mapa3d.js` (estilo, desenho, animação a 12 qps só com o mapa na tela) + `up/modelos3d.js` (three.js + modelos Kenney CC0). Contornos do festival em `dados.js` → `mapa3d` (em % do mapa). Clareira sem árvores em volta dos palcos.
 - A foto aérea da UP 18 saiu do mapa principal (só fica se a pessoa escolher a própria foto).
 - Longe da festa (> 3 km), aparece a linha tracejada "Você → festa" e "X km até a UP 19".
+
+## Sem o nome do festival (v77)
+- A pessoa decidiu evitar o nome "Universo Paralello"/"UP" em tudo que aparece na tela (marca de terceiro num produto comercial). Usar "Réveillon em Pratigi" (curto: "Pratigi"), "a festa", "o festival", sempre com "guia não oficial". Palco "UP Beach Club" virou "Beach Club".
+- Caminho sugerido: pedir autorização à organização (possível cliente).

@@ -680,7 +680,7 @@
   var SENHA_ORG = '1kmm8lb';
   T.mapa = function () {
     var sel = palco(D.sel), h = '<div class="mapa-tela">';
-    h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa do festival</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
+    h += '<div class="topo"><div><h1 class="ola" style="font-size:26px;margin:6px 0">Mapa do festival</h1></div>' +
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
     h += chipsPalcos();
     if (temMundo()) h += '<div class="visor mundo' + (ehNoite() ? ' noite' : '') + (mapaCheio ? ' cheio' : '') + (escolha ? ' escolhendo' : '') + '" id="visor"><div id="mundo-vaga"><p class="carregando-mapa">Abrindo o mapa…</p></div>' +

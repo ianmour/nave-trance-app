@@ -1050,7 +1050,8 @@
 
   /* ---------- gastos (cashless) ---------- */
   var CATS = [['comida', 'Comida'], ['bebida', 'Bebida'], ['agua', 'Água'], ['outros', 'Outros']];
-  function reais(v) { return 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
+  function milhar(t) { return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function reais(v) { var n = (Math.round(Math.abs(v) * 100) / 100).toFixed(2).split('.'); return (v < 0 ? '−' : '') + 'R$ ' + milhar(n[0]) + ',' + n[1]; }
   function numero(t) { t = String(t || '').replace(/[^\d,.]/g, ''); if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.'); var n = parseFloat(t); return isNaN(n) ? 0 : n; }
   // ícone e preços comuns de cada tipo (só sugestão: a pessoa pode digitar qualquer valor)
   var CAT_IC = { comida: '🍔', bebida: '🍺', agua: '💧', outros: '🛍️' };
@@ -1061,13 +1062,13 @@
   function precoMedio(k) { var l = D.gastos.filter(function (g) { return g.cat === k && !g.patro; }).slice(-8); return l.length >= 2 ? l.reduce(function (a, g) { return a + g.v; }, 0) / l.length : CAT_COISA[k][2]; }
   function rs(v) { return 'R$ ' + (Math.round(v) === Math.round(v * 100) / 100 ? String(Math.round(v)) : (Math.round(v * 100) / 100).toFixed(2).replace('.', ',')); }
   T.gastos = function () {
-    var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), ajuste = D.ajustes.reduce(function (a, c) { return a + c.v; }, 0), saldo = carregado - taxa - gasto + ajuste;
-    var ultAj = D.ajustes.length ? D.ajustes[D.ajustes.length - 1] : null, temSaldo = D.cargas.length || D.ajustes.length, base = saldo + gasto, pct = temSaldo && base > 0 ? Math.max(0, Math.min(1, saldo / base)) : 0;
+    var P = contaPulseira(), saldo = P.saldo, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), temSaldo = P.tem, pct = temSaldo && P.base > 0 ? Math.max(0, Math.min(1, saldo / P.base)) : 0;
+    var conta = (P.marco ? 'conferido ' + diaCurto(isoDia(new Date(P.marco.t))) + ' ' + hhmm(new Date(P.marco.t)) + ' · ' : '') + (P.carregado ? 'carregou ' + reais(P.carregado) + ' · ' : '') + (P.taxa ? 'taxa ' + reais(P.taxa) + ' · ' : '') + 'gastou ' + reais(P.gasto);
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Saldo da pulseira cashless · anotado por você</p></div></div>';
     // PULSEIRA: anel que esvazia conforme gasta
     var R = 50, C = 2 * Math.PI * R, cor = pct > .35 ? '#fff' : pct > .15 ? '#FFC861' : '#FF8FA0';
     h += '<div class="pul"><div class="pul-top"><div class="anel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="anel-fundo"/><circle cx="60" cy="60" r="' + R + '" class="anel-cheio" style="stroke:' + cor + ';stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + (temSaldo ? Math.round(pct * 100) + '%<small>sobrando</small>' : '–<small>sem saldo</small>') + '</b></div>' +
-      '<div class="pul-txt"><div class="k">' + (temSaldo ? 'Sobrou na pulseira' : 'Saldo da pulseira') + '</div><div class="v">' + (temSaldo ? reais(saldo) : 'R$ –') + '</div><div class="d">' + (temSaldo ? (ultAj ? 'conferido ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou ' + reais(gasto) : 'Toque em "+ Carreguei" quando colocar crédito') + '</div></div></div>';
+      '<div class="pul-txt"><div class="k">' + (temSaldo ? 'Sobrou na pulseira' : 'Saldo da pulseira') + '</div><div class="v">' + (temSaldo ? reais(saldo) : 'R$ –') + '</div><div class="d">' + (temSaldo ? conta : 'Toque em "+ Carreguei" quando colocar crédito') + '</div></div></div>';
     if (temSaldo && saldo > 0) h += '<div class="da">' + ['bebida', 'comida', 'agua'].map(function (k) { var n = Math.floor(saldo / precoMedio(k)); return '<span><b>≈ ' + n + '</b>' + CAT_COISA[k][n === 1 ? 0 : 1] + '</span>'; }).join('') + '</div>';
     h += '<div class="pul-bts"><button class="f" data-acao="carga">+ Carreguei</button><button data-acao="meu-saldo">Meu saldo é…</button></div></div>';
     var prods = []; patros().forEach(function (p) { (p.produtos || []).forEach(function (q, i) { prods.push([p, q, i]); }); });
@@ -1093,7 +1094,10 @@
       });
       h += resumoGastos(dias, saldo, temSaldo);
     } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira, e numa categoria acima a cada compra.</div>';
-    if (D.cargas.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas</h2></div><div class="lista">' + D.cargas.slice().reverse().map(function (c) { return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
+    var hist = D.cargas.map(function (c) { return { t: c.t, h: '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + (taxaDe(c) ? ' · taxa ' + reais(taxaDe(c)) : '') + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>' }; })
+      .concat(D.ajustes.map(function (x) { return { t: x.t, h: '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">' + (x.abs != null ? 'Saldo conferido' : 'Correção do saldo') + '</div><div class="info">' + diaCurto(isoDia(new Date(x.t))) + ' · ' + hhmm(new Date(x.t)) + (x.abs != null ? ' · conta a partir daqui' : '') + '</div></div><b>' + (x.abs != null ? reais(x.abs) : (x.v >= 0 ? '+' : '−') + reais(Math.abs(x.v))) + '</b><button class="apagar" data-tirar-ajuste="' + x.id + '" aria-label="Apagar">✕</button></div>' }; }))
+      .sort(function (a, b) { return b.t - a.t; });
+    if (hist.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas e saldo conferido</h2></div><div class="lista">' + hist.map(function (x) { return x.h; }).join('') + '</div>';
     h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois, a cada compra, toque no tipo e no valor. Na 1ª carga o festival cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
     return h;
   };
@@ -1144,7 +1148,7 @@
     $('#tec-desc').textContent = tec.desc || catNome(tec.cat);
     $('#tec-valor').innerHTML = '<u>R$</u>' + (tec.txt ? esc(tec.txt) : '0');
     $('#tec-valor').classList.toggle('vazio', !tec.txt);
-    var sd = saldoAtual(), temS = D.cargas.length || D.ajustes.length, dep = $('#tec-depois');
+    var sd = saldoAtual(), temS = contaPulseira().tem, dep = $('#tec-depois');
     dep.hidden = !(temS && v); dep.className = sd - v < 0 ? 'neg' : ''; dep.textContent = sd - v >= 0 ? 'Depois disso sobram ' + reais(sd - v) : 'Passa ' + reais(v - sd) + ' do saldo';
     var ok = $('[data-acao="tec-ok"]'); ok.disabled = !v; ok.textContent = v ? 'Anotar ' + reais(v) : 'Digite o valor';
   }
@@ -1193,12 +1197,26 @@
     D.gastos.push({ id: novoId(), v: v, desc: $('#desc-gasto').value.trim(), cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); aviso('Anotado: ' + reais(v));
   }
   function folhaSaldo() {
-    abrirFolha('<h2>Meu saldo é…</h2><p>Digite o valor que está na sua pulseira agora (o que aparece no caixa ou no autoatendimento). O app passa a contar a partir dele.</p><label class="campo"><input type="text" inputmode="decimal" id="valor-saldo" placeholder="Ex.: 87,50"></label><button class="btn largo" data-acao="salvar-saldo">Salvar saldo</button>');
+    abrirFolha('<h2>Meu saldo é…</h2><p>Digite o valor que está na sua pulseira agora (o que aparece no caixa ou no autoatendimento). O app passa a contar a partir dele: as cargas e os gastos de antes deixam de contar.</p><label class="campo"><input type="text" inputmode="decimal" id="valor-saldo" placeholder="Ex.: 87,50"></label><button class="btn largo" data-acao="salvar-saldo">Salvar saldo</button>');
     setTimeout(function () { var el = $('#valor-saldo'); if (el) el.focus(); }, 250);
   }
-  function saldoAtual() { var c = D.cargas.reduce(function (a, x) { return a + x.v; }, 0), tx = D.cargas.length ? 10 : 0, g = D.gastos.reduce(function (a, x) { return a + x.v; }, 0), aj = D.ajustes.reduce(function (a, x) { return a + x.v; }, 0); return c - tx - g + aj; }
+  /* conta da pulseira. "Meu saldo é…" vira um ponto de partida: saldo = valor conferido + cargas depois − gastos depois.
+     A taxa de ativação fica guardada em cada carga (a pessoa escolhe se desconta). */
+  function taxaDe(c) { if (c.taxa != null) return c.taxa; var p = D.cargas.slice().sort(function (a, b) { return a.t - b.t; })[0]; return p && p.id === c.id ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0; }
+  function contaPulseira() {
+    var marco = null; D.ajustes.forEach(function (a) { if (a.abs != null && (!marco || a.t >= marco.t)) marco = a; });
+    var depois = function (x) { return !marco || x.t > marco.t; }, cs = D.cargas.filter(depois), gs = D.gastos.filter(depois);
+    var carregado = cs.reduce(function (a, c) { return a + c.v; }, 0), taxa = cs.reduce(function (a, c) { return a + taxaDe(c); }, 0), gasto = gs.reduce(function (a, g) { return a + g.v; }, 0);
+    var correcao = marco ? 0 : D.ajustes.reduce(function (a, x) { return a + (x.abs == null ? x.v : 0); }, 0); // ajustes antigos (versões anteriores do app)
+    var saldo = (marco ? marco.abs : 0) + carregado - taxa - gasto + correcao;
+    return { saldo: saldo, marco: marco, carregado: carregado, taxa: taxa, gasto: gasto, base: saldo + gasto, tem: !!(D.cargas.length || D.ajustes.length) };
+  }
+  function saldoAtual() { return contaPulseira().saldo; }
   function folhaCarga() {
-    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?' + (D.cargas.length || U.taxaCashless === 0 ? '' : ' (Na 1ª carga, a taxa de R$ 10 é descontada automaticamente.)') + '</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label><button class="btn largo" data-acao="salvar-carga">Salvar</button>');
+    var tx = U.taxaCashless == null ? 10 : U.taxaCashless, primeira = !D.cargas.length && !D.ajustes.length;
+    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label>' +
+      (tx ? '<label class="taxa-op"><input type="checkbox" id="taxa-carga"' + (primeira ? ' checked' : '') + '><span><b>Descontar taxa de ativação (' + reais(tx) + ')</b><small>O festival cobra na 1ª carga. Desmarque se não te cobraram.</small></span></label>' : '') +
+      '<button class="btn largo" data-acao="salvar-carga">Salvar</button>');
     setTimeout(function () { var el = $('#valor-carga'); if (el) el.focus(); }, 250);
   }
 
@@ -1685,6 +1703,7 @@
       D.gastos.push({ id: novoId(), v: qq.valor, desc: qq.nome, cat: qq.cat || 'outros', t: Date.now(), patro: pp.id }); contar('patroUso', pp.id); gravar(); redesenhar(); return aviso('−' + reais(qq.valor) + ' · ' + qq.nome + ' · saldo ' + reais(saldoAtual())); }
     if (ds.rapido) { var vr = +ds.rapido, cr = CATS.filter(function (c) { return c[0] === (D.catGasto || 'outros'); })[0]; D.gastos.push({ id: novoId(), v: vr, desc: '', cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); return aviso('−' + reais(vr) + ' · ' + cr[1] + ' · saldo ' + reais(saldoAtual())); }
     if (ds.tirarGasto) { if (confirm('Apagar este gasto?')) { D.gastos = D.gastos.filter(function (g) { return g.id !== ds.tirarGasto; }); gravar(); redesenhar(); } return; }
+    if (ds.tirarAjuste) { if (confirm('Apagar este saldo conferido?')) { D.ajustes = D.ajustes.filter(function (g) { return g.id !== ds.tirarAjuste; }); gravar(); redesenhar(); } return; }
     if (ds.tirarCarga) { if (confirm('Apagar esta carga?')) { D.cargas = D.cargas.filter(function (g) { return g.id !== ds.tirarCarga; }); gravar(); redesenhar(); } return; }
     if (ds.tirarTake) { if (confirm('Apagar este take?')) { D.takes = D.takes.filter(function (g) { return g.id !== ds.tirarTake; }); gravar(); redesenhar(); } return; }
     if (ds.takePalco) { D.takeTmp.palco = ds.takePalco; [].forEach.call(document.querySelectorAll('[data-take-palco]'), function (b) { b.classList.toggle('on', b === t); }); return; }
@@ -1717,8 +1736,8 @@
       case 'gasto': return anotarGasto();
       case 'carga': return folhaCarga();
       case 'meu-saldo': return folhaSaldo();
-      case 'salvar-saldo': var txs = $('#valor-saldo').value; if (!txs.trim()) return aviso('Digite o valor'); var vs = numero(txs); D.ajustes.push({ id: novoId(), v: vs - saldoAtual(), t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Saldo: ' + reais(vs));
-      case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); D.cargas.push({ id: novoId(), v: vc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga anotada');
+      case 'salvar-saldo': var txs = $('#valor-saldo').value; if (!txs.trim()) return aviso('Digite o valor'); var vs = numero(txs); D.ajustes.push({ id: novoId(), abs: vs, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Saldo conferido: ' + reais(vs));
+      case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); var cbx = $('#taxa-carga'), txc = cbx && cbx.checked ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0; D.cargas.push({ id: novoId(), v: vc, taxa: txc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga de ' + reais(vc) + ' anotada' + (txc ? ' (taxa ' + reais(txc) + ')' : ''));
       case 'marcar-take': return folhaTake();
       case 'role-foto': return tirarFoto('');
       case 'role-insta': return window.open('https://instagram.com/festoff.app', '_blank');

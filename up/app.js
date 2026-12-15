@@ -2097,6 +2097,9 @@
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
+  // GPS já permitido: liga sozinho quando o mapa aparece (inclusive quando o app abre direto na aba Mapa)
+  function gpsAoAbrir() { if (D.aba === 'mapa' && D.gpsLigado && navigator.geolocation) ligarGPS(function () { atualizarMapa(); }); }
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted' && !D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); }).catch(gpsAoAbrir); else gpsAoAbrir(); } catch (e) { gpsAoAbrir(); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {

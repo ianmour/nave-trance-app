@@ -655,3 +655,22 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
   .c-palco{flex-basis:46%}
   .visor{height:min(62vh,760px)}
 }
+.perm-lista{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}
+.perm{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;cursor:pointer}
+.perm img{width:40px;height:40px;flex:none}
+.perm span{flex:1;min-width:0}
+.perm b{display:block;font-size:15px;color:#fff}
+.perm small{display:block;font-size:12.5px;line-height:1.35;color:#C9C4E4;margin-top:2px}
+.perm input{position:absolute;opacity:0;pointer-events:none}
+.perm i{flex:none;width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:.2s}
+.perm i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.perm input:checked+i{background:#00C2A8}
+.perm input:checked+i:after{left:21px}
+.perm-emo{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;font-style:normal}
+.perm-tela{padding-top:calc(22px + var(--seg-t));gap:10px;justify-content:flex-start}
+.perm-tela .aviso-marca{width:56px;height:56px;border-radius:16px;padding:5px;margin-bottom:2px}
+.perm-tela h1{font-size:27px}
+.perm-tela .aviso-txt{font-size:15px}
+.perm-tela .perm{padding:10px 12px}
+.perm-tela .perm b{font-size:14px}.perm-tela .perm small{font-size:12px}
+.perm-tela .btn{height:50px;margin-top:2px}

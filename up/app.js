@@ -467,7 +467,7 @@
     D.pinos.forEach(function (p, i) { if (p.tipo === 'barraca') return; mk('<button class="marco' + (p.tipo === 'encontro' ? ' encontro' : '') + '" data-marco="' + i + '">' + esc(p.nome) + '</button>', p.x, p.y, 'center', 'medio'); });
     patros().forEach(function (p) { if (p.lat != null) mk(patroPin(p), [p.lon, p.lat], 'bottom', 'patro-mk'); else if (p.x != null) mk(patroPin(p), p.x, p.y, 'bottom', 'patro-mk'); });
     (D.role || []).forEach(function (r) { if (r.tag && r.lat) mk('<button class="marco-foto" data-foto="' + r.id + '">' + TAGS[r.tag].split(' ')[0] + '</button>', [r.lon, r.lat], 'center', 'perto'); });
-    Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; mk('<span class="amigo-pin"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></span>', [a.lon, a.lat], 'center'); });
+    Object.keys(D.posAmigos).forEach(function (n) { var a = D.posAmigos[n]; mk('<button class="amigo-pin" data-amigo-pos="' + esc(n) + '" style="--cor:' + corDe(n) + '"><b>' + esc(n) + '</b><small>' + haQuanto(a.t) + '</small></button>', [a.lon, a.lat], 'center'); });
     if (gps) { var m = geoParaMapa(gps.lat, gps.lon), pos = foraDoMapa(m) ? [gps.lon, gps.lat] : LL(m.x, m.y);
       mundo.eu = mk('<i class="precisao-mundo"></i><div class="eu">' + (bus.rumoCel !== null ? '<i class="cone"></i>' : '') + '</div>', pos, 'center', 'eu-mk'); ajustarCone(); }
     else mundo.eu = null;
@@ -1388,55 +1388,96 @@
 
   /* ---------- amigos: posição por SMS ---------- */
   function haQuanto(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : ''); }
+  /* ---------- AMIGOS: grupo em bolinhas, mandar posição (SMS ou outro app), onde eles estão, se alguém se perder ---------- */
+  var CORES_AV = ['#7B5CFF', '#00C2A8', '#FF5E3A', '#C13CFF', '#FFB703', '#2F80FF', '#FF4F6D', '#21A697'];
+  function corDe(nome) { var h = 0; nome = String(nome || ''); for (var i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0; return CORES_AV[h % CORES_AV.length]; }
+  function iniciais(nome) { var p = String(nome || '').trim().split(/\s+/).filter(Boolean); return p.length ? (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() : '?'; }
+  function meusAmigos() { return D.amigos.map(function (a, i) { return { i: i, nome: (a.nome || '').trim(), tel: (a.tel || '').trim(), sms: a.sms !== false }; }).filter(function (x) { return x.nome || x.tel; }); }
+  function frescor(t) { var m = (Date.now() - t) / 60000; return m < 15 ? '#22C55E' : m < 60 ? '#FFB703' : '#B7B3C9'; }
+  function bolinha(nome, cor, extra) { return '<span class="av" style="background:' + cor + '">' + esc(iniciais(nome)) + (extra || '') + '</span>'; }
   T.amigos = function () {
-    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Amigos</h1><p class="sub" style="margin:0">Posição por SMS: precisa só de sinal de celular, não de internet</p></div></div>';
-    h += '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + (U.fotos[9] || U.fotos[U.fotos.length - 1]) + '" alt=""><div class="txt"><b>Ninguém se perde</b><span>Mande onde você está pros seus amigos</span></div></div>';
-    h += '<button class="btn largo laranja" data-acao="mandar-sms" style="height:56px;font-size:15px;margin-bottom:8px">' + ic('sms') + 'Mandar minha posição por SMS</button>';
-    h += '<button class="btn largo branco" data-acao="colar-pos" style="margin-bottom:18px">Colar posição que recebi</button>';
-    var nomes = Object.keys(D.posAmigos);
-    h += '<div class="secao"><h2>Onde eles estão</h2>' + (nomes.length ? '<button data-aba-ir="mapa">Ver no mapa</button>' : '') + '</div>';
-    h += nomes.length ? '<div class="lista">' + nomes.map(function (n) {
-      var a = D.posAmigos[n], m = geoParaMapa(a.lat, a.lon), cp = campingPos(), dist = m && cp ? distanciaM(m, cp) : null;
-      return '<div class="item"><span class="redondo" style="flex:none">' + ic('pin') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">mandou ' + haQuanto(a.t) + (dist ? ' · ~' + Math.round(dist / 10) * 10 + ' m do camping' : '') + (m ? '' : ' · encaixe o GPS para ver no mapa') + '</div></div><button class="bus-mini" data-acao="bussola" data-destino="a:' + esc(n) + '">' + ic('seta') + 'Bússola</button><button class="apagar" data-tirar-amigo="' + esc(n) + '" aria-label="Apagar">✕</button></div>';
-    }).join('') + '</div>' : '<div class="vazio"><b>Nenhuma posição ainda</b>Quando um amigo mandar o SMS, toque em "Colar posição que recebi".</div>';
-    // programação do grupo
+    var am = meusAmigos(), eu = (D.meuNome || '').trim();
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Amigos</h1><p class="sub" style="margin:0">Seu grupo no festival</p></div></div>';
+    // primeira vez: começo guiado
+    if (!eu && !am.length && !Object.keys(D.posAmigos).length) {
+      return h + '<div class="am-vazio"><div class="am-ilu"><span class="av" style="background:#7B5CFF">A</span><span class="av av-eu" style="background:linear-gradient(135deg,#C13CFF,#FF5E3A)">Eu</span><span class="av" style="background:#00C2A8">J</span></div>' +
+        '<h2>Monte seu grupo</h2><p>Funciona sem internet: só com o sinal do celular.</p></div>' +
+        [['Coloque seu nome', 'É assim que você aparece no mapa deles'], ['Adicione os amigos', 'Nome e celular de cada um'], ['Combinem um ponto de encontro', 'Pra se alguém se perder']].map(function (p, k) { return '<div class="am-passo"><span class="n">' + (k + 1) + '</span><span><b>' + p[0] + '</b><small>' + p[1] + '</small></span></div>'; }).join('') +
+        '<button class="am-cta" data-acao="grupo">Começar</button>';
+    }
+    // seu grupo em bolinhas (bolinha verde = mandou a posição há pouco)
+    h += '<div class="am-grupo"><button class="am-gp" data-acao="grupo">' + bolinha(eu || 'Eu', 'linear-gradient(135deg,#C13CFF,#FF5E3A)') + '<span>Você</span></button>' +
+      am.map(function (x) { var p = D.posAmigos[x.nome]; return '<button class="am-gp" data-acao="grupo">' + bolinha(x.nome || '?', corDe(x.nome), p ? '<i class="on" style="background:' + frescor(p.t) + '"></i>' : '') + '<span>' + esc((x.nome || 'Amigo').split(' ')[0]) + '</span></button>'; }).join('') +
+      '<button class="am-gp" data-acao="grupo"><span class="av add">+</span><span>Adicionar</span></button></div>';
+    // mandar onde estou
+    var com = am.filter(function (x) { return x.tel; }), pra = com.map(function (x) { return (x.nome || x.tel).split(' ')[0]; });
+    h += '<div class="am-hero"><div class="k">Ninguém se perde</div><h2>Mandar onde estou</h2><p>' + (pra.length ? 'Vai pra ' + esc(pra.length > 1 ? pra.slice(0, -1).join(', ') + ' e ' + pra[pra.length - 1] : pra[0]) + ' · eles tocam no link e veem você no mapa' : 'Adicione o celular dos amigos pra mandar por SMS') + '</p>' +
+      '<div class="am-bts"><button class="a" data-acao="mandar-sms">💬 SMS<small>sem internet</small></button><button class="b" data-acao="mandar-outro">📤 WhatsApp…<small>com internet</small></button></div></div>';
+    // onde eles estão
+    var nomes = Object.keys(D.posAmigos).sort(function (x, y) { return D.posAmigos[y].t - D.posAmigos[x].t; });
+    h += '<div class="secao" style="margin-top:20px"><h2>Onde eles estão</h2>' + (nomes.length ? '<span class="cinza" style="font-size:12.5px">toque pra ver no mapa</span>' : '') + '</div>';
+    h += nomes.map(function (n) { var a = D.posAmigos[n], pp = palcoPerto(a), d = gps ? distGeo(gps, a) : null, giro = gps ? rumo(gps, a) - (bus.rumoCel || 0) : null;
+      return '<div class="am-pos' + (Date.now() - a.t > 3 * 3600000 ? ' velho' : '') + '" data-amigo-pos="' + esc(n) + '">' + bolinha(n, corDe(n)) + '<span class="t"><b>' + esc(n) + '</b><small><i style="background:' + frescor(a.t) + '"></i>' + haQuanto(a.t) + (pp ? ' · perto do ' + esc(pp.nome) : '') + '</small></span>' +
+        (d !== null ? '<span class="am-seta"><b style="transform:rotate(' + Math.round(giro) + 'deg)">➤</b>' + metrosTxt(d) + '</span>' : '') + '<button class="am-ir" data-acao="bussola" data-destino="a:' + esc(n) + '">Ir</button></div>'; }).join('');
+    h += '<button class="am-receber" data-acao="colar-pos"><span>📥</span><span><b>Recebeu uma posição?</b>Toque no link da mensagem, ou cole aqui</span></button>';
+    // se alguém se perder
+    var enc = lugarPorId('encontro'), pe = enc && palcoPerto(enc);
+    h += '<div class="secao" style="margin-top:22px"><h2>Se alguém se perder</h2></div><div class="am-sos">' +
+      '<button style="background:#FF4F6D" data-acao="me-ache"><i>🔦</i>Me ache<small>tela pisca forte</small></button>' +
+      '<button style="background:#7B5CFF" data-acao="bussola"><i>🧭</i>Bússola<small>até o grupo</small></button>' +
+      (enc ? '<button style="background:#00B39C" data-acao="bussola" data-destino="encontro"><i>📍</i>Encontro<small>' + (pe ? 'perto do ' + esc(pe.nome) : 'ir até lá') + '</small></button>' : '<button style="background:#00B39C" data-acao="marcar-encontro"><i>📍</i>Encontro<small>marcar agora</small></button>') + '</div>';
+    h += '<button class="am-card am-comb" data-acao="combinado"><span class="k">Combinado do grupo</span><span class="v">' + (D.combinado ? '"' + esc(D.combinado) + '"' : 'Toque pra combinar o que fazer se alguém se perder') + '</span><i>✏️</i></button>';
+    // sets do grupo
     var nl = Object.keys(D.listas);
-    h += '<div class="secao" style="margin-top:22px"><h2>Programação do grupo</h2></div>';
-    h += '<div class="duas" style="margin-bottom:10px"><button class="btn" data-acao="mandar-lista">Mandar minha lista</button><button class="btn branco" data-acao="colar-lista">Colar lista</button></div>';
-    if (nl.length) {
-      var todos = meusDJs().filter(function (d) { return quemMarcou(d.id).length; });
-      h += '<div class="lista" style="margin-bottom:8px">' + nl.map(function (n) { var L = D.listas[n], juntos = L.ids.filter(function (id) { return D.meus[id]; }).length;
-        return '<div class="item"><span class="redondo" style="flex:none">' + ic('amigos') + '</span><div class="corpo"><div class="nome">' + esc(n) + '</div><div class="info">' + L.ids.length + ' DJ(s) na lista · ' + juntos + ' em comum com você · recebida ' + haQuanto(L.t) + '</div></div><button class="apagar" data-tirar-lista="' + esc(n) + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
-      if (todos.length) h += '<p class="cinza" style="font-size:13px;margin:10px 0 6px">Sets que vocês vão ver juntos:</p><div class="lista">' + todos.map(function (d) { return linhaDJ(d, null, true); }).join('') + '</div>';
-      h += '<p class="dica">Em <b>Meu dia</b>, os sets dos amigos aparecem na linha do tempo com 👥, e os seus mostram quem vai junto.</p>';
-    } else h += '<p class="dica">Cada um toca em <b>Mandar minha lista</b> e manda pelo WhatsApp, SMS ou AirDrop. Quem recebe copia a mensagem e toca em <b>Colar lista</b>. Precisa de sinal só na hora de mandar: faça antes de viajar e de novo quando mudar os DJs.</p>';
+    h += '<div class="secao" style="margin-top:22px"><h2>Sets do grupo</h2><span class="cinza" style="font-size:12.5px">trocado por mensagem</span></div><div class="am-card">';
+    var juntos = meusDJs().filter(function (d) { return quemMarcou(d.id).length; }).slice(0, 6);
+    if (juntos.length) h += juntos.map(function (d) { var p = palco(d.palco), q = quemMarcou(d.id);
+      return '<div class="am-dj"><img src="' + (d.foto || p.foto) + '" alt=""><span class="t"><b>' + esc(d.nome) + '</b><small>' + esc(p.nome) + (d.comeco ? ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) : ' · horário a sair') + '</small></span><span class="am-mini">' + bolinha(eu || 'Eu', 'linear-gradient(135deg,#C13CFF,#FF5E3A)') + q.slice(0, 3).map(function (n) { return bolinha(n, corDe(n)); }).join('') + '</span></div>'; }).join('');
+    else h += '<p class="am-p">' + (nl.length ? 'Ninguém do grupo marcou os mesmos DJs que você ainda.' : 'Troque a lista de DJs com o grupo e veja quem vai em cada set.') + '</p>';
+    h += '<div class="am-bts2"><button data-acao="mandar-lista">📤 Mandar minha lista</button><button data-acao="colar-lista">📥 Receber lista</button></div></div>';
     // camping
-    var cp = campingPos();
-    h += '<div class="secao" style="margin-top:22px"><h2>Nosso camping</h2></div>';
-    h += '<div class="escuro"><div class="linha"><img class="miniatura" src="' + U.fotoCamping + '" alt=""><div><div class="rot">PONTO DE VOLTA</div><h3 style="font-size:18px">' + (cp || D.campingGeo ? 'Camping marcado ✓' : 'Ainda não marcado') + '</h3><div class="conta">' +
-      (cp || D.campingGeo ? 'Todo mundo volta pra cá se alguém se perder.' : 'Quando chegar na barraca, toque em "Estou no camping".') + '</div></div></div>' +
-      '<div class="acoes"><button class="btn" data-acao="estou-camping">' + ic('barraca') + 'Estou no camping</button>' + (cp ? '<button class="btn claro" data-rota="camping">Como voltar</button>' : '') + '</div></div>';
-    h += '<p class="dica">Marcou o camping? Toque em <b>Viagem → Mandar horários</b> para passar o camping (e o encaixe do GPS) para os amigos. Se pegar internet, mande pro Claude também: ele deixa fixo no app de todo mundo.</p>';
-    // sem sinal nenhum
-    h += '<div class="secao" style="margin-top:22px"><h2>Sem sinal nenhum</h2></div>';
-    h += '<div class="duas" style="margin-bottom:10px"><button class="btn" data-acao="bussola">' + ic('seta') + 'Bússola</button><button class="btn laranja" data-acao="me-ache">Me ache</button></div>';
-    h += '<button class="btn largo branco" data-acao="estou-encontro" style="margin-bottom:6px">' + ic('pin') + (D.encontroGeo ? 'Ponto de encontro guardado ✓ (trocar)' : 'Estou no ponto de encontro') + '</button>';
-    h += '<p class="dica"><b>Bússola:</b> seta até o camping, o ponto de encontro ou o último lugar de cada amigo, com a distância. Usa só GPS e bússola, sem sinal e sem internet.<br><b>Me ache:</b> a tela pisca em vermelho forte (sem barulho), para os amigos te verem de longe.</p>';
-    // contatos
-    h += '<div class="secao" style="margin-top:22px"><h2>Para quem mandar</h2></div>';
-    h += '<label class="campo"><span>Seu nome (aparece no mapa deles)</span><input type="text" id="meu-nome" value="' + esc(D.meuNome) + '" placeholder="Ex.: Ian"></label>';
-    h += '<div class="lista-amigos">' + D.amigos.map(function (a, i) {
-      return '<div class="amigo-linha"><div class="duas"><label class="campo"><span>Amigo ' + (i + 1) + '</span><input type="text" data-amigo="' + i + ':nome" value="' + esc(a.nome) + '" placeholder="Nome"></label>' +
-        '<label class="campo"><span>Celular</span><input type="text" inputmode="tel" data-amigo="' + i + ':tel" value="' + esc(a.tel) + '" placeholder="(71) 9…"></label></div>' +
-        '<button class="apagar" data-tirar-contato="' + i + '" aria-label="Tirar amigo">✕</button></div>';
-    }).join('') + '</div>';
-    h += '<button class="btn contorno largo" data-acao="add-amigo" style="margin-bottom:10px">+ Adicionar amigo</button>';
-    h += '<p class="dica">Combine com eles: se alguém se perder, manda a posição por SMS e todo mundo vai pro camping (ou pro ponto de encontro) nas horas cheias.</p>';
+    var cp = lugarPorId('camping');
+    h += '<button class="am-card am-comb" style="margin-top:12px" ' + (cp ? 'data-acao="bussola" data-destino="camping"' : 'data-acao="marcar-camping"') + '><span class="k">Nosso camping</span><span class="v">⛺ ' + (cp ? esc(cp.nome) + (gps ? ' · ' + metrosTxt(distGeo(gps, cp)) : '') : 'Ainda não marcado: toque pra marcar') + '</span><i>' + (cp ? '🧭' : '＋') + '</i></button>';
     return h;
   };
+  // folha do grupo: seu nome e os amigos (nome + celular)
+  function folhaGrupo(focoNovo) {
+    var temAgenda = !!(navigator.contacts && navigator.contacts.select);
+    abrirFolha('<h2>Seu grupo</h2><label class="campo"><span>Seu nome (aparece no mapa deles)</span><input type="text" id="meu-nome" value="' + esc(D.meuNome) + '" placeholder="Ex.: Ian"></label>' +
+      '<div class="lista-amigos">' + D.amigos.map(function (a, i) {
+        return '<div class="amigo-linha"><span class="av" style="background:' + corDe(a.nome) + '">' + esc(iniciais(a.nome || '?')) + '</span><div class="duas"><label class="campo"><span>Nome</span><input type="text" data-amigo="' + i + ':nome" value="' + esc(a.nome) + '" placeholder="Nome"></label>' +
+          '<label class="campo"><span>Celular</span><input type="text" inputmode="tel" data-amigo="' + i + ':tel" value="' + esc(a.tel) + '" placeholder="(71) 9…"></label></div><button class="apagar" data-grupo-tirar="' + i + '" aria-label="Tirar amigo">✕</button></div>'; }).join('') + '</div>' +
+      '<div class="duas"><button class="btn contorno" data-acao="grupo-add">＋ Amigo</button>' + (temAgenda ? '<button class="btn contorno" data-acao="grupo-agenda">📇 Da agenda</button>' : '') + '</div>' +
+      '<button class="btn largo" data-acao="grupo-ok" style="margin-top:12px">Pronto</button>');
+    if (focoNovo) setTimeout(function () { var l = document.querySelectorAll('#folha [data-amigo$=":nome"]'); if (l.length) l[l.length - 1].focus(); }, 200);
+  }
+  function folhaAmigoPos(n) {
+    var a = D.posAmigos[n]; if (!a) return; var pp = palcoPerto(a);
+    abrirFolha('<h2>' + esc(n) + '</h2><p>Mandou ' + haQuanto(a.t) + (pp ? ' · perto do ' + esc(pp.nome) : '') + (gps ? ' · ' + metrosTxt(distGeo(gps, a)) + ' de você' : '') + '</p><div class="lug-acoes">' +
+      '<button data-acao="bussola" data-destino="a:' + esc(n) + '"><i>🧭</i>Ir até ' + esc(n.split(' ')[0]) + ' (bússola)</button><button data-amigo-mapa="' + esc(n) + '"><i>🗺️</i>Ver no mapa</button><button data-acao="mandar-sms"><i>💬</i>Responder com a minha posição</button><button class="ap" data-tirar-amigo="' + esc(n) + '"><i>🗑️</i>Apagar esta posição</button></div>');
+  }
+  // a mensagem: texto curto + link que abre o app já mostrando a pessoa no mapa
+  function textoPosicao(g) {
+    var nome = (D.meuNome || 'Amigo').trim(), agora = new Date(), pp = palcoPerto(g), hm = pad(agora.getHours()) + pad(agora.getMinutes());
+    var link = 'https://festoff.com.br/up/#a=' + encodeURIComponent(nome).replace(/~/g, '') + '~' + g.lat.toFixed(5) + '~' + g.lon.toFixed(5) + '~' + hm;
+    return '📍 ' + nome + ': tô aqui' + (pp ? ', perto do ' + pp.nome : '') + ' (' + hhmm(agora) + '). Abre no FestOff: ' + link;
+  }
+  function lerLinkAmigo(t) { // "#a=Nome~lat~lon~HHMM" (o link da mensagem) → posição do amigo
+    var re = /#a=([^~\s]+)~(-?\d{1,3}\.\d+)~(-?\d{1,3}\.\d+)~(\d{4})/g, m, n = 0, ult = null;
+    while ((m = re.exec(t))) { var nome = decodeURIComponent(m[1]).trim(); if (!nome) continue; var d = new Date(); d.setHours(+m[4].slice(0, 2), +m[4].slice(2), 0, 0); if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1);
+      D.posAmigos[nome] = { lat: +m[2], lon: +m[3], t: d.getTime() }; n++; ult = nome; }
+    if (n) gravar(); return ult;
+  }
+  function abrirLinkAmigo() {
+    if (!/#a=/.test(location.hash)) return; var nome = lerLinkAmigo(location.hash);
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    if (!nome) return; var a = D.posAmigos[nome];
+    if (D.aba !== 'mapa') irAba('mapa'); aviso('✓ Posição de ' + nome + ' recebida');
+    (function esperar(k) { if (!mundo.map || !mundo.map.isStyleLoaded()) { if (k < 80) setTimeout(function () { esperar(k + 1); }, 150); return; } mundo.map.easeTo({ center: [a.lon, a.lat], zoom: Math.max(mundo.map.getZoom(), 16), duration: 700 }); })(0);
+  }
   function mandarLista() {
     var ids = Object.keys(D.meus); if (!ids.length) return aviso('Marque seus DJs primeiro');
-    var nome = (D.meuNome || '').trim(); if (!nome) { aviso('Escreva seu nome lá embaixo primeiro'); var el = $('#meu-nome'); if (el) el.focus(); return; }
+    var nome = (D.meuNome || '').trim(); if (!nome) { aviso('Coloque seu nome primeiro'); return folhaGrupo(); }
     compartilhar('UP19LISTA ' + nome + ': ' + ids.join(',') + '\n(Cole no FestOff > Amigos > Colar lista)', 'Copiado: mande pros amigos');
   }
   function folhaColarLista() {
@@ -1457,7 +1498,7 @@
   }
   function mandarSMS() {
     var com = D.amigos.map(function (a, i) { return { i: i, a: a, tel: (a.tel || '').replace(/[^\d+]/g, '') }; }).filter(function (x) { return x.tel; });
-    if (!com.length) { aviso('Coloque o celular dos amigos lá embaixo'); var el = $('[data-amigo$=":tel"]'); if (el) el.focus(); return; }
+    if (!com.length) { aviso('Coloque o celular dos amigos'); return folhaGrupo(true); }
     abrirFolha('<h2>Mandar para quem?</h2><p>Desmarque quem não deve receber.</p><div class="lista">' + com.map(function (x) {
       var on = x.a.sms !== false;
       return '<button class="item" data-sel-amigo="' + x.i + '"><span class="check' + (on ? ' on' : '') + '">' + (on ? ic('check') : '') + '</span><span class="corpo"><span class="nome">' + esc(x.a.nome || 'Amigo ' + (x.i + 1)) + '</span><span class="info" style="display:block">' + esc(x.a.tel) + '</span></span></button>';
@@ -1469,14 +1510,13 @@
     fecharFolha();
     var nome = (D.meuNome || 'Amigo').trim();
     lerGPSagora(function (g) {
-      var la = g.lat.toFixed(5), lo = g.lon.toFixed(5), agora = new Date();
-      var txt = 'UP19 ' + nome + ': ' + la + ',' + lo + ' às ' + hhmm(agora) + '. Cole no FestOff > Amigos. https://maps.google.com/?q=' + la + ',' + lo;
+      var txt = textoPosicao(g);
       var android = /Android/i.test(navigator.userAgent);
       (window.__abrirLink || function (u) { location.href = u; })(android ? 'sms:' + tels.join(',') + '?body=' + encodeURIComponent(txt) : 'sms:/open?addresses=' + tels.join(',') + '&body=' + encodeURIComponent(txt));
     });
   }
   function folhaColarPos() {
-    abrirFolha('<h2>Colar posição</h2><p>Copie o SMS que o amigo mandou (segure em cima da mensagem → Copiar) e cole aqui. Pode colar vários de uma vez.</p><label class="campo"><textarea id="f-pos" placeholder="UP19 Nome: -13.87812,-38.93045 às 14:32…"></textarea></label><button class="btn largo" data-acao="ler-pos">Mostrar no mapa</button>');
+    abrirFolha('<h2>Colar posição</h2><p>Copie a mensagem que o amigo mandou (segure em cima → Copiar) e cole aqui. Pode colar várias de uma vez.</p><label class="campo"><textarea id="f-pos" placeholder="📍 Ana: tô aqui… festoff.com.br/up/#a=…"></textarea></label><button class="btn largo" data-acao="ler-pos">Mostrar no mapa</button>');
   }
   function lerPos() {
     var t = $('#f-pos').value, re = /UP19\s+([^:\n]{1,30}):\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)(?:\s+às\s+(\d{1,2}):(\d{2}))?/g, m, n = 0;
@@ -1485,7 +1525,8 @@
       if (m[4]) { var d = new Date(); d.setHours(+m[4], +m[5], 0, 0); if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1); quando = d.getTime(); }
       D.posAmigos[m[1].trim()] = { lat: +m[2], lon: +m[3], t: quando }; n++;
     }
-    if (!n) return aviso('Não achei a posição. Cole a mensagem inteira que começa com UP19');
+    if (lerLinkAmigo(t)) n++;
+    if (!n) return aviso('Não achei a posição. Cole a mensagem inteira que o amigo mandou');
     gravar(); fecharFolha(); redesenhar(); aviso(n === 1 ? 'Posição recebida' : n + ' posições recebidas');
   }
   /* ---------- bússola e "me ache" (funcionam sem sinal) ---------- */
@@ -1856,7 +1897,7 @@
     if (ev.target.closest('#visor') && vis.arrastou) { ev.preventDefault(); return; }
     if (ev.target.closest('#mapa') && modo) { ev.preventDefault(); cliqueMapa(ev); return; }
     if (ev.target.closest('.meache')) return fecharEspecial();
-    var t = ev.target.closest('button,a,.slide[data-acao]'); if (!t) return;
+    var t = ev.target.closest('button,a,.slide[data-acao],.am-pos[data-amigo-pos]'); if (!t) return;
     var ds = t.dataset;
     if (ds.aba) return irAba(ds.aba);
     if (ds.abaIr) { if (!$('#pagina').hidden && $('#pagina').classList.contains('tela-guia')) fecharEspecial(); return irAba(ds.abaIr); }
@@ -1889,9 +1930,12 @@
     if (ds.takePalco) { D.takeTmp.palco = ds.takePalco; [].forEach.call(document.querySelectorAll('[data-take-palco]'), function (b) { b.classList.toggle('on', b === t); }); return; }
     if (ds.takeNota) { D.takeTmp.nota = +ds.takeNota; [].forEach.call(document.querySelectorAll('[data-take-nota]'), function (b) { b.classList.toggle('on', b === t); }); return; }
     if (ds.selAmigo !== undefined) { var am = D.amigos[+ds.selAmigo]; am.sms = am.sms === false; gravar(); var ck = t.querySelector('.check'); ck.classList.toggle('on', am.sms !== false); ck.innerHTML = am.sms !== false ? ic('check') : ''; return; }
+    if (ds.amigoPos) return folhaAmigoPos(ds.amigoPos);
+    if (ds.amigoMapa) { var amp = D.posAmigos[ds.amigoMapa]; fecharFolha(); if (D.aba !== 'mapa') irAba('mapa'); if (amp) (function esp(k) { if (!mundo.map || !mundo.map.isStyleLoaded()) { if (k < 60) setTimeout(function () { esp(k + 1); }, 150); return; } mundo.map.easeTo({ center: [amp.lon, amp.lat], zoom: Math.max(mundo.map.getZoom(), 16), duration: 700 }); })(0); return; }
+    if (ds.grupoTirar !== undefined) { var gt = D.amigos[+ds.grupoTirar]; if (!(gt.nome || gt.tel) || confirm('Tirar ' + (gt.nome || 'este amigo') + ' do grupo?')) { D.amigos.splice(+ds.grupoTirar, 1); gravar(); folhaGrupo(); } return; }
     if (ds.tirarContato !== undefined) { var ac = D.amigos[+ds.tirarContato]; if (confirm('Tirar ' + (ac.nome || 'este amigo') + ' da lista?')) { D.amigos.splice(+ds.tirarContato, 1); gravar(); redesenhar(); } return; }
     if (ds.tirarLista) { if (confirm('Tirar a lista de ' + ds.tirarLista + '?')) { delete D.listas[ds.tirarLista]; gravar(); redesenhar(); } return; }
-    if (ds.tirarAmigo) { delete D.posAmigos[ds.tirarAmigo]; gravar(); return redesenhar(); }
+    if (ds.tirarAmigo) { if (!confirm('Apagar a posição de ' + ds.tirarAmigo + '?')) return; delete D.posAmigos[ds.tirarAmigo]; gravar(); fecharFolha(); return redesenhar(); }
     if (ds.modo) { D.viagem.modo = ds.modo; gravar(); calcViagem(); folhaViagem(); return redesenhar(); }
     if (ds.roleTag) return tirarFoto(ds.roleTag);
     if (ds.foto) return folhaFoto(ds.foto);
@@ -1931,6 +1975,14 @@
       case 'salvar-take': return salvarTake();
       case 'copiar-takes': return copiarTakes();
       case 'mandar-sms': return mandarSMS();
+      case 'mandar-outro': return lerGPSagora(function (g) { var tx = textoPosicao(g); if (navigator.share) navigator.share({ text: tx }).catch(function () {}); else compartilhar(tx, 'Copiado: cole na conversa'); });
+      case 'grupo': return folhaGrupo();
+      case 'grupo-add': D.amigos.push({ nome: '', tel: '' }); gravar(); return folhaGrupo(true);
+      case 'grupo-ok': fecharFolha(); return redesenhar();
+      case 'grupo-agenda': try { navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (l) { (l || []).forEach(function (c) { var nm = (c.name || [])[0] || '', tl = (c.tel || [])[0] || ''; if (nm || tl) D.amigos.push({ nome: nm, tel: tl }); }); D.amigos = D.amigos.filter(function (x) { return x.nome || x.tel; }); gravar(); folhaGrupo(); }).catch(function () {}); } catch (e) {} return;
+      case 'combinado': abrirFolha('<h2>Combinado do grupo</h2><p>O que vocês fazem se alguém se perder?</p><label class="campo"><textarea id="combinado" style="min-height:90px" placeholder="Ex.: todo mundo no ponto de encontro nas horas cheias.">' + esc(D.combinado || '') + '</textarea></label><button class="btn largo" data-acao="grupo-ok">Salvar</button>'); return;
+      case 'marcar-encontro': return folhaMarcarLugar('encontro');
+      case 'marcar-camping': return folhaMarcarLugar('camping');
       case 'enviar-sms': return enviarSMS();
       case 'add-amigo': D.amigos.push({ nome: '', tel: '' }); gravar(); redesenhar(); var novos = document.querySelectorAll('[data-amigo$=":nome"]'); if (novos.length) { novos[novos.length - 1].focus(); novos[novos.length - 1].scrollIntoView({ block: 'center' }); } return;
       case 'colar-pos': return folhaColarPos();
@@ -2135,6 +2187,7 @@
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
   // GPS já permitido: liga sozinho quando o mapa aparece (inclusive quando o app abre direto na aba Mapa)
   document.addEventListener('click', function () { if (D.dirOk && !bus.ouvindo) ligarBussola(true); }, true);
+  window.addEventListener('hashchange', abrirLinkAmigo); setTimeout(abrirLinkAmigo, 300);
   function gpsAoAbrir() { if (D.aba === 'mapa' && D.gpsLigado && navigator.geolocation) ligarGPS(function () { atualizarMapa(); }); }
   try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted' && !D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); }).catch(gpsAoAbrir); else gpsAoAbrir(); } catch (e) { gpsAoAbrir(); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });

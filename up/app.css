@@ -1022,3 +1022,65 @@ html.android body{padding-bottom:calc(124px + var(--seg-b))}
 .tour-pergunta .tour-bt .btn{width:100%;height:50px;min-height:50px;flex:none;font-size:16px}
 .tour-pergunta .tour-pular{font-size:14px;padding:10px}
 html.tema-escuro .tour-balao p{color:#D9D4EE}
+
+/* ===== AMIGOS ===== */
+.av{width:52px;height:52px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px Poppins,sans-serif;color:#fff;position:relative;box-shadow:0 6px 14px rgba(20,17,43,.15);border:3px solid var(--card,#fff)}
+.av .on{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;border:3px solid var(--bg)}
+.av.add{background:var(--card,#fff);color:#7B5CFF;border:2px dashed #C9BDF7;box-shadow:none;font-size:24px;font-weight:600}
+.am-grupo{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:12px -20px 16px;padding:2px 20px 4px}
+.am-grupo::-webkit-scrollbar{display:none}
+.am-gp{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:60px;font:600 11.5px Poppins,sans-serif;color:var(--cinza)}
+.am-gp>span:last-child{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-hero{position:relative;border-radius:28px;padding:18px;color:#fff;overflow:hidden;isolation:isolate;background:#14112B;clip-path:inset(0 round 28px);box-shadow:var(--sombra-forte)}
+.am-hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 20deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);filter:blur(40px);opacity:.75}
+.am-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,17,43,.05),rgba(20,17,43,.5))}
+.am-hero .k{font:700 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.am-hero h2{margin:2px 0;font:800 24px/1.15 Poppins,sans-serif;color:#fff}
+.am-hero p{margin:0 0 12px;font-size:12.5px;line-height:1.4;opacity:.92}
+.am-bts{display:flex;gap:8px}
+.am-bts button{flex:1;height:56px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 14px Poppins,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+.am-bts button.a{background:#fff;color:#14112B;border:0}
+.am-bts button small{font:500 10.5px Poppins,sans-serif;opacity:.7}
+.am-pos{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:10px 12px;box-shadow:var(--sombra);margin-bottom:8px;cursor:pointer}
+.am-pos .av{width:44px;height:44px;font-size:16px;border-width:2px}
+.am-pos .t{flex:1;min-width:0}.am-pos .t b{display:block;font-size:15px}.am-pos .t small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-pos .t small i{width:8px;height:8px;border-radius:50%;flex:none}
+.am-pos.velho{opacity:.6}
+.am-seta{width:46px;height:44px;flex:none;border-radius:14px;background:#F1EEFF;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Poppins,sans-serif;color:#7B5CFF}
+.am-seta b{font-size:17px;line-height:1;display:block;transition:transform .3s}
+.am-ir{height:44px;padding:0 14px;flex:none;border-radius:14px;background:#00B39C;color:#fff;font:700 13px Poppins,sans-serif}
+.am-receber{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px dashed #D9D2F2;border-radius:18px;padding:12px 14px;font-size:13px;color:var(--cinza);margin-top:4px}
+.am-receber span:first-child{font-size:22px}.am-receber b{display:block;color:var(--tinta);font-size:14px}
+.am-sos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.am-sos button{border-radius:20px;padding:14px 4px 12px;text-align:center;font:700 13px Poppins,sans-serif;color:#fff;line-height:1.2}
+.am-sos button i{display:block;font-style:normal;font-size:28px;margin-bottom:6px}
+.am-sos button small{display:block;font:500 10.5px Poppins,sans-serif;opacity:.9;margin-top:3px}
+.am-card{display:block;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sombra);position:relative;color:var(--tinta)}
+.am-comb{margin-top:10px}
+.am-comb .k{display:block;font:700 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7B5CFF}
+.am-comb .v{display:block;margin-top:4px;font:600 15px/1.4 Poppins,sans-serif;padding-right:24px}
+.am-comb i{position:absolute;right:14px;top:12px;font-style:normal;font-size:15px}
+.am-dj{display:flex;align-items:center;gap:10px;padding:6px 0}
+.am-dj img{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none}
+.am-dj .t{flex:1;min-width:0}.am-dj .t b{display:block;font-size:14px}.am-dj .t small{font-size:12px;color:var(--cinza)}
+.am-mini{display:flex;flex:none}.am-mini .av{width:26px;height:26px;font-size:10px;border-width:2px;margin-left:-8px;box-shadow:none}
+.am-p{margin:0;font-size:13.5px;color:var(--cinza)}
+.am-bts2{display:flex;gap:8px;margin-top:10px}.am-bts2 button{flex:1;height:42px;border-radius:12px;background:#F4F2F8;font:700 12.5px Poppins,sans-serif;color:var(--tinta)}
+.am-vazio{text-align:center;padding:4px 10px 0}
+.am-ilu{width:200px;height:130px;margin:24px auto 0;position:relative}
+.am-ilu .av{position:absolute;width:62px;height:62px;font-size:22px}
+.am-ilu .av:nth-child(1){left:6px;top:50px}.am-ilu .av.av-eu{left:63px;top:0;width:74px;height:74px;z-index:2}.am-ilu .av:nth-child(3){left:132px;top:50px}
+.am-vazio h2{font:800 22px Poppins,sans-serif;margin:8px 0 4px}.am-vazio p{font-size:14px;color:var(--cinza);margin:0 0 16px}
+.am-passo{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sombra)}
+.am-passo .n{width:32px;height:32px;border-radius:50%;background:#F1EEFF;color:#7B5CFF;font:800 14px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.am-passo b{font-size:14px;display:block}.am-passo small{font-size:12px;color:var(--cinza)}
+.am-cta{display:block;width:100%;height:56px;border-radius:18px;background:var(--arco);color:#fff;font:800 16px Poppins,sans-serif;margin-top:14px;box-shadow:0 10px 24px rgba(193,60,255,.3)}
+.lista-amigos .amigo-linha{display:flex;align-items:center;gap:10px}
+.lista-amigos .amigo-linha .av{width:40px;height:40px;font-size:14px;border-width:2px;box-shadow:none}
+.lista-amigos .amigo-linha .duas{flex:1;min-width:0}
+button.amigo-pin{border:0;font-family:inherit;cursor:pointer}
+html.tema-escuro .am-seta,html.tema-escuro .am-passo .n{background:#2A2350;color:#B9A8FF}
+html.tema-escuro .am-bts2 button{background:#262046}
+html.tema-escuro .am-receber{border-color:#3A3266}
+@media (min-width:1000px) and (min-height:560px){.am-sos button{padding:18px 6px 16px}}
+button.amigo-pin{pointer-events:auto;background:none;padding:0}

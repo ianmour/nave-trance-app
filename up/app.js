@@ -398,10 +398,15 @@
   }
   function centrarMundo(x, y, zoom) { if (!mundo.map) return; var o = { center: LL(x, y), duration: 600 }; if (zoom) o.zoom = zoom; mundo.map.easeTo(o); }
   function verRota(qual) {
-    var l = U.comoChegar.linhas, pts = [].concat(qual ? l[qual] : [].concat(l.norte, l.sul)), b = new maplibregl.LngLatBounds(pts[0], pts[0]);
-    pts.forEach(function (p) { b.extend(p); }); if (qual === 'atalho') b.extend(LL(50, 50));
+    var l = U.comoChegar.linhas, pts = [].concat(qual ? l[qual] : [].concat(l.norte, l.sul));
+    if (qual === 'atalho') pts.push(LL(50, 50));
     fecharFolha(); if (D.aba !== 'mapa') irAba('mapa');
-    setTimeout(function () { var v = $('#visor'); if (v) v.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (mundo.map) mundo.map.fitBounds(b, { padding: 40, duration: 900, bearing: 0 }); }, 60);
+    // o mapa pode ainda estar carregando (primeira vez que abre): espera ele ficar pronto
+    var tentativas = 0; (function enquadrar() {
+      if (!window.maplibregl || !mundo.map || !mundo.map.isStyleLoaded()) { if (++tentativas < 60) setTimeout(enquadrar, 150); return; }
+      var b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(function (p) { b.extend(p); });
+      var v = $('#visor'); if (v) v.scrollIntoView({ block: 'center', behavior: 'smooth' }); mundo.map.fitBounds(b, { padding: 40, duration: 900, bearing: 0, pitch: 0 });
+    })();
   }
   function folhaComoChegar() {
     var c = U.comoChegar, h = '<h2>' + esc(c.titulo) + '</h2>';
@@ -1403,7 +1408,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { contar('abas', a); if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); }
+  function irAba(a) { contar('abas', a); if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
@@ -1514,7 +1519,7 @@
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
-      case 'tela-cheia': mapaCheio = !mapaCheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
+      case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
       case 'cancelar': modo = null; return redesenhar();
       case 'foto-mapa': return $('#foto-mapa').click();
       case 'exportar': return exportar();
@@ -1614,6 +1619,46 @@
     ob.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
   setTimeout(function () { depoisDeEntrar(function () { if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, document.body.dataset.entrouAgora ? 300 : 1100); else if (avisosNovos().length) mostrarAvisos(); } }); }, 400);
+  /* ---------- botão VOLTAR do Android (e voltar do navegador) ----------
+     Cada tela aberta (aba, janela de baixo, página, mapa em tela cheia) vira um passo no histórico.
+     Voltar fecha o que está por cima ou volta para a tela anterior, em vez de sair do app. */
+  var hist = { restaurando: false, ignorarPop: 0, t: null };
+  function retrato() {
+    var f = $('#folha'), pg = $('#pagina'), pagAberta = pg && !pg.hidden;
+    return { festoff: 1, aba: D.aba || 'inicio', folha: f && !f.hidden ? f.innerHTML : null,
+      pag: pagAberta ? (D.paginaPalco && pg.querySelector('.capa') ? { palco: D.paginaPalco } : { outro: 1 }) : null, cheio: !!mapaCheio };
+  }
+  function camadas(r) { return (r.folha ? 1 : 0) + (r.pag ? 1 : 0) + (r.cheio ? 1 : 0); }
+  function sincronizarHistorico() {
+    if (!hist || hist.restaurando || !window.history || !history.pushState) return;
+    clearTimeout(hist.t); hist.t = setTimeout(function () {
+      if (hist.restaurando) return;
+      var agora = retrato(), antes = history.state && history.state.festoff ? history.state : null;
+      if (!antes) return history.replaceState(agora, '');
+      if (agora.aba !== antes.aba || camadas(agora) > camadas(antes) || (camadas(agora) === camadas(antes) && ((agora.folha && antes.folha && agora.folha !== antes.folha) || (agora.pag && antes.pag && JSON.stringify(agora.pag) !== JSON.stringify(antes.pag))))) return history.pushState(agora, '');
+      if (camadas(agora) < camadas(antes)) { hist.ignorarPop++; history.back(); return; } // fechou pelo botão do app: tira o passo do histórico
+      history.replaceState(agora, '');
+    }, 30);
+  }
+  function restaurar(r) {
+    hist.restaurando = true;
+    try {
+      r = r && r.festoff ? r : { aba: 'inicio' };
+      if (r.aba !== D.aba) irAba(r.aba);
+      if (!!r.cheio !== !!mapaCheio) { mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
+      var pg = $('#pagina');
+      if (r.pag && r.pag.palco) { if (pg.className.indexOf('tela-') >= 0) fecharEspecial(); abrirPalco(r.pag.palco); }
+      else if (!r.pag && pg && !pg.hidden) { fecharEspecial(); fecharPagina(); }
+      if (r.folha) { var f = $('#folha'); f.innerHTML = r.folha; f.hidden = false; $('#fundo-folha').hidden = false; } else fecharFolha();
+    } finally { setTimeout(function () { hist.restaurando = false; }, 60); }
+  }
+  window.addEventListener('popstate', function (e) {
+    if (hist.ignorarPop > 0) { hist.ignorarPop--; return; }
+    restaurar(e.state);
+  });
+  if (window.MutationObserver) { var obs = new MutationObserver(sincronizarHistorico); ['folha', 'pagina'].forEach(function (id) { var el = $('#' + id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] }); }); }
+  try { history.replaceState(retrato(), ''); } catch (e) {}
+
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
   contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); enviarFotosLogo(); }); setTimeout(enviarFotos, 8000);
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);

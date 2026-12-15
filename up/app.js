@@ -962,7 +962,7 @@
   var tour = { i: 0, t: null };
   var TEMPO_TOUR = 6000;
   function abrirTour() {
-    fecharEspecial(); fecharFolha(); tour.i = 0;
+    fecharEspecial(); fecharFolha(); tour.i = 0; tour.hist = [];
     var el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
     el.hidden = false; passoTour();
   }
@@ -971,14 +971,14 @@
     // festival que não tem essa aba/parte: pula o passo (o tour serve pra qualquer festival)
     if (p.alvo && p.aba && !document.querySelector('.abas [data-aba="' + p.aba + '"]') && /abas/.test(p.alvo)) { tour.i++; return passoTour(); }
     if (p.aba && D.aba !== p.aba) { D.aba = p.aba; modo = null; redesenhar(); window.scrollTo(0, 0); }
-    if (tour.i > 0) som('passo');
+    if (tour.i > 0) som('passo'); tour.hist = tour.hist || []; if (tour.hist[tour.hist.length - 1] !== tour.i) tour.hist.push(tour.i); tour.voltando = false;
     var alvo = p.alvo ? document.querySelector(p.alvo) : null, r = alvo ? alvo.getBoundingClientRect() : null, m = 8;
     if (p.alvo && !alvo) { tour.i++; return passoTour(); }
     var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
     var embaixo = r && r.top < innerHeight / 2, pos = !r ? 'top:50%;transform:translateY(-50%)' : embaixo ? 'top:' + (r.bottom + m + 14) + 'px' : 'bottom:' + (innerHeight - r.top + m + 14) + 'px';
     el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-pontos">' + TOUR.map(function (x, k) { return '<i' + (k === tour.i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
       '<small>' + (tour.i + 1) + ' de ' + TOUR.length + '</small><b>' + p.t + '</b><p>' + p.x + '</p>' +
-      '<div class="tour-bt">' + (p.fim ? '<button class="btn largo" data-tour="fim">Começar</button>' : '<button class="tour-pular" data-tour="pular">Pular</button><button class="btn" data-tour="prox">Próximo</button>') + '</div></div>';
+      '<div class="tour-bt">' + (p.fim ? '<button class="tour-pular" data-tour="voltar">Voltar</button><button class="btn largo" data-tour="fim">Começar</button>' : (tour.i > 0 ? '<button class="tour-pular" data-tour="voltar">Voltar</button>' : '') + '<button class="tour-pular" data-tour="pular">Pular</button><button class="btn" data-tour="prox">Próximo</button>') + '</div></div>';
     // sem tempo: a pessoa passa no tempo dela (Próximo) ou pula
   }
   function fimTour() { clearTimeout(tour.t); var el = $('#tour'); if (el) { el.hidden = true; el.innerHTML = ''; } D.tourVisto = true; D.aba = 'inicio'; gravar(); redesenhar(); window.scrollTo(0, 0); }
@@ -987,7 +987,8 @@
     var b = ev.target.closest('[data-tour]'), a = b && b.dataset.tour;
     if (a === 'fim') som('fim');
     if (a === 'pular' || a === 'fim') return fimTour();
-    tour.i++; passoTour(); // tocar em qualquer lugar (ou em "Próximo") avança
+    if (a === 'voltar') { tour.hist = tour.hist || []; tour.hist.pop(); var ant = tour.hist.pop(); if (ant !== undefined) { tour.i = ant; tour.voltando = true; passoTour(); } return; }
+    if (a === 'prox') { tour.i++; passoTour(); } // só o botão Próximo avança (toque sem querer não pula o passo)
   }, true);
   window.addEventListener('resize', function () { var el = $('#tour'); if (el && !el.hidden) passoTour(); });
 

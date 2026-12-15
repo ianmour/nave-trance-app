@@ -614,33 +614,21 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
   body.mapa-cheio .abas{display:none}
 }
 
-/* banner da lateral (notebook) */
+/* banner da lateral (notebook): fino e discreto, só no espaço que já sobra à direita */
 #lateral{display:none}
-@media (min-width:1280px) and (min-height:560px){
-  #lateral{display:flex;flex-direction:column;gap:14px;position:fixed;right:24px;top:20px;bottom:20px;width:300px;overflow:auto;z-index:20;scrollbar-width:none}
+@media (min-width:1400px) and (min-height:560px){
+  #lateral{display:flex;flex-direction:column;gap:10px;position:fixed;right:24px;top:32px;width:196px;z-index:20}
   body[data-aba="mapa"] #lateral,body.mapa-cheio #lateral{display:none}
-  body:not([data-aba="mapa"]) main{margin-left:calc(var(--lado) + 40px);margin-right:348px;max-width:900px}
-  @media (min-width:1600px){ body:not([data-aba="mapa"]) main{margin-left:calc(var(--lado) + 40px + (100vw - var(--lado) - 40px - 348px - 900px) / 2)} }
-  .lat-card{background:var(--card,#fff);border-radius:28px;overflow:hidden;box-shadow:var(--sombra);flex:none}
-  .lat-topo{position:relative;padding:22px 22px 20px;color:#fff;background:#14112B;overflow:hidden;isolation:isolate}
-  .lat-topo:before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);filter:blur(36px);opacity:.85}
-  .lat-topo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(20,17,43,.25));backdrop-filter:blur(6px)}
-  .lat-rot{display:inline-block;font:700 11px Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.85);color:#14112B;padding:5px 10px;border-radius:99px}
-  .lat-topo h3{margin:14px 0 6px;font:800 26px/1.12 Poppins,sans-serif;text-shadow:0 2px 12px rgba(20,17,43,.25)}
-  .lat-topo p{margin:0;font-size:13.5px;line-height:1.45;opacity:.95}
-  .lat-corpo{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
-  .lat-corpo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-  .lat-corpo li{display:flex;align-items:center;gap:12px;font:600 13.5px Poppins,sans-serif;color:var(--tinta)}
-  .lat-corpo li img{width:36px;height:36px;flex:none}
-  .lat-corpo .btn{height:48px;min-height:48px;flex:none;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:4px}
-  .lat-corpo small{text-align:center;color:#6E6892;font-size:12px;margin-top:-4px}
-  .lat-corpo p{margin:0;color:var(--tinta);font-size:14px;line-height:1.45}
-  .lat-patro .lat-topo:before{background:radial-gradient(circle at 30% 30%,var(--cor),#14112B 75%);opacity:1}
-  .lat-logo{width:84px;height:84px;margin-top:14px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cor);font:800 36px Poppins,sans-serif}
+  .lat-card{background:var(--card,#fff);border-radius:18px;padding:14px 14px 12px;box-shadow:0 1px 0 rgba(20,17,43,.04),0 6px 18px rgba(20,17,43,.05);position:relative;overflow:hidden}
+  .lat-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
+  .lat-rot{display:block;font:600 10px Poppins,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9A95B5}
+  .lat-card h3{margin:4px 0 4px;font:700 14px/1.25 Poppins,sans-serif;color:var(--tinta)}
+  .lat-card p{margin:0;font-size:11.5px;line-height:1.4;color:#6E6892}
+  .lat-link{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font:600 12px Poppins,sans-serif;color:#FF5E3A;text-decoration:none;background:none;padding:0}
+  .lat-link:hover{text-decoration:underline}
+  .lat-logo{width:36px;height:36px;border-radius:10px;background:#F4F3FA;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cor);font:800 16px Poppins,sans-serif;margin:8px 0 6px}
   .lat-logo img{width:100%;height:100%;object-fit:contain}
-  .lat-qr{display:flex;gap:14px;align-items:center;padding:16px}
-  .lat-qr img{width:104px;height:104px;flex:none;border-radius:12px}
-  .lat-qr b{display:block;font:800 15px Poppins,sans-serif;color:var(--tinta)}
-  .lat-qr span{display:block;font-size:12px;line-height:1.4;color:#6E6892;margin-top:3px}
-  .lat-qr em{display:block;font-style:normal;font:700 12px Poppins,sans-serif;color:#C13CFF;margin-top:6px}
+  .lat-qr{text-align:center}
+  .lat-qr img{width:112px;height:112px;display:block;margin:2px auto 6px}
+  .lat-qr span{display:block;font-size:11px;color:#6E6892;line-height:1.35}
 }

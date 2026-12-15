@@ -1767,6 +1767,26 @@
   function soltarTeclado() { var a = document.activeElement; if (a && a !== document.body && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) a.blur(); }
   // depois que o teclado fecha, o iPhone às vezes não devolve o tamanho da tela: a barra de baixo fica no meio.
   // 1) dá uma mexidinha na rolagem para ele recalcular; 2) a barra se posiciona pela parte visível da tela.
+  // iPhone: o "elástico" no começo/fim da página levava a barra de baixo junto. Quando a página já está no fim
+  // (ou no começo) e a pessoa continua arrastando, segura o movimento. Mapa, carrosséis e janelas rolam normal.
+  if (ehIOS) (function () {
+    var t0 = null;
+    document.addEventListener('touchstart', function (e) { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!t0 || e.touches.length !== 1 || !e.cancelable) return;
+      var dy = e.touches[0].clientY - t0.y, dx = e.touches[0].clientX - t0.x;
+      if (Math.abs(dx) > Math.abs(dy) || e.target.closest('#visor,.mapa-caixa,input,textarea')) return;
+      for (var el = e.target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        var oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          if ((dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) || (dy > 0 && el.scrollTop > 0)) return; // essa parte ainda rola
+          e.preventDefault(); return;
+        }
+      }
+      var se = document.scrollingElement || document.documentElement, max = se.scrollHeight - window.innerHeight;
+      if ((dy < 0 && se.scrollTop >= max - 1) || (dy > 0 && se.scrollTop <= 0)) e.preventDefault();
+    }, { passive: false });
+  })();
   function cutucarTela() { var y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); acertarBarra(); }
   function acertarBarra() {
     var ab = document.querySelector('.abas'); if (!ab || !window.visualViewport) return;

@@ -617,7 +617,12 @@
     // pôr e nascer do sol ficam só no início (não repetem aqui)
     viagemLista().forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
     ev.sort(function (a, b) { return a.t - b.t; });
-    if (!ev.some(function (e) { return !e.sol; })) h += '<div class="vazio" style="margin-bottom:12px"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';
+    if (!ev.some(function (e) { return !e.sol; })) {
+      var saiuHorario = todosDJs().some(function (d) { return d.comeco; });
+      h += '<div class="vazio" style="margin-bottom:12px">' + (saiuHorario
+        ? '<b>Nenhum DJ seu neste dia</b>Tem som 24 horas nos ' + U.palcos.length + ' palcos: abra um palco e marque os seus.'
+        : '<b>Horários ainda não saíram</b>Quando a programação sair, os seus DJs aparecem aqui, na ordem.') + '</div>';
+    }
     {
       h += '<div class="tempo">'; var ult = null;
       ev.forEach(function (e) {

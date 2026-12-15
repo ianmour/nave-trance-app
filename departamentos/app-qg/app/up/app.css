@@ -684,3 +684,7 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .visor.cheio .maplibregl-ctrl-bottom-right{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
 .visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
 .tour-pontos{display:flex;gap:5px;margin:0 0 8px}.tour-pontos i{width:6px;height:6px;border-radius:99px;background:#E1DEEC;transition:.2s}.tour-pontos i.on{width:18px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
+/* Android: margem de segurança nas abas e no topo, mesmo se o celular não informar o tamanho das barras */
+:root{color-scheme:only light}
+html.android .abas{bottom:calc(14px + var(--seg-b))}
+html.android body{padding-bottom:calc(104px + var(--seg-b))}

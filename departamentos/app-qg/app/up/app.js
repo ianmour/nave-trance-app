@@ -1098,7 +1098,7 @@
       .concat(D.ajustes.map(function (x) { return { t: x.t, h: '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">' + (x.abs != null ? 'Saldo conferido' : 'Correção do saldo') + '</div><div class="info">' + diaCurto(isoDia(new Date(x.t))) + ' · ' + hhmm(new Date(x.t)) + (x.abs != null ? ' · conta a partir daqui' : '') + '</div></div><b>' + (x.abs != null ? reais(x.abs) : (x.v >= 0 ? '+' : '−') + reais(Math.abs(x.v))) + '</b><button class="apagar" data-tirar-ajuste="' + x.id + '" aria-label="Apagar">✕</button></div>' }; }))
       .sort(function (a, b) { return b.t - a.t; });
     if (hist.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas e saldo conferido</h2></div><div class="lista">' + hist.map(function (x) { return x.h; }).join('') + '</div>';
-    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois, a cada compra, toque no tipo e no valor. Na 1ª carga o festival cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
+    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois, a cada compra, toque no tipo e no valor. Na 1ª carga o festival pode cobrar uma taxa de ativação: anote só o que ficou na pulseira.</p>';
     return h;
   };
   // RESUMO: por dia (gráfico), pra onde foi o dinheiro e limite do dia
@@ -1201,8 +1201,8 @@
     setTimeout(function () { var el = $('#valor-saldo'); if (el) el.focus(); }, 250);
   }
   /* conta da pulseira. "Meu saldo é…" vira um ponto de partida: saldo = valor conferido + cargas depois − gastos depois.
-     A taxa de ativação fica guardada em cada carga (a pessoa escolhe se desconta). */
-  function taxaDe(c) { if (c.taxa != null) return c.taxa; var p = D.cargas.slice().sort(function (a, b) { return a.t - b.t; })[0]; return p && p.id === c.id ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0; }
+     O app não desconta taxa nenhuma: o valor digitado é o que entrou na pulseira. */
+  function taxaDe() { return 0; } // o app não desconta taxa: o valor digitado é o que entrou na pulseira
   function contaPulseira() {
     var marco = null; D.ajustes.forEach(function (a) { if (a.abs != null && (!marco || a.t >= marco.t)) marco = a; });
     var depois = function (x) { return !marco || x.t > marco.t; }, cs = D.cargas.filter(depois), gs = D.gastos.filter(depois);
@@ -1213,9 +1213,8 @@
   }
   function saldoAtual() { return contaPulseira().saldo; }
   function folhaCarga() {
-    var tx = U.taxaCashless == null ? 10 : U.taxaCashless, primeira = !D.cargas.length && !D.ajustes.length;
-    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto você colocou de crédito?</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label>' +
-      (tx ? '<label class="taxa-op"><input type="checkbox" id="taxa-carga"' + (primeira ? ' checked' : '') + '><span><b>Descontar taxa de ativação (' + reais(tx) + ')</b><small>O festival cobra na 1ª carga. Desmarque se não te cobraram.</small></span></label>' : '') +
+    abrirFolha('<h2>Carreguei a pulseira</h2><p>Quanto entrou de crédito na pulseira?</p><label class="campo"><input type="text" inputmode="decimal" id="valor-carga" placeholder="Ex.: 150,00"></label>' +
+      '<p class="g-sub" style="margin:-4px 0 12px">Aviso: na 1ª carga o festival pode cobrar uma taxa de ativação. Digite o valor que ficou na pulseira, sem a taxa.</p>' +
       '<button class="btn largo" data-acao="salvar-carga">Salvar</button>');
     setTimeout(function () { var el = $('#valor-carga'); if (el) el.focus(); }, 250);
   }
@@ -1737,7 +1736,7 @@
       case 'carga': return folhaCarga();
       case 'meu-saldo': return folhaSaldo();
       case 'salvar-saldo': var txs = $('#valor-saldo').value; if (!txs.trim()) return aviso('Digite o valor'); var vs = numero(txs); D.ajustes.push({ id: novoId(), abs: vs, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Saldo conferido: ' + reais(vs));
-      case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); var cbx = $('#taxa-carga'), txc = cbx && cbx.checked ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0; D.cargas.push({ id: novoId(), v: vc, taxa: txc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga de ' + reais(vc) + ' anotada' + (txc ? ' (taxa ' + reais(txc) + ')' : ''));
+      case 'salvar-carga': var vc = numero($('#valor-carga').value); if (!vc) return aviso('Digite o valor'); D.cargas.push({ id: novoId(), v: vc, t: Date.now() }); gravar(); fecharFolha(); redesenhar(); return aviso('Carga de ' + reais(vc) + ' anotada');
       case 'marcar-take': return folhaTake();
       case 'role-foto': return tirarFoto('');
       case 'role-insta': return window.open('https://instagram.com/festoff.app', '_blank');

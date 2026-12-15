@@ -164,6 +164,8 @@
     ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>',
     imagem: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8.5"/>',
     seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    expandir: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    caminho: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
     amigos: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.8 4.5 4.4"/>',
     dinheiro: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
     sms: '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 11.5h.01M12 11.5h.01M16.5 11.5h.01" stroke-width="3"/>',
@@ -270,6 +272,7 @@
   }
 
   /* ---------- mapa infinito: mapa do mundo guardado no celular (MapLibre + OpenStreetMap) com a foto aérea do festival por cima ---------- */
+  var mapaCheio = false;
   var mundo = { map: null, el: null, mk: [], noite: null, carregando: false, falhou: false };
   function temMundo() { return !!(U.mundo && transf() && !mundo.falhou); }
   function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO && !!window.Mapa3D; }
@@ -481,7 +484,8 @@
     var sel = palco(D.sel), h = '<div class="mapa-tela">';
     h += '<div class="topo"><div><h1 class="ola" style="font-size:26px">Mapa do festival</h1><p class="sub" style="margin:0" id="rota-txt">' + textoRota() + '</p></div>' +
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
-    if (temMundo()) h += '<div class="visor mundo' + (ehNoite() ? ' noite' : '') + '" id="visor"><div id="mundo-vaga"><p class="carregando-mapa">Abrindo o mapa…</p></div><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-norte="1" aria-label="Apontar para o norte" id="btn-norte">⬆</button><button data-noite="1" aria-label="Modo noite">' + (ehNoite() ? '☀︎' : '☾') + '</button></div></div>';
+    if (temMundo()) h += '<div class="visor mundo' + (ehNoite() ? ' noite' : '') + (mapaCheio ? ' cheio' : '') + '" id="visor"><div id="mundo-vaga"><p class="carregando-mapa">Abrindo o mapa…</p></div>' +
+      '<button class="btn-cheio" data-acao="tela-cheia" aria-label="' + (mapaCheio ? 'Sair da tela cheia' : 'Mapa em tela cheia') + '">' + (mapaCheio ? '✕' : '⤢') + '</button><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-norte="1" aria-label="Apontar para o norte" id="btn-norte">⬆</button><button data-noite="1" aria-label="Modo noite">' + (ehNoite() ? '☀︎' : '☾') + '</button></div></div>';
     else h += '<div class="visor" id="visor"><div id="caixa-mapa">' + htmlMapa() + '</div><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-girar="1" aria-label="Girar">⟳</button><button data-norte="1" aria-label="Endireitar" id="btn-norte">⬆</button></div></div>';
     if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
     h += '<div class="cartoes" id="cartoes">' + (campingPos() ? [CAMPING] : []).concat(U.palcos).map(function (p) { p = palco(p.id);
@@ -489,8 +493,15 @@
       return '<div class="c-palco' + (p.id === D.sel ? ' sel' : '') + '" data-cartao="' + p.id + '"><img src="' + p.foto + '" alt=""><div class="txt"><b>' + esc(p.nome) + '</b><span>' + (p.confirmar && !D.pos[p.id] ? '<span style="color:var(--amarelo)">local a confirmar</span> · ' : '') + esc(p.estilo) + (m ? ' · ' + m + ' DJ(s) seus' : '') + '</span>' +
         (p.id === 'camping' ? '<button class="btn" data-aba-ir="amigos">Amigos e camping</button>' : '<button class="btn" data-palco="' + p.id + '">Ver DJs do palco</button>') + '</div></div>';
     }).join('') + '</div>';
-    h += '<div class="ferramentas"><button data-acao="marcar">' + ic('pin') + 'Marcar ponto</button><button data-acao="seguir"' + (D.seguir ? ' class="on"' : '') + '>' + ic('seta') + (D.seguir ? 'Seguindo você' : 'Seguir') + '</button><button data-acao="calibrar">' + ic('gps') + (mapaPadrao() ? 'Acertar GPS' + (D.ajusteGPS ? ' ✓' : '') : 'Encaixar GPS' + (transf() ? ' ✓' : '')) + '</button>' +
-      (U.comoChegar ? '<button data-acao="como-chegar">' + ic('seta') + 'Como chegar</button>' : '') + '<button data-acao="ajuda-gps">' + ic('ajuda') + 'Como funciona</button><label style="cursor:pointer" class="ferr-label"><button type="button" data-acao="foto-mapa">' + ic('imagem') + 'Trocar mapa</button></label></div>';
+    // marcar pontos: direto, sem menu
+    h += '<div class="marcar-bloco"><div class="marcar-tit">Marcar no mapa</div><div class="marcar-op">' +
+      [['encontro', '📍', 'Encontro'], ['barraca', '⛺', 'Camping'], ['outro', '⭐', 'Outro lugar']].map(function (t) { return '<button data-tipo="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('') + '</div>' +
+      (D.pinos.length ? '<p class="marcar-dica">Para apagar um ponto seu, toque nele no mapa.</p>' : '<p class="marcar-dica">Toque numa opção e depois no lugar, no mapa.</p>') + '</div>';
+    // ferramentas: todas do mesmo tamanho
+    var ferr = [['tela-cheia', 'expandir', 'Tela cheia'], ['seguir', 'seta', D.seguir ? 'Seguindo' : 'Seguir'], ['calibrar', 'gps', mapaPadrao() ? 'Acertar GPS' + (D.ajusteGPS ? ' ✓' : '') : 'Encaixar GPS' + (transf() ? ' ✓' : '')]];
+    if (U.comoChegar) ferr.push(['como-chegar', 'caminho', 'Como chegar']);
+    ferr.push(['ajuda-gps', 'ajuda', 'Como funciona'], ['foto-mapa', 'imagem', 'Trocar mapa'], ['mover-palco', 'pin', 'Mover palco']);
+    h += '<div class="ferr-grade">' + ferr.map(function (f) { return '<button type="button" data-acao="' + f[0] + '"' + (f[0] === 'seguir' && D.seguir ? ' class="on"' : '') + '>' + ic(f[1]) + '<span>' + f[2] + '</span></button>'; }).join('') + '</div>';
     h += '<input type="file" accept="image/*" id="foto-mapa" hidden>';
     h += '<label class="campo" style="margin-top:8px"><span style="color:#AFC0E8">COMBINADO COM OS AMIGOS SE ALGUÉM SE PERDER</span><textarea id="combinado" style="min-height:80px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff" placeholder="Ex.: encontro no ponto vermelho nas horas cheias.">' + esc(D.combinado) + '</textarea></label>';
     return h + '</div>';
@@ -1258,6 +1269,9 @@
       }).join('') + '</div><p class="dica">' + (mapaPadrao() ? 'O encaixe foi feito comparando a foto aérea com uma foto de satélite: erro estimado de 20 a 40 m, além do erro do próprio GPS (10 a 20 m). Fora da área do mapa, o app mostra a distância até a UP. Quando sair o mapa oficial da 19, o Claude encaixa de novo.' : 'Precisão: uns 10 a 20 metros. Para refazer, toque em Encaixar GPS de novo.') + '</p>' +
       (D.calib.length || D.ajusteGPS ? '<button class="btn contorno largo" data-acao="zerar-gps">Desfazer meu acerto</button>' : ''));
   }
+  function folhaMoverPalco() {
+    abrirFolha('<h2>Mover um palco</h2><p class="cinza" style="font-size:13px;margin-top:-4px">Escolha o palco e toque no mapa onde ele fica de verdade.</p><div class="lista">' + U.palcos.map(function (p) { return '<button class="item" data-mover="' + p.id + '"><span class="corpo"><span class="nome"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:' + p.cor + '"></i>' + esc(p.nome) + '</span></span><span style="width:20px;color:var(--cinza)">' + ic('seta') + '</span></button>'; }).join('') + '</div>');
+  }
   function folhaMarcar() {
     var tipos = [['encontro', 'Ponto de encontro'], ['barraca', 'Nosso camping'], ['outro', 'Outro (banheiro, comida…)'], ['posicao', 'Mudar posição do palco ' + palco(D.sel).nome]];
     abrirFolha('<h2>Marcar no mapa</h2><div class="lista">' + tipos.map(function (t) { return '<button class="item" data-tipo="' + t[0] + '"><span class="corpo"><span class="nome">' + t[1] + '</span></span>' + '<span style="width:20px;color:var(--cinza)">' + ic('seta') + '</span></button>'; }).join('') + '</div>' +
@@ -1420,6 +1434,7 @@
     if (ds.fotoTag) { var ft = ds.fotoTag.split(':'), rf = D.role.filter(function (x) { return x.id === ft[0]; })[0]; if (rf) { rf.tag = rf.tag === ft[1] ? '' : ft[1]; gravar(); folhaFoto(rf.id); redesenhar(); } return; }
     if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role.forEach(function (x) { if (x.id === ds.apagarFoto && x.env === true) { D.fotoApagarPend = (D.fotoApagarPend || []).concat(x.id); setTimeout(enviarFotos, 500); } }); D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharEspecial(); redesenhar(); } return; }
     if (ds.verFoto) { var rv = D.role.filter(function (x) { return x.id === ds.verFoto; })[0]; fecharEspecial(); irAba('mapa'); if (rv && rv.lat) setTimeout(function () { if (mundo.map) mundo.map.easeTo({ center: [rv.lon, rv.lat], zoom: 17, duration: 700 }); var vz = $('#visor'); if (vz) vz.scrollIntoView({ block: 'center' }); }, 700); return; }
+    if (ds.mover) { D.sel = ds.mover; gravar(); fecharFolha(); modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(ds.mover).nome) + '</b>' }; redesenhar(); return; }
     if (ds.tipo) {
       fecharFolha();
       if (ds.tipo === 'posicao') modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(D.sel).nome) + '</b>' };
@@ -1481,6 +1496,8 @@
       case 'ajuda-gps': return folhaAjudaGPS();
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'marcar': return folhaMarcar();
+      case 'mover-palco': return folhaMoverPalco();
+      case 'tela-cheia': mapaCheio = !mapaCheio; document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
       case 'cancelar': modo = null; return redesenhar();
       case 'foto-mapa': return $('#foto-mapa').click();
       case 'exportar': return exportar();

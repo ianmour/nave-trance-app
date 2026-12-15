@@ -555,3 +555,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .role-envio u{color:var(--tinta,#14112B);font-weight:700;text-decoration:none;flex:none}
 .visor.mundo:not(.z-longe) .mk.longe-so{display:none}
 .dist-festa{display:inline-block;font:800 12.5px Poppins,sans-serif;color:#14112B;background:#fff;padding:5px 12px;border-radius:99px;box-shadow:0 8px 18px rgba(20,17,43,.25);white-space:nowrap}
+/* mapa: marcar pontos e ferramentas organizados */
+.marcar-bloco{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;margin:10px 0 12px}
+.marcar-tit{font-weight:700;font-size:15px;color:#fff;margin-bottom:10px}
+.marcar-op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.marcar-op button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:74px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font:600 12.5px Poppins,sans-serif}
+.marcar-op button span{font-size:24px;line-height:1}
+.marcar-op button:active{transform:scale(.97)}
+.marcar-dica{margin:10px 2px 0;font-size:12px;color:#AFC0E8}
+.ferr-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.ferr-grade button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 4px 8px;min-height:68px;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:500 11px/1.2 Poppins,sans-serif;text-align:center}
+.ferr-grade button svg{width:22px;height:22px;flex:none;display:block}
+.ferr-grade button.on{background:var(--azul)}
+/* mapa em tela cheia */
+.btn-cheio{position:absolute;left:10px;top:10px;z-index:5;width:40px;height:40px;border-radius:12px;background:rgba(20,17,43,.75);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.visor.cheio{position:fixed!important;inset:0!important;z-index:60;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;border-radius:0!important}
+.visor.cheio .btn-cheio{top:calc(12px + env(safe-area-inset-top));left:12px}
+.visor.cheio .zoom{top:calc(12px + env(safe-area-inset-top))}
+body.mapa-cheio .abas{display:none}
+body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;top:calc(12px + env(safe-area-inset-top));background:rgba(20,17,43,.88);border-radius:14px;padding:10px 12px;margin:0}

@@ -101,7 +101,7 @@
   // Linha tracejada de quem está longe até o festival
   function viagem(map, de, ate) {
     var s = map.getSource('viagem'); if (!s) return;
-    if (!de) return s.setData(fc([]));
+    if (!de) { s.setData(fc([])); return null; }
     var l = []; for (var k = 0; k <= 64; k++) l.push([de[0] + (ate[0] - de[0]) * k / 64, de[1] + (ate[1] - de[1]) * k / 64]);
     s.setData(fc([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } }])); return l[32];
   }

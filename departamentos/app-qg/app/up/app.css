@@ -691,7 +691,7 @@ html.android body{padding-bottom:calc(104px + var(--seg-b))}
 
 /* ================= MODO NOTURNO (escolhido pela pessoa ou seguindo o celular) ================= */
 html.tema-escuro{color-scheme:dark;
-  --bg:#0E0B1C; --card:#1A1630; --tinta:#F1EEFA; --tinta-2:#D6D0F0; --cinza:#9C96BD; --linha:#2C2650;
+  --bg:#0E0B1C; --card:#1A1630; --tinta:#F1EEFA; --tinta-2:#D6D0F0; --cinza:#B3ADD3; --linha:#2C2650;
   --sombra:0 10px 30px rgba(0,0,0,.35); --sombra-forte:0 18px 40px rgba(0,0,0,.5)}
 /* coisas que usavam a "tinta" escura como fundo continuam escuras (um tom acima do fundo) */
 html.tema-escuro .escuro{background:#201A3D}
@@ -903,3 +903,8 @@ html.tema-escuro .tec-visor b.vazio{color:#4A4270}
 .taxa-op input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#7B5CFF}
 .taxa-op b{display:block;font-size:14px}.taxa-op small{display:block;font-size:12.5px;color:var(--cinza);line-height:1.35;margin-top:2px}
 html.tema-escuro .taxa-op{background:#262046}
+
+/* noturno: textos que tinham cor escura fixa ficam claros e fáceis de ler */
+html.tema-escuro details.guia ul{color:#E9E5F7}
+html.tema-escuro .pagina p.sobre,html.tema-escuro .folha p,html.tema-escuro .caminho .km,html.tema-escuro .tour-balao p,html.tema-escuro .slide-ic .txt span{color:#D9D4EE}
+html.tema-escuro .cartao-push small,html.tema-escuro .role-insta small,html.tema-escuro .role-envio,html.tema-escuro .lat-corpo small,html.tema-escuro .lat-qr span,html.tema-escuro .hub-lado-qr span{color:#C3BDE0}

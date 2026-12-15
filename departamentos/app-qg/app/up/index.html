@@ -22,7 +22,7 @@ if (/Android/i.test(navigator.userAgent)) { document.documentElement.classList.a
   })();
 }
 /* modo noturno próprio do app: automático (segue o celular), claro ou escuro — aplicado antes de desenhar, sem piscar */
-(function () { var t = 'auto'; try { t = localStorage.getItem('festoff-tema') || 'auto'; } catch (e) {}
+(function () { var t = 'claro'; try { t = localStorage.getItem('festoff-tema') || 'claro'; } catch (e) {}
   var esc = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   if (esc) document.documentElement.classList.add('tema-escuro'); })();</script>
 <title>FestOff</title>

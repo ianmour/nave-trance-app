@@ -674,14 +674,30 @@
     img.src = url;
   }
   // envio das fotos pro FestOff: só com autorização, quando o celular pegar internet (sem GPS, sem nome)
-  function perguntarEnvio() {
-    if (D.fotoEnvio !== undefined || !$('#pagina').hidden) return;
+  // Boas-vindas na primeira vez: avisos → GPS → fotos → tutorial (cada pergunta só aparece uma vez)
+  function perguntarGPS() {
+    if (DEMO || D.gpsPerguntado || !navigator.geolocation || !$('#pagina').hidden || !$('#folha').hidden) return false;
+    var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/festa/bussola.png" alt=""><p class="aviso-rot">Mapa e bússola</p><h1>Libera sua localização?</h1>' +
+      '<p class="aviso-txt">Com o GPS, o mapa mostra onde você está, a bússola te leva até o palco, a barraca ou os amigos, e você vê quanto falta até a festa.<br><br>Funciona sem internet, e a sua localização fica só no seu celular: o FestOff não envia para ninguém.</p>' +
+      '<button class="btn largo" data-acao="gps-sim">Liberar localização</button><button class="btn largo contorno-escuro" data-acao="gps-nao">Agora não</button></div>';
+    pg.hidden = false; return true;
+  }
+  function proximaPergunta(espera) {
+    setTimeout(function () {
+      if (!$('#pagina').hidden) return;
+      if (perguntarPush() || perguntarGPS() || perguntarEnvio(true)) return;
+      if (!D.tourVisto) abrirTour(); else if (avisosNovos().length) mostrarAvisos();
+    }, espera || 300);
+  }
+  function perguntarEnvio(boasVindas) {
+    if (D.fotoEnvio !== undefined || !$('#pagina').hidden || (boasVindas && DEMO)) return false;
     clearTimeout(tAviso); $('#aviso').hidden = true;
     var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
     pg.innerHTML = '<div class="aviso-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Meu rolê</p><h1>Manda suas fotos pro FestOff?</h1>' +
-      '<p class="aviso-txt">Quando o seu celular pegar internet, as fotos que você tirar aqui vão sozinhas para o FestOff, com o dia, a hora e o palco. Sem o seu nome e sem a sua localização. A gente pode repostar no @festoff.app e usar na divulgação.<br><br>Dá para desligar quando quiser, aqui no Meu rolê.</p>' +
+      '<p class="aviso-txt">Quando o seu celular pegar internet, as fotos que você tirar no Meu rolê vão sozinhas para o FestOff, com o dia, a hora e o palco. Sem o seu nome e sem a sua localização. A gente pode repostar no @festoff.app e usar na divulgação.<br><br>Dá para desligar quando quiser, aqui no Meu rolê.</p>' +
       '<button class="btn largo" data-acao="envio-sim">Pode mandar</button><button class="btn largo contorno-escuro" data-acao="envio-nao">Não mandar</button></div>';
-    pg.hidden = false;
+    pg.hidden = false; return true;
   }
   var enviando = false, envioTimer = null;
   function enviarFotosLogo() { clearTimeout(envioTimer); envioTimer = setTimeout(enviarFotos, 4000); }
@@ -1491,11 +1507,13 @@
       case 'bussola': return abrirBussola(ds.destino);
       case 'ver-aviso': return mostrarAvisos(ds.av);
       case 'ativar-push': return ativarPush();
-      case 'envio-sim': D.fotoEnvio = true; gravar(); fecharEspecial(); redesenhar(); aviso('Combinado: quando tiver internet, as fotos vão sozinhas ✓'); enviarFotos(); return;
-      case 'envio-nao': D.fotoEnvio = false; gravar(); fecharEspecial(); redesenhar(); return;
+      case 'envio-sim': D.fotoEnvio = true; gravar(); fecharEspecial(); redesenhar(); aviso('Combinado: quando tiver internet, as fotos vão sozinhas ✓'); enviarFotos(); return proximaPergunta(1200);
+      case 'envio-nao': D.fotoEnvio = false; gravar(); fecharEspecial(); redesenhar(); return proximaPergunta();
       case 'envio-mudar': if (D.fotoEnvio) { if (!confirm('Parar de mandar suas fotos pro FestOff? As que já foram continuam lá.')) return; D.fotoEnvio = false; } else D.fotoEnvio = true; gravar(); redesenhar(); enviarFotos(); return;
-      case 'push-sim': fecharEspecial(); redesenhar(); ativarPush(); if (!D.tourVisto) setTimeout(abrirTour, 1500); return;
-      case 'push-nao': fecharEspecial(); redesenhar(); if (!D.tourVisto) return setTimeout(abrirTour, 300); if (avisosNovos().length) mostrarAvisos(); return;
+      case 'push-sim': fecharEspecial(); redesenhar(); ativarPush(); return proximaPergunta(1800);
+      case 'push-nao': fecharEspecial(); redesenhar(); return proximaPergunta();
+      case 'gps-sim': D.gpsPerguntado = true; gravar(); fecharEspecial(); navigator.geolocation.getCurrentPosition(function (g) { gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() }; D.gpsLigado = true; gravar(); aviso('Localização liberada ✓'); proximaPergunta(900); }, function () { aviso('Sem localização por enquanto: dá pra liberar depois no mapa'); proximaPergunta(1500); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }); return;
+      case 'gps-nao': D.gpsPerguntado = true; gravar(); fecharEspecial(); return proximaPergunta();
       case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
       case 'aviso-ok': return avisoOk(ds.av);
       case 'ligar-bussola': return ligarBussola();
@@ -1618,7 +1636,7 @@
     var ob = new MutationObserver(function () { if (!document.body.classList.contains('com-hub')) { ob.disconnect(); setTimeout(fn, 400); } });
     ob.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
-  setTimeout(function () { depoisDeEntrar(function () { if (!perguntarPush()) { if (!D.tourVisto) setTimeout(abrirTour, document.body.dataset.entrouAgora ? 300 : 1100); else if (avisosNovos().length) mostrarAvisos(); } }); }, 400);
+  setTimeout(function () { depoisDeEntrar(function () { proximaPergunta(document.body.dataset.entrouAgora ? 300 : 900); }); }, 400);
   /* ---------- botão VOLTAR do Android (e voltar do navegador) ----------
      Cada tela aberta (aba, janela de baixo, página, mapa em tela cheia) vira um passo no histórico.
      Voltar fecha o que está por cima ou volta para a tela anterior, em vez de sair do app. */

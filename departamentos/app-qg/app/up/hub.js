@@ -22,7 +22,13 @@
   var raiz = document.getElementById('hub'), anterior = null, atual = null;
   var LOGO = '<div class="hub-logo"><img src="icones/mandala-192.png" alt=""><b class="marca-nome">FestOff</b></div>';
 
-  function mostrar(html, nome) { anterior = atual; atual = nome; raiz.innerHTML = html; raiz.hidden = false; raiz.scrollTop = 0; document.body.classList.add('com-hub'); }
+  // painel grande da esquerda (só aparece no computador: preenche a tela)
+  var LADO = '<aside class="hub-lado"><div class="hub-lado-in"><div class="hub-lado-logo"><img src="icones/mandala-192.png" alt=""><b>FestOff</b></div>' +
+    '<p class="hub-lado-rot">Guia de festival sem internet</p><h1>Qual é o seu<br>próximo rolê?</h1>' +
+    '<p class="hub-lado-txt">Programação, mapa com GPS, amigos e gastos do festival no seu celular. Tudo funcionando sem sinal, lá dentro.</p>' +
+    '<ul class="hub-lado-lista">' + [['sem-sinal', 'Funciona sem sinal'], ['mapa', 'Mapa e bússola até o palco'], ['amigos', 'Ache seus amigos por SMS'], ['pulseira', 'Saldo da pulseira e gastos']].map(function (t) { return '<li><img src="icones/festa/' + t[0] + '.png" alt="">' + t[1] + '</li>'; }).join('') + '</ul>' +
+    '<div class="hub-lado-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"><div><b>Vai pra festa?</b><span>Aponte a câmera do celular e abra o FestOff lá. É no celular que ele funciona sem internet.</span></div></div></div></aside>';
+  function mostrar(html, nome) { anterior = atual; atual = nome; raiz.dataset.tela = nome; raiz.innerHTML = html; raiz.hidden = false; raiz.scrollTop = 0; document.body.classList.add('com-hub'); }
   function esconder() { raiz.hidden = true; raiz.innerHTML = ''; document.body.classList.remove('com-hub'); }
 
   function cartao(f) {
@@ -31,31 +37,31 @@
   }
   function escolher() {
     var lista = F.filter(function (f) { return !f.oculto || tem(f.id); }) // festival escondido aparece depois que a pessoa abriu com o código.sort(function (a, b) { return (acabou(a) - acabou(b)) || (a.inicio < b.inicio ? -1 : 1); });
-    mostrar(LOGO.replace('</div>', (H.meus.length ? '<button class="hub-link" data-hub="meus">Meus festivais</button>' : '') + '</div>') +
-      '<h1 class="hub-t">Qual é o seu<br>próximo rolê?</h1>' +
+    mostrar(LADO + '<div class="hub-col">' + LOGO.replace('</div>', (H.meus.length ? '<button class="hub-link" data-hub="meus">Meus festivais</button>' : '') + '</div>') +
+      '<h1 class="hub-t">Qual é o seu<br>próximo rolê?</h1><h2 class="hub-h2">Escolha o festival</h2>' +
       '<label class="hub-busca"><span>🔍</span><input id="hub-busca" type="text" placeholder="Buscar festival" autocomplete="off"></label>' +
       '<button class="hub-qr" data-hub="codigo">▣ Tenho um código ou QR</button>' +
       '<div id="hub-cod" hidden><div class="hub-cod"><input id="hub-cod-in" type="text" placeholder="Ex.: UP19" autocapitalize="characters"><button class="btn" data-hub="abrir-codigo">Abrir</button></div><p class="hub-nota">O código vem no ingresso, no site ou no Instagram do festival. O QR é só apontar a câmera do celular.</p></div>' +
       '<div id="hub-lista">' + lista.map(cartao).join('') + '</div>' +
-      '<div class="hub-breve">Mais festivais em breve</div>', 'escolher');
+      '<div class="hub-breve">Mais festivais em breve</div></div>', 'escolher');
   }
   function pagina(id) {
     var f = fest(id); if (!f) return escolher();
     var ja = tem(f.id);
     mostrar('<div class="hub-capa"><img src="' + f.capa + '" alt=""><button class="redondo hub-voltar" data-hub="voltar" aria-label="Voltar">←</button><div class="o"><b>' + esc(f.nome) + '</b><small>' + esc(f.local) + '</small></div></div>' +
-      '<div class="hub-info"><div><b>' + dm(f.inicio) + '</b>começa</div><div><b>' + f.dias + '</b>dias</div><div><b>' + f.palcos + '</b>palcos</div></div>' +
+      '<div class="hub-col"><div class="hub-info"><div><b>' + dm(f.inicio) + '</b>começa</div><div><b>' + f.dias + '</b>dias</div><div><b>' + f.palcos + '</b>palcos</div></div>' +
       '<div class="hub-inc">' + f.inclui.map(function (t) { return '<div><span>✓</span>' + esc(t) + '</div>'; }).join('') + '</div>' +
-      (ja ? '<button class="hub-dl" data-hub="entrar" data-id="' + f.id + '">Entrar no festival</button><p class="hub-nota" style="text-align:center">Já baixado: funciona sem internet.</p><button class="hub-sair" data-hub="remover" data-id="' + f.id + '">Tirar dos meus festivais</button>'
-        : '<button class="hub-dl" data-hub="baixar" data-id="' + f.id + '">Baixar festival · ' + esc(f.tamanho) + '</button><p class="hub-nota" style="text-align:center">Baixe com internet. Depois funciona sem sinal.</p>'), 'pagina');
+      (ja ? '<button class="hub-dl" data-hub="entrar" data-id="' + f.id + '">Entrar no festival</button><p class="hub-nota" style="text-align:center">Já baixado: funciona sem internet.</p><button class="hub-sair" data-hub="remover" data-id="' + f.id + '">Tirar dos meus festivais</button></div>'
+        : '<button class="hub-dl" data-hub="baixar" data-id="' + f.id + '">Baixar festival · ' + esc(f.tamanho) + '</button><p class="hub-nota" style="text-align:center">Baixe com internet. Depois funciona sem sinal.</p></div>'), 'pagina');
   }
   function meus() {
     if (!H.meus.length) return escolher();
     var fs = H.meus.map(fest).filter(Boolean), ativos = fs.filter(function (f) { return !acabou(f); }).sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; }), velhos = fs.filter(acabou);
     function linha(f, cls, pill, sub) { return '<button class="hub-my ' + cls + '" data-hub="entrar" data-id="' + f.id + '"><img src="' + f.capa + '" alt=""><span>' + (pill ? '<i class="pill">' + pill + '</i>' : '') + '<b>' + esc(f.nome) + '</b><small>' + sub + '</small></span></button>'; }
-    mostrar(LOGO.replace('FestOff</b>', 'Meus festivais</b>') + '<div style="height:14px"></div>' +
+    mostrar(LADO + '<div class="hub-col">' + LOGO.replace('FestOff</b>', 'Meus festivais</b>') + '<div style="height:14px"></div>' +
       ativos.map(function (f) { return agora(f) ? linha(f, 'agora', 'AGORA', 'dia ' + diaN(f) + ' de ' + f.dias + ' · toque para entrar') : linha(f, '', '', 'começa ' + quando(f) + ' · já baixado'); }).join('') +
       '<button class="hub-add" data-hub="escolher">+ Adicionar festival</button>' +
-      (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : ''), 'meus');
+      (velhos.length ? '<div class="hub-arq">LEMBRANÇAS</div>' + velhos.map(function (f) { return linha(f, 'velho', '', 'seus sets, gastos e amigos guardados'); }).join('') : '') + '</div>', 'meus');
   }
   function entrar(id) { if (!tem(id)) { H.meus.push(id); } H.ultimo = id; salvar(); if (window.FESTIVAL_ATUAL && id !== window.FESTIVAL_ATUAL) { location.replace('index.html?f=' + id); return; } esconder(); window.scrollTo(0, 0); }
   function baixar(id, bt) {

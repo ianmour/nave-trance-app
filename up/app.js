@@ -127,7 +127,7 @@
     if (D.campingGeo) return geoParaMapa(D.campingGeo.lat, D.campingGeo.lon);
     return null;
   }
-  var tAviso; function aviso(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
+  var tAviso; function aviso(t) { var a = $('#aviso'); a.classList.remove('com-acao'); a.textContent = t; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 2600); }
   function novoId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   var INICIO = dataISO(U.inicio), FIM = U.fim ? data(U.fim, '23:59') : null;
   // Viagem de cada pessoa (carro, excursão ou avião + carro), com os horários que ela mesma preenche.
@@ -1052,39 +1052,142 @@
   var CATS = [['comida', 'Comida'], ['bebida', 'Bebida'], ['agua', 'Água'], ['outros', 'Outros']];
   function reais(v) { return 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
   function numero(t) { t = String(t || '').replace(/[^\d,.]/g, ''); if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.'); var n = parseFloat(t); return isNaN(n) ? 0 : n; }
+  // ícone e preços comuns de cada tipo (só sugestão: a pessoa pode digitar qualquer valor)
+  var CAT_IC = { comida: '🍔', bebida: '🍺', agua: '💧', outros: '🛍️' };
+  var CAT_SUG = { bebida: [['Cerveja', 18], ['Drink', 35], ['Energético', 22]], comida: [['Lanche', 30], ['Açaí', 25], ['Pastel', 15]], agua: [['Água', 6], ['Água de coco', 10], ['Isotônico', 12]], outros: [['Cigarro', 15], ['Lojinha', 50], ['Outro', 20]] };
+  var CAT_COISA = { bebida: ['bebida', 'bebidas', 18], comida: ['lanche', 'lanches', 30], agua: ['água', 'águas', 6] };
+  function catNome(k) { var c = CATS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : 'Outros'; }
+  function totalCat(k) { return D.gastos.filter(function (g) { return g.cat === k; }).reduce(function (a, g) { return a + g.v; }, 0); }
+  function precoMedio(k) { var l = D.gastos.filter(function (g) { return g.cat === k && !g.patro; }).slice(-8); return l.length >= 2 ? l.reduce(function (a, g) { return a + g.v; }, 0) / l.length : CAT_COISA[k][2]; }
+  function rs(v) { return 'R$ ' + (Math.round(v) === Math.round(v * 100) / 100 ? String(Math.round(v)) : (Math.round(v * 100) / 100).toFixed(2).replace('.', ',')); }
   T.gastos = function () {
     var carregado = D.cargas.reduce(function (a, c) { return a + c.v; }, 0), taxa = D.cargas.length ? (U.taxaCashless == null ? 10 : U.taxaCashless) : 0, gasto = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), ajuste = D.ajustes.reduce(function (a, c) { return a + c.v; }, 0), saldo = carregado - taxa - gasto + ajuste;
-    var ultAj = D.ajustes.length ? D.ajustes[D.ajustes.length - 1] : null;
-    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Controle da pulseira cashless (anotado por você)</p></div></div>';
-    h += '<div class="escuro"><div class="rot">SALDO ESTIMADO NA PULSEIRA</div><h3 style="font-size:34px">' + reais(saldo) + '</h3><div class="conta">' + (ultAj ? 'Conferido por você ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou <b>' + reais(gasto) + '</b>' + (carregado ? ' · carregou ' + reais(carregado) : '') + '</div>' +
-      '<div class="acoes"><button class="btn" data-acao="meu-saldo">Meu saldo é…</button><button class="btn claro" data-acao="carga">+ Carreguei</button></div></div>';
-    h += '<div class="secao"><h2>Anotar gasto</h2></div>';
+    var ultAj = D.ajustes.length ? D.ajustes[D.ajustes.length - 1] : null, temSaldo = D.cargas.length || D.ajustes.length, base = saldo + gasto, pct = temSaldo && base > 0 ? Math.max(0, Math.min(1, saldo / base)) : 0;
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Gastos</h1><p class="sub" style="margin:0">Saldo da pulseira cashless · anotado por você</p></div></div>';
+    // PULSEIRA: anel que esvazia conforme gasta
+    var R = 50, C = 2 * Math.PI * R, cor = pct > .35 ? '#fff' : pct > .15 ? '#FFC861' : '#FF8FA0';
+    h += '<div class="pul"><div class="pul-top"><div class="anel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="anel-fundo"/><circle cx="60" cy="60" r="' + R + '" class="anel-cheio" style="stroke:' + cor + ';stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + (temSaldo ? Math.round(pct * 100) + '%<small>sobrando</small>' : '–<small>sem saldo</small>') + '</b></div>' +
+      '<div class="pul-txt"><div class="k">' + (temSaldo ? 'Sobrou na pulseira' : 'Saldo da pulseira') + '</div><div class="v">' + (temSaldo ? reais(saldo) : 'R$ –') + '</div><div class="d">' + (temSaldo ? (ultAj ? 'conferido ' + diaCurto(isoDia(new Date(ultAj.t))) + ' ' + hhmm(new Date(ultAj.t)) + ' · ' : '') + 'gastou ' + reais(gasto) : 'Toque em "+ Carreguei" quando colocar crédito') + '</div></div></div>';
+    if (temSaldo && saldo > 0) h += '<div class="da">' + ['bebida', 'comida', 'agua'].map(function (k) { var n = Math.floor(saldo / precoMedio(k)); return '<span><b>≈ ' + n + '</b>' + CAT_COISA[k][n === 1 ? 0 : 1] + '</span>'; }).join('') + '</div>';
+    h += '<div class="pul-bts"><button class="f" data-acao="carga">+ Carreguei</button><button data-acao="meu-saldo">Meu saldo é…</button></div></div>';
     var prods = []; patros().forEach(function (p) { (p.produtos || []).forEach(function (q, i) { prods.push([p, q, i]); }); });
     if (prods.length) {
       h += '<div class="patro-prods">' + prods.map(function (x) { var p = x[0], q = x[1]; contar('patroVisto', p.id);
         return '<button class="patro-prod" data-produto="' + esc(p.id) + ':' + x[2] + '" style="--cor:' + (p.cor || '#C13CFF') + '"><span class="patro-logo">' + patroSelo(p) + '</span><span class="pp-txt"><small>' + esc(p.nome) + '</small><b>' + esc(q.nome) + '</b>' + (q.oferta ? '<em>' + esc(q.oferta) + '</em>' : '') + '</span><span class="pp-valor">' + reais(q.valor) + '<i>toque para anotar</i></span></button>'; }).join('') + '</div>';
     }
-    if (!D.catGasto) D.catGasto = 'comida';
-    h += '<div class="chips" style="margin-bottom:10px">' + CATS.map(function (c) { return '<button class="chip' + (D.catGasto === c[0] ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
-    h += '<div class="rapidos">' + [5, 10, 15, 20, 25, 30, 40, 50].map(function (v) { return '<button data-rapido="' + v + '">R$ ' + v + '</button>'; }).join('') + '</div>';
-    h += '<div class="add"><input type="text" inputmode="decimal" id="valor-gasto" placeholder="R$ 0,00"><input type="text" id="desc-gasto" placeholder="O quê?" style="flex:1.3"><button class="btn" data-acao="gasto" aria-label="Anotar">+</button></div>';
-    // por categoria
+    // ANOTAR: um toque na categoria abre o teclado
+    h += '<div class="secao"><h2>Anotar gasto</h2><span class="cinza" style="font-size:12.5px">toque e pronto</span></div>';
+    h += '<div class="cats-g">' + ['bebida', 'comida', 'agua', 'outros'].map(function (k) { return '<button class="cat-g" data-gcat="' + k + '"><i>' + CAT_IC[k] + '</i>' + catNome(k) + '<em>' + rs(totalCat(k)) + '</em></button>'; }).join('') + '</div>';
+    var ult = D.gastos.length ? D.gastos[D.gastos.length - 1] : null;
+    if (ult) h += '<div class="rep"><i>🔁</i><span><b>De novo: ' + esc(ult.desc || catNome(ult.cat)) + ' · ' + rs(ult.v) + '</b>a última, ' + (isoDia(new Date(ult.t)) === isoDia(new Date()) ? 'hoje' : diaCurto(isoDia(new Date(ult.t)))) + ' às ' + hhmm(new Date(ult.t)) + '</span><button class="btn" data-acao="repetir-gasto">+1</button></div>';
     if (D.gastos.length) {
-      h += '<div class="cat-resumo">' + CATS.map(function (c) { var t = D.gastos.filter(function (g) { return g.cat === c[0]; }).reduce(function (a, g) { return a + g.v; }, 0); return '<div><small>' + c[1] + '</small><b>' + reais(t) + '</b></div>'; }).join('') + '</div>';
-      // por dia
+      // por dia, mais novo primeiro
       var dias = {}; D.gastos.forEach(function (g) { var d = isoDia(new Date(g.t)); (dias[d] = dias[d] || []).push(g); });
+      var hoje = isoDia(new Date());
       Object.keys(dias).sort().reverse().forEach(function (d) {
         var tot = dias[d].reduce(function (a, g) { return a + g.v; }, 0);
-        h += '<div class="secao" style="margin-top:16px"><h2 style="font-size:15px">' + diaCurto(d) + '</h2><span class="cinza" style="font-size:13px">' + reais(tot) + '</span></div><div class="lista">' +
-          dias[d].slice().reverse().map(function (g) { var cat = CATS.filter(function (c) { return c[0] === g.cat; })[0];
-            return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">' + esc(g.desc || cat[1]) + '</div><div class="info">' + cat[1] + ' · ' + hhmm(new Date(g.t)) + '</div></div><b style="white-space:nowrap">' + reais(g.v) + '</b><button class="apagar" data-tirar-gasto="' + g.id + '" aria-label="Apagar">✕</button></div>';
+        h += '<div class="secao" id="gd-' + d + '" style="margin-top:18px"><h2 style="font-size:16px">' + (d === hoje ? 'Hoje' : diaCurto(d)) + '</h2><span class="cinza" style="font-size:13px">' + reais(tot) + ' · ' + dias[d].length + (dias[d].length === 1 ? ' gasto' : ' gastos') + '</span></div><div class="lista g-lista">' +
+          dias[d].slice().reverse().map(function (g) {
+            return '<div class="item"><i class="g-ic">' + CAT_IC[g.cat] + '</i><div class="corpo"><div class="nome">' + esc(g.desc || catNome(g.cat)) + '</div><div class="info">' + catNome(g.cat) + ' · ' + hhmm(new Date(g.t)) + '</div></div><b style="white-space:nowrap">' + reais(g.v) + '</b><button class="apagar" data-tirar-gasto="' + g.id + '" aria-label="Apagar">✕</button></div>';
           }).join('') + '</div>';
       });
-    } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira e anote cada compra aqui.</div>';
+      h += resumoGastos(dias, saldo, temSaldo);
+    } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira, e numa categoria acima a cada compra.</div>';
     if (D.cargas.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas</h2></div><div class="lista">' + D.cargas.slice().reverse().map(function (c) { return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
-    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois escolha o tipo e toque no valor do gasto (R$ 5, 10…). Valor quebrado? Digite no campo. Na 1ª carga o festival cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
+    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois, a cada compra, toque no tipo e no valor. Na 1ª carga o festival cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
     return h;
   };
+  // RESUMO: por dia (gráfico), pra onde foi o dinheiro e limite do dia
+  function resumoGastos(dias, saldo, temSaldo) {
+    var hoje = isoDia(new Date()), lista = (U.dias || []).slice();
+    Object.keys(dias).forEach(function (d) { if (lista.indexOf(d) < 0) lista.push(d); }); lista.sort();
+    // muitos dias: tira primeiro os dias futuros sem gasto, depois os mais antigos
+    while (lista.length > 10) { var k = -1; for (var j = lista.length - 1; j >= 0; j--) if (lista[j] > hoje && !dias[lista[j]]) { k = j; break; } if (k < 0) k = 0; lista.splice(k, 1); }
+    var tot = function (d) { return (dias[d] || []).reduce(function (a, g) { return a + g.v; }, 0); }, mx = Math.max.apply(null, lista.map(tot).concat([1]));
+    var h = '<div class="secao" style="margin-top:24px"><h2>Resumo</h2></div>';
+    h += '<div class="g-card"><div class="g-tit"><b>Por dia</b><small>toque num dia</small></div><div class="g-dias">' + lista.map(function (d) { var t = tot(d), dd = data(d, '12:00');
+      return '<button class="' + (d === hoje ? 'hoje' : '') + '"' + (t ? ' data-gdia="' + d + '"' : ' disabled') + '><em>' + (t ? Math.round(t) : '') + '</em><i style="height:' + Math.max(4, Math.round(t / mx * 100)) + '%"></i>' + (d === hoje ? 'hoje' : SEM[dd.getDay()]) + '</button>'; }).join('') + '</div></div>';
+    var geral = D.gastos.reduce(function (a, g) { return a + g.v; }, 0), CORES = { bebida: '#7B5CFF', comida: '#FF5E3A', agua: '#00C2A8', outros: '#FFB703' };
+    h += '<div class="g-card"><div class="g-tit"><b>Pra onde foi</b><small>' + reais(geral) + '</small></div><div class="g-barra">' + ['bebida', 'comida', 'agua', 'outros'].map(function (k) { var t = totalCat(k); return t ? '<i style="flex:' + t + ';background:' + CORES[k] + '"></i>' : ''; }).join('') + '</div>' +
+      '<div class="g-leg">' + ['bebida', 'comida', 'agua', 'outros'].map(function (k) { return '<div><i style="background:' + CORES[k] + '"></i>' + catNome(k) + '<b>' + rs(totalCat(k)) + '</b></div>'; }).join('') + '</div></div>';
+    var gHoje = tot(hoje), lim = D.limiteDia || 0;
+    h += '<div class="g-card"><div class="g-tit"><b>Limite de hoje</b><small>' + (lim ? reais(lim) + ' · <button class="g-link" data-acao="limite">mudar</button>' : '') + '</small></div>';
+    if (lim) { var falta = lim - gHoje, p = Math.min(1, gHoje / lim);
+      h += '<div class="g-meta"><div class="pg"><i style="width:' + Math.round(p * 100) + '%;background:' + (p < .8 ? 'linear-gradient(90deg,#00C2A8,#FFB703)' : 'linear-gradient(90deg,#FFB703,#FF4F6D)') + '"></i></div><b>' + reais(Math.abs(falta)) + '</b></div><p class="g-sub">' + (falta >= 0 ? 'ainda pode gastar hoje' : 'passou do limite de hoje') + '</p>';
+    } else h += '<p class="g-sub" style="margin:0 0 10px">Quer um teto por dia? O app avisa quando estiver perto.</p><button class="btn contorno largo" data-acao="limite">Definir limite por dia</button>';
+    // ritmo: em quantos dias a pulseira acaba
+    var diasComGasto = Object.keys(dias).length, media = diasComGasto ? D.gastos.reduce(function (a, g) { return a + g.v; }, 0) / diasComGasto : 0;
+    if (temSaldo && saldo > 0 && media > 0) { var nd = saldo / media, fimP = new Date(Date.now() + nd * 86400000), fimFest = U.dias && U.dias.length ? data(U.dias[U.dias.length - 1], '23:59') : null;
+      h += '<div class="g-dica">💡 No seu ritmo (' + reais(media) + ' por dia), a pulseira dura ' + (nd < 1 ? 'só até hoje' : 'mais uns <b>' + Math.floor(nd) + (Math.floor(nd) === 1 ? ' dia' : ' dias') + '</b>') + (fimFest && fimP < fimFest ? '. Recarregue antes de acabar: perto da virada a fila fica enorme.' : ': dá até o fim do festival.') + '</div>'; }
+    else if (temSaldo && saldo <= 0) h += '<div class="g-dica">💡 A pulseira deve estar <b>sem saldo</b>. Recarregue antes de ir pro bar.</div>';
+    return h + '</div>';
+  }
+  /* teclado do gasto: categoria, sugestões e números grandes (também funciona com o teclado do notebook) */
+  var tec = null;
+  function folhaTeclado(cat) {
+    tec = { cat: cat || 'bebida', txt: '', desc: '' };
+    abrirFolha('<div class="tec-folha"><div class="tec-cats">' + ['bebida', 'comida', 'agua', 'outros'].map(function (k) { return '<button data-tec-cat="' + k + '">' + CAT_IC[k] + ' ' + catNome(k) + '</button>'; }).join('') + '</div>' +
+      '<div class="tec-visor"><small id="tec-desc"></small><b id="tec-valor"></b><span id="tec-depois"></span></div><div class="tec-sug" id="tec-sug"></div>' +
+      '<div class="tec-num">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(function (k) { return '<button data-tec="' + k + '"' + (k === '⌫' ? ' aria-label="Apagar"' : '') + '>' + k + '</button>'; }).join('') + '</div>' +
+      '<button class="tec-ok" data-acao="tec-ok" disabled>Anotar</button></div>');
+    $('#folha').classList.add('folha-tec'); desenharTec();
+  }
+  function tecValor() { return numero(tec.txt); }
+  function desenharTec() {
+    if (!tec || !$('#tec-valor')) return; var v = tecValor(), sg = CAT_SUG[tec.cat], usados = {};
+    // sugestões: o que a pessoa mais anotou nesse tipo; completa com os preços comuns
+    D.gastos.filter(function (g) { return g.cat === tec.cat && g.desc && !g.patro; }).forEach(function (g) { var k = g.desc + '|' + g.v; usados[k] = (usados[k] || 0) + 1; });
+    var top = Object.keys(usados).sort(function (a, b) { return usados[b] - usados[a]; }).slice(0, 3).map(function (k) { var p = k.split('|'); return [p[0], +p[1]]; });
+    sg.forEach(function (x) { if (top.length < 3 && !top.some(function (t) { return t[0].toLowerCase() === x[0].toLowerCase(); })) top.push(x); });
+    [].forEach.call(document.querySelectorAll('[data-tec-cat]'), function (b) { b.classList.toggle('on', b.dataset.tecCat === tec.cat); });
+    $('#tec-sug').innerHTML = top.map(function (x) { return '<button data-tec-sug="' + esc(x[0]) + '|' + x[1] + '"' + (tec.desc === x[0] && v === x[1] ? ' class="on"' : '') + '>' + esc(x[0]) + ' ' + rs(x[1]) + '</button>'; }).join('');
+    $('#tec-desc').textContent = tec.desc || catNome(tec.cat);
+    $('#tec-valor').innerHTML = '<u>R$</u>' + (tec.txt ? esc(tec.txt) : '0');
+    $('#tec-valor').classList.toggle('vazio', !tec.txt);
+    var sd = saldoAtual(), temS = D.cargas.length || D.ajustes.length, dep = $('#tec-depois');
+    dep.hidden = !(temS && v); dep.className = sd - v < 0 ? 'neg' : ''; dep.textContent = sd - v >= 0 ? 'Depois disso sobram ' + reais(sd - v) : 'Passa ' + reais(v - sd) + ' do saldo';
+    var ok = $('[data-acao="tec-ok"]'); ok.disabled = !v; ok.textContent = v ? 'Anotar ' + reais(v) : 'Digite o valor';
+  }
+  function teclaTec(k) {
+    if (!tec) return;
+    if (k === '⌫') tec.txt = tec.txt.slice(0, -1);
+    else if (k === ',') { if (tec.txt.indexOf(',') < 0) tec.txt = (tec.txt || '0') + ','; }
+    else { var dec = tec.txt.split(',')[1]; if ((dec && dec.length >= 2) || tec.txt.replace(',', '').length >= 6) return; tec.txt = tec.txt === '0' ? k : tec.txt + k; }
+    if (tec.sugV !== undefined && tecValor() !== tec.sugV) { tec.desc = ''; tec.sugV = undefined; }
+    desenharTec();
+  }
+  var desfazer = null;
+  function gravarGasto(g, txt) {
+    D.gastos.push(g); gravar(); desfazer = g.id; fecharFolha(); tec = null; redesenhar();
+    aviso('✓ ' + txt + ' anotado · toque pra desfazer'); var a = $('#aviso'); a.classList.add('com-acao');
+    clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; a.classList.remove('com-acao'); desfazer = null; }, 5000);
+    if (D.limiteDia) { var hj = isoDia(new Date()), t = D.gastos.filter(function (x) { return isoDia(new Date(x.t)) === hj; }).reduce(function (s, x) { return s + x.v; }, 0), antes = t - g.v;
+      if (antes < D.limiteDia && t >= D.limiteDia) setTimeout(function () { aviso('Você chegou no seu limite de hoje (' + reais(D.limiteDia) + ')'); }, 5100);
+      else if (antes < D.limiteDia * .8 && t >= D.limiteDia * .8) setTimeout(function () { aviso('Já foi 80% do seu limite de hoje'); }, 5100); }
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('#aviso'); if (a && desfazer && a.classList.contains('com-acao')) { var id = desfazer; desfazer = null; D.gastos = D.gastos.filter(function (g) { return g.id !== id; }); gravar(); redesenhar(); a.classList.remove('com-acao'); return aviso('Gasto desfeito'); }
+    var b = ev.target.closest('[data-gcat],[data-tec],[data-tec-cat],[data-tec-sug],[data-gdia],[data-acao="tec-ok"],[data-acao="repetir-gasto"],[data-acao="limite"],[data-acao="salvar-limite"],[data-acao="tirar-limite"]'); if (!b) return;
+    ev.stopPropagation(); var d = b.dataset;
+    if (d.gcat) return folhaTeclado(d.gcat);
+    if (d.tec) return teclaTec(d.tec);
+    if (d.tecCat) { tec.cat = d.tecCat; tec.desc = ''; tec.sugV = undefined; return desenharTec(); }
+    if (d.tecSug) { var p = d.tecSug.split('|'); tec.desc = p[0]; tec.txt = String(p[1]).replace('.', ','); tec.sugV = +p[1]; return desenharTec(); }
+    if (d.gdia) { var el = $('#gd-' + d.gdia); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (d.acao === 'tec-ok') { var v = tecValor(); if (!v) return; return gravarGasto({ id: novoId(), v: v, desc: tec.desc, cat: tec.cat, t: Date.now() }, (tec.desc || catNome(tec.cat)) + ' ' + reais(v)); }
+    if (d.acao === 'repetir-gasto') { var u = D.gastos[D.gastos.length - 1]; if (!u) return; return gravarGasto({ id: novoId(), v: u.v, desc: u.desc, cat: u.cat, t: Date.now(), patro: u.patro }, (u.desc || catNome(u.cat)) + ' ' + reais(u.v)); }
+    if (d.acao === 'limite') { abrirFolha('<h2>Limite por dia</h2><p>Quanto você quer gastar, no máximo, por dia de festival? O app avisa quando chegar perto.</p><label class="campo"><input type="text" inputmode="decimal" id="valor-limite" placeholder="Ex.: 120" value="' + (D.limiteDia ? String(D.limiteDia).replace('.', ',') : '') + '"></label><button class="btn largo" data-acao="salvar-limite">Salvar limite</button>' + (D.limiteDia ? '<button class="btn contorno largo" style="margin-top:8px" data-acao="tirar-limite">Tirar limite</button>' : '')); setTimeout(function () { var e = $('#valor-limite'); if (e) e.focus(); }, 250); return; }
+    if (d.acao === 'salvar-limite') { var l = numero($('#valor-limite').value); if (!l) return aviso('Digite o valor'); D.limiteDia = l; gravar(); fecharFolha(); redesenhar(); return aviso('Limite salvo: ' + reais(l) + ' por dia'); }
+    if (d.acao === 'tirar-limite') { D.limiteDia = 0; gravar(); fecharFolha(); redesenhar(); return aviso('Limite tirado'); }
+  }, true);
+  // no notebook: dá pra digitar o valor com o teclado do computador
+  document.addEventListener('keydown', function (ev) {
+    if (!tec || $('#folha').hidden || !$('#tec-valor') || ev.target.matches('input,textarea')) return;
+    if (/^[0-9]$/.test(ev.key)) { teclaTec(ev.key); ev.preventDefault(); }
+    else if (ev.key === ',' || ev.key === '.') { teclaTec(','); ev.preventDefault(); }
+    else if (ev.key === 'Backspace') { teclaTec('⌫'); ev.preventDefault(); }
+    else if (ev.key === 'Enter') { var ok = $('[data-acao="tec-ok"]'); if (ok && !ok.disabled) ok.click(); ev.preventDefault(); }
+  });
   function anotarGasto() {
     var v = numero($('#valor-gasto').value); if (!v) return aviso('Digite o valor');
     D.gastos.push({ id: novoId(), v: v, desc: $('#desc-gasto').value.trim(), cat: D.catGasto || 'outros', t: Date.now() }); gravar(); redesenhar(); aviso('Anotado: ' + reais(v));
@@ -1335,8 +1438,8 @@
   function fecharPagina() { $('#pagina').hidden = true; D.paginaPalco = null; }
 
   /* ---------- folhas ---------- */
-  function abrirFolha(h) { var f = $('#folha'); f.innerHTML = '<button class="fechar" data-acao="fechar" aria-label="Fechar">✕</button>' + h; f.hidden = false; $('#fundo-folha').hidden = false; }
-  function fecharFolha() { $('#folha').hidden = true; $('#fundo-folha').hidden = true; }
+  function abrirFolha(h) { var f = $('#folha'); f.classList.remove('folha-tec'); f.innerHTML = '<button class="fechar" data-acao="fechar" aria-label="Fechar">✕</button>' + h; f.hidden = false; $('#fundo-folha').hidden = false; }
+  function fecharFolha() { $('#folha').hidden = true; $('#fundo-folha').hidden = true; $('#folha').classList.remove('folha-tec'); tec = null; }
 
   function folhaDJ(id, palcoNovo) {
     var dj = id ? todosDJs().filter(function (d) { return d.id === id; })[0] : { id: '', nome: '', palco: palcoNovo || D.sel, dia: '', ini: '', fim: '' };

@@ -4,8 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>/* Android: não desenha atrás das barras do celular (algumas, como as do Samsung, não informam a altura e escondem as abas) */
-if (/Android/i.test(navigator.userAgent)) { document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1'); document.documentElement.classList.add('android'); }
+<script>/* Android: o Chrome novo desenha o app atrás das barras do celular (hora em cima, botões embaixo).
+   Mantém viewport-fit=cover para o celular informar o tamanho das barras; se ele não informar (Samsung), reserva um espaço seguro. */
+if (/Android/i.test(navigator.userAgent)) { document.documentElement.classList.add('android');
+  (function () {
+    var h = document.documentElement;
+    function medir() {
+      var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+      (document.body || h).appendChild(d); var t = d.offsetHeight, b = d.getBoundingClientRect().height - t; d.remove();
+      // app ocupa a tela inteira (atrás das barras) e o celular não disse quanto medem: usa a medida típica do Android
+      var cheia = window.innerHeight >= screen.height - 4;
+      h.style.setProperty('--seg-t', t > 0 ? t + 'px' : (cheia ? '30px' : '0px'));
+      h.style.setProperty('--seg-b', b > 0 ? b + 'px' : (cheia ? '50px' : '0px'));
+    }
+    if (document.body) medir(); else document.addEventListener('DOMContentLoaded', medir);
+    window.addEventListener('resize', function () { setTimeout(medir, 120); });
+  })();
+}
 /* modo noturno próprio do app: automático (segue o celular), claro ou escuro — aplicado antes de desenhar, sem piscar */
 (function () { var t = 'auto'; try { t = localStorage.getItem('festoff-tema') || 'auto'; } catch (e) {}
   var esc = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);

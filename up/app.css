@@ -975,3 +975,34 @@ html,body{overscroll-behavior-y:none}
 body{padding-bottom:calc(112px + var(--seg-b))}
 html.android body{padding-bottom:calc(124px + var(--seg-b))}
 @media (min-width:1000px) and (min-height:560px){body{padding-bottom:40px}}
+
+/* ===== palcos: fileira de nomes acima do mapa e cartãozinho por cima do mapa ===== */
+.palco-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:2px 20px}
+.palco-chips::-webkit-scrollbar{display:none}
+.palco-chips button{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.09);color:#fff;font:600 12.5px Poppins,sans-serif;white-space:nowrap}
+.palco-chips button i{width:10px;height:10px;border-radius:50%;flex:none}
+.palco-chips button b{font:700 10px Poppins,sans-serif;background:#FF4F6D;color:#fff;border-radius:99px;padding:1px 6px}
+.palco-chips button.on{background:#fff;color:#14112B}
+.mini-palco{position:absolute;left:10px;right:10px;bottom:10px;z-index:9;background:#1A1630;color:#fff;border-radius:20px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);animation:entra .2s ease-out}
+.mp-top{display:flex;gap:10px;align-items:flex-start}
+.mp-top img{width:52px;height:52px;border-radius:14px;flex:none;object-fit:cover}
+.mp-t{flex:1;min-width:0}.mp-t b{display:block;font-size:16px;line-height:1.2}.mp-t small{display:block;font-size:12px;color:#B3ADD3;line-height:1.35;margin-top:2px}
+.mp-t small em{font-style:normal;color:#FF8FA0;font-weight:700}
+.mp-x{width:28px;height:28px;flex:none;border-radius:50%;background:#262046;color:#D9D4EE;font-size:13px}
+.mp-bts{display:flex;gap:6px;margin-top:10px}
+.mp-bts button{flex:1;height:40px;border-radius:12px;background:#262046;color:#fff;font:700 12.5px Poppins,sans-serif;white-space:nowrap}
+.mp-bts button.f{background:#00B39C}
+.visor:has(.mini-palco) .ver-eu,.visor:has(.mini-palco) .maplibregl-ctrl-bottom-right{display:none}
+.visor.cheio .mini-palco{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + var(--seg-b))}
+/* seta do norte: só aparece com o mapa girado */
+.visor.mundo #btn-norte{display:none}
+.visor.mundo.girado #btn-norte{display:flex}
+/* notebook: os nomes dos palcos viram uma lista na coluna da direita */
+@media (min-width:1000px) and (min-height:560px){
+  body[data-aba="mapa"] .palco-chips{flex-wrap:wrap;overflow:visible;margin:0 0 12px;padding:0}
+  body[data-aba="mapa"] .palco-chips button{padding:9px 14px;font-size:13.5px}
+  .mini-palco{left:auto;right:14px;bottom:14px;width:380px}
+}
+
+/* mapa mais alto agora que os cartões grandes saíram */
+@media (max-width:999px) and (min-height:541px){.visor.mundo:not(.cheio){height:min(70vh,700px)}}

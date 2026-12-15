@@ -612,14 +612,14 @@
   function metrosTxt(d) { return d < 1000 ? Math.max(5, Math.round(d / 5) * 5) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'; }
   function htmlLugares() {
     var l = meusLugares();
-    var h = '<div class="lugares"><div class="lug-tit"><b>Meus lugares</b><small>só no seu celular</small></div>';
+    var h = '<div class="lugares"><div class="lug-tit"><b>Meus lugares</b><small>só no seu celular</small></div><button class="lug-add" data-acao="marcar-lugar">＋ Marcar um lugar</button>';
     if (!l.length) h += '<p class="lug-vazio">Marque o seu camping, o ponto de encontro ou onde deixou o carro. A bússola te leva de volta, mesmo sem internet.</p>';
     h += l.map(function (x) { var pp = palcoPerto(x), info = [];
       if (gps) info.push(metrosTxt(distGeo(gps, x)));
       if (pp) info.push('perto do ' + esc(pp.nome));
       return '<div class="lugar"><span class="lug-ic">' + LUG_IC[x.tipo] + '</span><span class="lug-t"><b>' + esc(x.nome) + '</b><small>' + (info.join(' · ') || 'marcado ' + (x.t ? diaCurto(isoDia(new Date(x.t))) + ' ' + hhmm(new Date(x.t)) : '')) + '</small></span>' +
         '<button class="lug-ir" data-acao="bussola" data-destino="' + x.id + '">🧭 Ir</button><button class="lug-mais" data-lugar="' + x.id + '" aria-label="Mudar ou apagar ' + esc(x.nome) + '">⋯</button></div>'; }).join('');
-    return h + '<button class="lug-add" data-acao="marcar-lugar">＋ Marcar um lugar</button></div>';
+    return h + '</div>';
   }
   // fileira com o nome de cada palco (AO VIVO = tocando agora) e o cartãozinho do palco tocado
   var miniPalco = null;

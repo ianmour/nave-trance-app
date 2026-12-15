@@ -415,7 +415,7 @@
     $('#visor').classList.toggle('noite', noite);
     marcadoresMundo();
     var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;
-    if (vis.recentrar) { vis.recentrar = false; if (!longeDaFesta) { var p = posPalco(palco(D.sel));
+    if (vis.recentrar) { vis.recentrar = false; mundo.vendoEu = false; if (longeDaFesta) { var p0 = posPalco(palco(D.sel)); mundo.map.jumpTo({ center: LL(p0.x, p0.y), zoom: 16, pitch: 50 }); } else { var p = posPalco(palco(D.sel));
       if (gps) { var bb = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); bb.extend(LL(p.x, p.y)); mundo.map.fitBounds(bb, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: 16.5, duration: 0 }); mundo.enquadrado = true; }
       else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), 15.5) }); } }
   }
@@ -429,9 +429,22 @@
     var m = mundo.map; if (!m || !gps || mundo.enquadrado || !U.mapa || !U.mapa.geo || !window.maplibregl) return;
     if (distGeo(gps, U.mapa.geo.centro) < 3000) { mundo.enquadrado = true; var pp = posPalco(palco(D.sel)), b0 = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); b0.extend(LL(pp.x, pp.y));
       var cv = m.project([gps.lon, gps.lat]), cx = m.getContainer(); if (cv.x < 30 || cv.y < 30 || cv.x > cx.clientWidth - 30 || cv.y > cx.clientHeight - 30) m.fitBounds(b0, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: 16.5, duration: 600 }); return; }
-    var dist = distGeo(gps, U.mapa.geo.centro); mundo.enquadrado = true; var f = LL(50, 50), b = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); b.extend(f);
+    // longe: o mapa abre na festa, de perto; um botão mostra onde você está, se quiser
+    mundo.enquadrado = true; botaoEu();
+  }
+  function kmTexto(d) { return d < 100000 ? (d / 1000).toFixed(1).replace('.', ',') : String(Math.round(d / 1000)); }
+  function botaoEu() {
+    var v = $('#visor'); if (!v) return; var b = v.querySelector('.ver-eu'), d = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0;
+    if (d < 3000) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('button'); b.className = 'ver-eu'; b.dataset.acao = 'ver-eu'; v.appendChild(b); }
+    b.innerHTML = mundo.vendoEu ? '<i class="festa"></i>Voltar pra festa' : '<i></i>Ver onde estou <u>· ' + kmTexto(d) + ' km</u>';
+  }
+  function verOndeEstou() {
+    var m = mundo.map; if (!m || !gps || !window.maplibregl) return;
+    if (mundo.vendoEu) { mundo.vendoEu = false; var q = posPalco(palco(D.sel)); m.flyTo({ center: LL(q.x, q.y), zoom: 16, pitch: 50, bearing: 0, duration: 1400 }); return botaoEu(); }
+    mundo.vendoEu = true; botaoEu(); var dist = distGeo(gps, U.mapa.geo.centro), b = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); b.extend(LL(50, 50));
     // muito longe: para num zoom em que o satélite guardado cobre a região toda (sem 'remendos')
-    m.fitBounds(b, { padding: { top: 70, bottom: 70, left: 50, right: 70 }, maxZoom: dist > 60000 ? 5.4 : 12, pitch: 0, bearing: 0, duration: 0 });
+    m.fitBounds(b, { padding: { top: 70, bottom: 90, left: 50, right: 70 }, maxZoom: dist > 60000 ? 5.4 : 12, pitch: 0, bearing: 0, duration: 1200 });
   }
   function marcadoresMundo() {
     if (!mundo.map) return; mundo.mk.forEach(function (m) { m.remove(); }); mundo.mk = [];
@@ -454,7 +467,8 @@
     var festa = LL(50, 50), longe = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0, meio = null;
     if (window.Mapa3D) meio = Mapa3D.viagem(mundo.map, longe > 3000 ? [gps.lon, gps.lat] : null, festa);
     enquadrarSeLonge();
-    if (meio) mk('<span class="dist-festa">' + (longe < 100000 ? (longe / 1000).toFixed(1).replace('.', ',') : Math.round(longe / 1000)) + ' km até a festa</span>', meio, 'center', 'longe-so');
+    if (meio) mk('<span class="dist-festa">' + kmTexto(longe) + ' km até a festa</span>', meio, 'center', 'longe-so');
+    botaoEu();
     zoomMundo();
   }
   function ajustarCone() { var e = mundo.eu && mundo.eu.querySelector('.cone'); if (e && bus.rumoCel !== null) e.style.setProperty('--h', (bus.rumoCel - mundo.map.getBearing()) + 'deg'); }
@@ -1649,6 +1663,7 @@
       case 'ajuda-gps': return folhaAjudaGPS();
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'tema': return folhaTema();
+      case 'ver-eu': return verOndeEstou();
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
       case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; corBarra(); document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;

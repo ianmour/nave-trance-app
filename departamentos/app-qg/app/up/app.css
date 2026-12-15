@@ -893,3 +893,8 @@ html.tema-escuro .tec-visor span{background:#3A2A12;color:#FFC861}html.tema-escu
 html.tema-escuro .tec-sug button{background:#123A36;color:#5FE0CC}html.tema-escuro .tec-sug button.on{background:#5FE0CC;color:#0E0B1C}
 html.tema-escuro .tec-ok:disabled{background:#2C2650;color:#8A84AE}
 html.tema-escuro .tec-visor b.vazio{color:#4A4270}
+
+/* iPhone (Safari): o desfoque das cores vazava pelos cantos arredondados; recorta de verdade */
+.pul{clip-path:inset(0 round 28px);-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.lat-topo{-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.lat-card{clip-path:inset(0 round 28px)}

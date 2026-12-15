@@ -65,10 +65,14 @@ export async function instalar(map, cfg) {
       const cx = new THREE.Box3().setFromObject(grp).getSize(new THREE.Vector3()), k = 26 / Math.max(cx.x, cx.z); grp.scale.set(k, k, k); grp.rotation.y = .6; g.add(grp); g.traverse((o) => { o.castShadow = true; }); cena.add(g); return; }
     const c = new THREE.Color(p.cor), claro = c.clone().lerp(new THREE.Color('#ffffff'), .55);
     const tab = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.12, 1.4, 6), new THREE.MeshStandardMaterial({ color: NOITE ? 0x2a2245 : 0xf4efe6, roughness: .9 })); tab.position.y = .7; g.add(tab);
-    const n = grande ? 12 : 8; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, poste = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, grande ? 11 : 7, 6), new THREE.MeshStandardMaterial({ color: 0xffffff })); poste.position.set(Math.cos(a) * r * .92, (grande ? 11 : 7) / 2 + 1.4, Math.sin(a) * r * .92); g.add(poste); }
-    // lona listrada: gomos alternando a cor do palco e um tom claro
-    const h0 = grande ? 12.4 : 8.4, alto = grande ? 14 : 8;
-    for (let k = 0; k < n; k++) { const gomo = new THREE.Mesh(new THREE.ConeGeometry(r, alto, 2, 1, true, k / n * Math.PI * 2, Math.PI * 2 / n), new THREE.MeshStandardMaterial({ color: k % 2 ? c : claro, side: THREE.DoubleSide, roughness: .6, emissive: NOITE ? c : 0x000000, emissiveIntensity: NOITE ? .35 : 0 })); gomo.position.y = h0 + alto / 2; g.add(gomo); }
+    const n = grande ? 12 : 8; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, poste = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, grande ? 8 : 5.4, 6), new THREE.MeshStandardMaterial({ color: 0xeeeeee })); poste.position.set(Math.cos(a) * r * 1.04, (grande ? 8 : 5.4) / 2 + 1.2, Math.sin(a) * r * 1.04); g.add(poste); }
+    // tenda tensionada de uma cor só (lona lisa, sobe suave nas bordas e afina no mastro)
+    const h0 = grande ? 9 : 6.4, alto = grande ? 24 : 13, perfil = [];
+    for (let k = 0; k <= 24; k++) { const t = k / 24; perfil.push(new THREE.Vector2(Math.max(.5, r * 1.08 * (1 - t)), h0 + alto * Math.pow(t, 1.8))); }
+    const lona = new THREE.Mesh(new THREE.LatheGeometry(perfil, 48), new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color('#ffffff'), .18), side: THREE.DoubleSide, roughness: .75, emissive: NOITE ? c : 0x000000, emissiveIntensity: NOITE ? .3 : 0 }));
+    g.add(lona);
+    // barrado da lona caindo entre os postes
+    const barra = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.08, r * 1.08, 1.2, 48, 1, true), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .8 })); barra.position.y = h0 - .4; g.add(barra);
     const mastro = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 6, 6), new THREE.MeshStandardMaterial({ color: 0xffffff })); mastro.position.y = h0 + alto + 3; g.add(mastro);
     const band = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, emissive: c, emissiveIntensity: NOITE ? .6 : .15 })); band.position.set(2, h0 + alto + 4.6, 0); g.add(band);
     g.traverse((o) => { o.castShadow = true; }); cena.add(g);
@@ -129,9 +133,9 @@ export async function instalar(map, cfg) {
     camera.projectionMatrix = new THREE.Matrix4().fromArray(mm).multiply(l); }
   function criar(m, gl) { if (!RENDER) { RENDER = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); RENDER.autoClear = false; RENDER.shadowMap.enabled = true; RENDER.shadowMap.type = THREE.PCFSoftShadowMap; } }
   const camadaChao = { id: 'chao-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = performance.now() / 1000; RENDER.resetState(); RENDER.render(cenaChao, camera); } };
+    render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = performance.now() / 1000; RENDER.resetState(); RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cenaChao, camera); } };
   const camada = { id: 'modelos-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); RENDER.render(cena, camera); } };
+    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
   map.addLayer(camadaChao, map.getLayer('espuma') ? 'espuma' : undefined);
   map.addLayer(camada, map.getLayer('feixe') ? 'feixe' : undefined);
   window.MODELOS_OK = true;

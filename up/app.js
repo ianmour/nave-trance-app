@@ -2046,11 +2046,18 @@
   }
   function avisoOk(id) { contar('avisoLido'); D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
 
-  /* ---------- abertura animada: só quando o app abre do zero (voltar com ele aberto não repete) ---------- */
+  /* ---------- abertura animada: toda vez que o app abre do zero (voltar com ele ainda aberto não repete),
+     em qualquer aparelho. Quem pediu "reduzir movimento" no celular vê uma versão suave, só aparecendo e sumindo. ---------- */
   function abertura() {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var hoje = isoDia(new Date()); try { if (localStorage.getItem('festoff-abertura') === hoje) return; localStorage.setItem('festoff-abertura', hoje); } catch (e) {} // só na 1ª vez do dia
+    try { if (sessionStorage.getItem('festoff-sem-abertura')) { sessionStorage.removeItem('festoff-sem-abertura'); return; } } catch (e) {}
+    var calmo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     var ov = document.createElement('div'); ov.id = 'abertura';
+    var fundo = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff'; ov.style.background = fundo;
+    if (calmo) {
+      ov.innerHTML = '<img class="ab-logo" src="icones/mandala-transparente-512.png" alt="">'; document.body.appendChild(ov);
+      ov.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(function () { ov.remove(); }, 950); return;
+    }
     ov.innerHTML = '<i class="ab-anel"></i><img class="ab-logo" src="icones/mandala-transparente-512.png" alt="">';
     document.body.appendChild(ov);
     var logo = ov.querySelector('.ab-logo'), anel = ov.querySelector('.ab-anel'), alvo = document.querySelector('.logo-up');
@@ -2064,7 +2071,7 @@
       var r = logo.getBoundingClientRect(), t = alvo && alvo.getBoundingClientRect();
       var fim = t && t.width ? 'translate(' + (t.left + t.width / 2 - (r.left + r.width / 2)) + 'px,' + (t.top + t.height / 2 - (r.top + r.height / 2)) + 'px) scale(' + (t.width * .87 / r.width) + ')' : 'scale(.6)';
       logo.animate([{ transform: 'none' }, { transform: fim }], { duration: 460, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
-      ov.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 400, delay: 80, easing: 'ease-in', fill: 'forwards' });
+      ov.animate([{ backgroundColor: fundo }, { backgroundColor: 'transparent' }], { duration: 400, delay: 80, easing: 'ease-in', fill: 'forwards' });
       if (alvo) setTimeout(function () { alvo.style.transition = 'opacity .15s'; alvo.style.opacity = '1'; }, 390);
       setTimeout(function () { if (alvo) { alvo.style.opacity = ''; alvo.style.transition = ''; } ov.remove(); }, 540);
     }, 800);
@@ -2142,7 +2149,8 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!ehAtualizacao || recarregou) return; recarregou = true;
       var ocupado = function () { var a = document.activeElement; return (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) || !$('#folha').hidden; };
-      if (!ocupado()) location.reload(); else document.addEventListener('visibilitychange', function () { if (document.hidden) location.reload(); });
+      var recarregar = function () { try { sessionStorage.setItem('festoff-sem-abertura', '1'); } catch (e) {} location.reload(); }; // recarga da atualização: sem repetir a abertura
+      if (!ocupado()) recarregar(); else document.addEventListener('visibilitychange', function () { if (document.hidden) recarregar(); });
     });
   }
   setTimeout(guardarMundo, 5000);

@@ -278,6 +278,13 @@
   function corBarra() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', mapaCheio || D.aba === 'mapa' || document.documentElement.classList.contains('tema-escuro') ? '#0E0B1C' : '#F4F5F9'); }
   // modo noturno próprio: 'auto' (segue o celular), 'claro' ou 'escuro'
   function temaAtual() { try { return localStorage.getItem('festoff-tema') || 'auto'; } catch (e) { return 'auto'; } }
+  // tela cheia do mapa: a página por trás não rola (no iPhone, arrastar o mapa rolava a página e os botões saíam da tela)
+  var rolagemSalva = null;
+  function travarRolagem(sim) {
+    var b = document.body;
+    if (sim && rolagemSalva === null) { rolagemSalva = window.scrollY; b.style.position = 'fixed'; b.style.top = -rolagemSalva + 'px'; b.style.left = '0'; b.style.right = '0'; }
+    else if (!sim && rolagemSalva !== null) { b.style.position = b.style.top = b.style.left = b.style.right = ''; window.scrollTo(0, rolagemSalva); rolagemSalva = null; }
+  }
   function aplicarTema() {
     var t = temaAtual(), esc = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('tema-escuro', esc); corBarra();
@@ -1787,7 +1794,7 @@
       case 'ver-eu': return verOndeEstou();
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
-      case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; corBarra(); document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
+      case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; corBarra(); document.body.classList.toggle('mapa-cheio', mapaCheio); travarRolagem(mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;
       case 'cancelar': modo = null; return redesenhar();
       case 'foto-mapa': return $('#foto-mapa').click();
       case 'exportar': return exportar();
@@ -1913,7 +1920,7 @@
     try {
       r = r && r.festoff ? r : { aba: 'inicio' };
       if (r.aba !== D.aba) irAba(r.aba);
-      if (!!r.cheio !== !!mapaCheio) { mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); corBarra(); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
+      if (!!r.cheio !== !!mapaCheio) { mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); travarRolagem(mapaCheio); corBarra(); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
       var pg = $('#pagina');
       if (r.pag && r.pag.palco) { if (pg.className.indexOf('tela-') >= 0) fecharEspecial(); abrirPalco(r.pag.palco); }
       else if (!r.pag && pg && !pg.hidden) { fecharEspecial(); fecharPagina(); }

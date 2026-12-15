@@ -1888,7 +1888,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { contar('abas', a); if (a !== 'mapa') miniPalco = null; if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado) ligarGPS(atualizarMapa); if (a !== 'mapa') mundo.enquadrado = false; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
+  function irAba(a) { contar('abas', a); if (a !== 'mapa') miniPalco = null; if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado && gpsSemPerguntar()) ligarGPS(atualizarMapa); if (a !== 'mapa') mundo.enquadrado = false; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
@@ -2187,11 +2187,16 @@
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
   // GPS já permitido: liga sozinho quando o mapa aparece (inclusive quando o app abre direto na aba Mapa)
-  document.addEventListener('click', function () { if (D.dirOk && !bus.ouvindo) ligarBussola(true); }, true);
+  // a direção (movimento) só é pedida quando a pessoa usa a bússola ou o Seguir: nunca só por abrir o app
   window.addEventListener('hashchange', abrirLinkAmigo); setTimeout(abrirLinkAmigo, 300);
+  // o que o celular diz da localização: 'granted' (liberada), 'prompt' (ia perguntar de novo), 'denied' ou null (não sabe dizer)
+  var permGeo = null;
+  function gpsSemPerguntar() { return permGeo !== 'prompt' && permGeo !== 'denied'; }
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { permGeo = r.state; r.onchange = function () { permGeo = r.state; }; }).catch(function () {}); } catch (e) {}
   function gpsAoAbrir() { if (D.aba === 'mapa' && D.gpsLigado && navigator.geolocation) ligarGPS(function () { atualizarMapa(); }); }
-  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted' && !D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); }).catch(gpsAoAbrir); else gpsAoAbrir(); } catch (e) { gpsAoAbrir(); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
+  // só liga sozinho se o celular já deixa SEM perguntar ("granted"); se fosse perguntar de novo, espera a pessoa tocar no GPS
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { permGeo = r.state; if (r.state === 'granted') { if (!D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); } }).catch(function () {}); } catch (e) {}
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && gpsSemPerguntar() && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {
     var ehAtualizacao = false, recarregou = false;

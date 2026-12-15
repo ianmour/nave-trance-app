@@ -2135,10 +2135,12 @@
   // pergunta dos avisos, tour e avisos novos só depois que a pessoa entra no festival (não por cima da tela de escolher festival)
   function depoisDeEntrar(fn) {
     if (!document.body.classList.contains('com-hub')) return fn();
-    var ob = new MutationObserver(function () { if (!document.body.classList.contains('com-hub')) { ob.disconnect(); setTimeout(fn, 400); } });
+    var ob = new MutationObserver(function () { if (!document.body.classList.contains('com-hub')) { ob.disconnect(); setTimeout(fn, 120); } });
     ob.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
-  setTimeout(function () { depoisDeEntrar(function () { proximaPergunta(document.body.dataset.entrouAgora ? 300 : 900); }); }, 400);
+  // sem esperar à toa: aparece assim que a animação de abertura termina (ou na hora, se não teve abertura)
+  function quandoAberturaAcabar(fn) { (function ver() { if (document.getElementById('abertura')) setTimeout(ver, 50); else fn(); })(); }
+  setTimeout(function () { depoisDeEntrar(function () { quandoAberturaAcabar(function () { proximaPergunta(40); }); }); }, 0);
   /* ---------- botão VOLTAR do Android (e voltar do navegador) ----------
      Cada tela aberta (aba, janela de baixo, página, mapa em tela cheia) vira um passo no histórico.
      Voltar fecha o que está por cima ou volta para a tela anterior, em vez de sair do app. */

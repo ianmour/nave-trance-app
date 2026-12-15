@@ -1,5 +1,5 @@
 // Guarda o app inteiro (com fotos) no celular: depois de aberto uma vez com sinal, funciona sem internet.
-var CACHE = 'up19-v68';
+var CACHE = 'up19-v69';
 var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'festivais.js', 'hub.js', 'manifest.webmanifest', 'fontes/fontes.css',
   'fontes/poppins-400-ext.woff2','fontes/poppins-400-lat.woff2','fontes/poppins-500-ext.woff2','fontes/poppins-500-lat.woff2','fontes/poppins-600-ext.woff2','fontes/poppins-600-lat.woff2','fontes/poppins-700-ext.woff2','fontes/poppins-700-lat.woff2','fontes/poppins-800-ext.woff2','fontes/poppins-800-lat.woff2',
   'fotos/mapa-up18.jpg','artes/arte-1.jpg','artes/arte-2.jpg','artes/arte-3.jpg','artes/arte-4.jpg','artes/arte-5.jpg','artes/arte-6.jpg','artes/arte-7.jpg','artes/arte-8.jpg','artes/arte-9.jpg','artes/arte-10.jpg','artes/arte-11.jpg','artes/arte-12.jpg','artes/arte-13.jpg','artes/palco-main.jpg','artes/palco-303.jpg','artes/palco-tropik.jpg','artes/palco-paralello.jpg','artes/palco-beach.jpg','artes/palco-artboat.jpg','artes/palco-circulou.jpg',
@@ -7,7 +7,7 @@ var ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'dados.js', 'festivais.
   'mapa3d.js', 'modelos3d.js', 'mundo/globo.json', 'mundo/sat/lista.json', 'vendor/three/three.module.min.js', 'vendor/three/loaders/GLTFLoader.js', 'vendor/three/utils/BufferGeometryUtils.js', 'modelos3d/Textures/colormap.png', 'modelos3d/texturas/waternormals.jpg', 'modelos3d/texturas/detalhe-chao.jpg',
   'modelos3d/palm-detailed-bend.glb','modelos3d/ship-medium.glb','modelos3d/tent_detailedClosed.glb','modelos3d/tent_detailedOpen.glb','modelos3d/tent_smallClosed.glb','modelos3d/tree_default.glb','modelos3d/tree_detailed.glb','modelos3d/tree_fat.glb','modelos3d/tree_oak.glb','modelos3d/tree_palmBend.glb','modelos3d/tree_palmDetailedTall.glb','modelos3d/tree_palmTall.glb',
   'icones/festa/caminho.png','icones/festa/onibus.png','icones/festa/sino.png','icones/festa/o-que-levar.png','icones/festa/bussola.png','icones/festa/line-up.png','icones/festa/mapa.png','icones/festa/amigos.png','icones/festa/pulseira.png','icones/festa/sem-sinal.png','icones/festa/palcos.png','icones/festa/carro.png','icones/festa/aviao.png',
-  'icones/mandala-180.png', 'icones/mandala-192.png', 'icones/mandala-512.png', 'icones/mandala-transparente-512.png', 'icones/nome-gradiente.png'];
+  'icones/mandala-180.png', 'icones/mandala-192.png', 'icones/mandala-512.png', 'icones/mandala-transparente-512.png', 'icones/nome-gradiente.png', 'icones/qr-festoff.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS.map(function (u) { return new Request(u, { cache: 'reload' }); })); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('up19-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }));

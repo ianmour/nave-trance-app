@@ -1373,12 +1373,14 @@
     if (el.dataset.feito === (patros().length ? 'p' : 'o')) return;
     var p = patros()[0], h;
     if (p) { contar('patroVisto', p.id);
-      h = '<div class="lat-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</div><span class="lat-rot">Patrocinador</span><h3>' + esc(p.chamada || p.nome) + '</h3>' + (p.texto ? '<p>' + esc(p.texto) + '</p>' : '') +
-        '<button class="lat-link" data-acao="bussola" data-destino="s:' + esc(p.id) + '">Onde fica →</button>';
+      h = '<div class="lat-card lat-patro" style="--cor:' + (p.cor || '#C13CFF') + '"><div class="lat-topo"><span class="lat-rot">Patrocinador do festival</span><div class="lat-logo">' + patroSelo(p) + '</div><h3>' + esc(p.chamada || p.nome) + '</h3></div><div class="lat-corpo"><p>' + esc(p.texto || '') + '</p>' +
+        '<button class="btn largo laranja" data-acao="bussola" data-destino="s:' + esc(p.id) + '">Onde fica no festival</button></div></div>';
     } else {
-      h = '<img class="lat-marca" src="icones/mandala-transparente-512.png" alt=""><span class="lat-rot">Para organizadores</span><h3>Seu festival no FestOff</h3><p>Funciona sem internet, no celular do público.</p><a class="lat-link" href="https://www.instagram.com/festoff.app/" target="_blank" rel="noopener">Falar com a gente →</a>';
+      h = '<div class="lat-card"><div class="lat-topo"><span class="lat-rot">Para organizadores</span><h3>Leve o FestOff pro seu festival</h3><p>O app que funciona sem internet, no celular de todo o público.</p></div><div class="lat-corpo"><ul>' +
+        [['sem-sinal', 'Funciona sem sinal'], ['mapa', 'Mapa e bússola até o palco'], ['sino', 'Avisos direto no celular'], ['line-up', 'Relatório de quantos usaram']].map(function (t) { return '<li><img src="icones/festa/' + t[0] + '.png" alt="">' + t[1] + '</li>'; }).join('') +
+        '</ul><a class="btn largo laranja" href="https://www.instagram.com/festoff.app/" target="_blank" rel="noopener">Falar com a gente</a><small>@festoff.app no Instagram</small></div></div>';
     }
-    h += '<div class="lat-espaco"></div><div class="lat-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"></div><div class="lat-qr-txt">Aponte a câmera e<br>abra no celular</div>';
+    h += '<div class="lat-card lat-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"><div><b>Vai pra festa?</b><span>Aponte a câmera do celular e abra o app lá. Ele funciona sem internet.</span><em>festoff.com.br</em></div></div>';
     el.innerHTML = h; el.dataset.feito = p ? 'p' : 'o';
   }
   function redesenhar() {

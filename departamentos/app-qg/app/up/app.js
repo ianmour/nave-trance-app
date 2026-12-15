@@ -754,8 +754,11 @@
     pg.hidden = false; return true;
   }
   // Uma tela só com as 3 permissões (avisos, localização, fotos), cada uma com chave para desligar
+  // computador (mouse, sem toque): não pede nada ao abrir; o GPS dá pra ligar no mapa
+  var ehComputador = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) && !(navigator.maxTouchPoints > 0) && !/Android|iP(hone|ad|od)/.test(navigator.userAgent);
   function pendentes() {
     var l = [];
+    if (ehComputador) return l;
     if (!DEMO && U.id && !D.pushOk && !D.pushPerguntado && pushPossivel() && Notification.permission === 'default' && !(ehIOS && !instalado)) l.push(['push', 'sino', 'Avisos antes do festival', 'Horários, line-up e como chegar, direto no celular.']);
     if (!DEMO && !D.gpsPerguntado && navigator.geolocation) l.push(['gps', 'bussola', 'Sua localização', 'Para o mapa e a bússola. Fica só no seu celular.']);
     return l;
@@ -965,7 +968,7 @@
     { alvo: null, aba: 'inicio', t: 'Bem-vindo ao FestOff!', x: 'Rapidinho eu te mostro como o app funciona. Ele foi feito para funcionar <b>sem internet</b> lá dentro.' },
     { alvo: '#heroi', aba: 'inicio', t: 'Guia e avisos', x: 'Deslize para o lado: o guia do festival, como chegar e os avisos da organização.' },
     { alvo: '.abas [data-aba="prog"]', aba: 'prog', t: 'Meu dia', x: 'Toque na <b>⭐</b> dos DJs que quer ver. Aqui aparece a sua programação, e o app avisa se dois shows batem.' },
-    { alvo: '.abas [data-aba="mapa"]', aba: 'mapa', t: 'Mapa', x: 'O <b>GPS funciona sem internet</b>. Veja os palcos, marque o seu camping e use a bússola.' },
+    { alvo: '.abas [data-aba="mapa"]', aba: 'prog', t: 'Mapa', x: 'O <b>GPS funciona sem internet</b>. Veja os palcos, marque o seu camping e use a bússola.' },
     { alvo: '.abas [data-aba="amigos"]', aba: 'amigos', t: 'Amigos', x: 'Mande a sua posição por <b>SMS</b> e combine o ponto de encontro. A bússola te leva até eles.' },
     { alvo: '.abas [data-aba="gastos"]', aba: 'gastos', t: 'Gastos', x: 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.' },
     { alvo: '.abas [data-aba="itens"]', aba: 'itens', t: 'Itens', x: 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.' },
@@ -989,6 +992,13 @@
     if (p.alvo && !alvo) { tour.i++; return passoTour(); }
     var luz = r ? '<div class="tour-luz" style="left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px"></div>' : '<div class="tour-luz tour-sem"></div>';
     var embaixo = r && r.top < innerHeight / 2, pos = !r ? 'top:50%;transform:translateY(-50%)' : embaixo ? 'top:' + (r.bottom + m + 14) + 'px' : 'bottom:' + (innerHeight - r.top + m + 14) + 'px';
+    // tela larga: o balão fica perto do que está aceso (ao lado, se couber), e não solto no meio
+    if (r && innerWidth >= 1000) {
+      var bw = 420, bh = 210, xx, yy;
+      if (r.right + m + 20 + bw < innerWidth - 16) { xx = r.right + m + 20; yy = Math.max(16, Math.min(r.top + r.height / 2 - bh / 2, innerHeight - bh - 16)); }
+      else { xx = Math.max(16, Math.min(r.left + r.width / 2 - bw / 2, innerWidth - bw - 16)); yy = embaixo ? r.bottom + m + 14 : Math.max(16, r.top - m - 14 - bh); }
+      pos = 'left:' + Math.round(xx) + 'px;right:auto;top:' + Math.round(yy) + 'px;width:' + bw + 'px;margin:0';
+    }
     el.innerHTML = luz + '<div class="tour-balao" style="' + pos + '"><div class="tour-pontos">' + TOUR.map(function (x, k) { return '<i' + (k === tour.i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
       '<small>' + (tour.i + 1) + ' de ' + TOUR.length + '</small><b>' + p.t + '</b><p>' + p.x + '</p>' +
       '<div class="tour-bt">' + (p.fim ? '<button class="tour-pular" data-tour="voltar">Voltar</button><button class="btn largo" data-tour="fim">Começar</button>' : (tour.i > 0 ? '<button class="tour-pular" data-tour="voltar">Voltar</button>' : '') + '<button class="tour-pular" data-tour="pular">Pular</button><button class="btn" data-tour="prox">Próximo</button>') + '</div></div>';

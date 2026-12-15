@@ -685,6 +685,47 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
 .tour-pontos{display:flex;gap:5px;margin:0 0 8px}.tour-pontos i{width:6px;height:6px;border-radius:99px;background:#E1DEEC;transition:.2s}.tour-pontos i.on{width:18px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
 /* Android: margem de segurança nas abas e no topo, mesmo se o celular não informar o tamanho das barras */
-:root{color-scheme:only light}
+html{color-scheme:light}
 html.android .abas{bottom:calc(14px + var(--seg-b))}
 html.android body{padding-bottom:calc(104px + var(--seg-b))}
+
+/* ================= MODO NOTURNO (escolhido pela pessoa ou seguindo o celular) ================= */
+html.tema-escuro{color-scheme:dark;
+  --bg:#0E0B1C; --card:#1A1630; --tinta:#F1EEFA; --tinta-2:#D6D0F0; --cinza:#9C96BD; --linha:#2C2650;
+  --sombra:0 10px 30px rgba(0,0,0,.35); --sombra-forte:0 18px 40px rgba(0,0,0,.5)}
+/* coisas que usavam a "tinta" escura como fundo continuam escuras (um tom acima do fundo) */
+html.tema-escuro .escuro{background:#201A3D}
+html.tema-escuro .chip.on,html.tema-escuro .pontos i.on{background:#F1EEFA;color:#14112B}
+html.tema-escuro .passo.viagem .item{background:#2A2350;color:#fff}
+html.tema-escuro body.escuro-fundo,html.tema-escuro .pagina.tela-bussola{background:#0E0B1C}
+html.tema-escuro .aviso{background:#F1EEFA;color:#14112B}
+html.tema-escuro .hub-my.agora{background:#2A2350}
+/* cartões e superfícies que eram brancas */
+html.tema-escuro .hub,html.tema-escuro #abertura,html.tema-escuro .foto-corpo{background:#0E0B1C}
+html.tema-escuro .tour-balao,html.tema-escuro .modo.on,html.tema-escuro .caminho .btn.claro,html.tema-escuro .hub-fc .tag,html.tema-escuro .pagina .voltar,html.tema-escuro .slide-ic .selo{background:#1A1630;color:var(--tinta)}
+html.tema-escuro .hub-qr{background:#1A1630}
+html.tema-escuro .modo{background:#231D40}
+html.tema-escuro .folha .fechar,html.tema-escuro .item .redondo,html.tema-escuro .estrela,html.tema-escuro .mini,html.tema-escuro .hub-link,html.tema-escuro .hub-busca,html.tema-escuro .hub-my{background:#262046}
+html.tema-escuro .estrela.on{background:#3A2A1C;color:var(--laranja)}
+html.tema-escuro .mini.ok,html.tema-escuro .tag.verde{background:#123A36;color:#5FE0CC}
+html.tema-escuro .tag{background:#3A2A12;color:#FFC861}
+html.tema-escuro .tag.coral{background:#3D1C24;color:#FF8FA0}
+html.tema-escuro .tag.cinza,html.tema-escuro .barra,html.tema-escuro .tour-pontos i{background:#2C2650;color:var(--cinza)}
+html.tema-escuro .tour-pontos i.on{background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
+html.tema-escuro .dica,html.tema-escuro .linha-amigo{background:#1E1838;color:#C9C3E6}
+html.tema-escuro .mare-item{background:#1F2440}
+html.tema-escuro .mare-item.alta{background:#13334A;color:#7FD8F2}
+html.tema-escuro .aviso-estrada{background:#3A1A20;border-color:#7A2F38}
+html.tema-escuro .caminho{background:#33280F;border-color:#7A5E1E}
+html.tema-escuro .bus-mini{background:#2A2350;color:#B9A8FF}
+html.tema-escuro .foto-r,html.tema-escuro .foto-grande,html.tema-escuro .galeria img{background-color:#262046}
+html.tema-escuro .role-insta,html.tema-escuro .marcar-op button{background:#1A1630}
+html.tema-escuro .role-insta small,html.tema-escuro .lat-corpo small,html.tema-escuro .lat-qr span{color:#A9A3C8}
+/* cartões do carrossel com ícone: a cor clara vira um tom escuro da mesma cor */
+html.tema-escuro .slide-ic{background:color-mix(in srgb,var(--tint,#D3F1EA) 16%,#1A1630)!important}
+/* banner do notebook */
+html.tema-escuro .lat-card{background:#1A1630}
+html.tema-escuro .lat-qr img{background:#fff;padding:4px}
+html.tema-escuro .lat-corpo li,html.tema-escuro .lat-qr b,html.tema-escuro .lat-corpo p{color:var(--tinta)}
+/* telas de aviso (já são escuras) continuam iguais */
+html.tema-escuro .slide-ic{border-color:rgba(255,255,255,.08)}

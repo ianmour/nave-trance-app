@@ -164,6 +164,7 @@
     ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>',
     imagem: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8.5"/>',
     seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     expandir: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     caminho: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
     amigos: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.8 4.5 4.4"/>',
@@ -274,7 +275,19 @@
   /* ---------- mapa infinito: mapa do mundo guardado no celular (MapLibre + OpenStreetMap) com a foto aérea do festival por cima ---------- */
   var mapaCheio = false;
   // cor da barra do celular (em cima): escura no mapa e na tela cheia, clara no resto
-  function corBarra() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', mapaCheio || D.aba === 'mapa' ? '#0E0B1C' : '#F4F5F9'); }
+  function corBarra() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', mapaCheio || D.aba === 'mapa' || document.documentElement.classList.contains('tema-escuro') ? '#0E0B1C' : '#F4F5F9'); }
+  // modo noturno próprio: 'auto' (segue o celular), 'claro' ou 'escuro'
+  function temaAtual() { try { return localStorage.getItem('festoff-tema') || 'auto'; } catch (e) { return 'auto'; } }
+  function aplicarTema() {
+    var t = temaAtual(), esc = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('tema-escuro', esc); corBarra();
+  }
+  if (window.matchMedia) { var mqTema = matchMedia('(prefers-color-scheme: dark)'); (mqTema.addEventListener ? mqTema.addEventListener.bind(mqTema, 'change') : mqTema.addListener.bind(mqTema))(function () { if (temaAtual() === 'auto') aplicarTema(); }); }
+  function folhaTema() {
+    var t = temaAtual();
+    abrirFolha('<h2>Aparência</h2><p class="cinza" style="margin:-4px 0 12px">Escolha como o app fica no seu celular.</p><div class="modos">' +
+      [['auto', '🌗', 'Automático', 'segue o celular'], ['claro', '☀️', 'Claro', ''], ['escuro', '🌙', 'Noturno', '']].map(function (x) { return '<button class="modo' + (t === x[0] ? ' on' : '') + '" data-tema="' + x[0] + '"><span style="font-size:24px">' + x[1] + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; }).join('') + '</div>');
+  }
   var mundo = { map: null, el: null, mk: [], noite: null, carregando: false, falhou: false };
   function temMundo() { return !!(U.mundo && transf() && !mundo.falhou); }
   function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO && !!window.Mapa3D; }
@@ -496,7 +509,7 @@
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'Festival') + ' · guia não oficial' : (U.nomeCompleto || U.festival || 'Festival')) + ' · trocar ▾</small></span></button></div>' +
-      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'aviao') + '</button>' + '</div></div>';
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="tema" aria-label="Modo claro ou noturno">' + ic('lua') + '</button><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'aviao') + '</button>' + '</div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_VOLTA ? 'Você está no festival · ' + MODOS[D.viagem.modo].volta.toLowerCase() + ' em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
@@ -1559,6 +1572,7 @@
     if (ds.fotoTag) { var ft = ds.fotoTag.split(':'), rf = D.role.filter(function (x) { return x.id === ft[0]; })[0]; if (rf) { rf.tag = rf.tag === ft[1] ? '' : ft[1]; gravar(); folhaFoto(rf.id); redesenhar(); } return; }
     if (ds.apagarFoto) { if (confirm('Apagar esta foto?')) { D.role.forEach(function (x) { if (x.id === ds.apagarFoto && x.env === true) { D.fotoApagarPend = (D.fotoApagarPend || []).concat(x.id); setTimeout(enviarFotos, 500); } }); D.role = D.role.filter(function (x) { return x.id !== ds.apagarFoto; }); fotoApagar(ds.apagarFoto); gravar(); fecharEspecial(); redesenhar(); } return; }
     if (ds.verFoto) { var rv = D.role.filter(function (x) { return x.id === ds.verFoto; })[0]; fecharEspecial(); irAba('mapa'); if (rv && rv.lat) setTimeout(function () { if (mundo.map) mundo.map.easeTo({ center: [rv.lon, rv.lat], zoom: 17, duration: 700 }); var vz = $('#visor'); if (vz) vz.scrollIntoView({ block: 'center' }); }, 700); return; }
+    if (ds.tema) { try { localStorage.setItem('festoff-tema', ds.tema); } catch (e) {} aplicarTema(); folhaTema(); return; }
     if (ds.mover) { D.sel = ds.mover; gravar(); fecharFolha(); modo = { tipo: 'posicao', texto: 'Toque no mapa onde fica o <b>' + esc(palco(ds.mover).nome) + '</b>' }; redesenhar(); return; }
     if (ds.tipo) {
       fecharFolha();
@@ -1624,6 +1638,7 @@
       case 'como-chegar': return folhaComoChegar();
       case 'ajuda-gps': return folhaAjudaGPS();
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
+      case 'tema': return folhaTema();
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
       case 'tela-cheia': setTimeout(sincronizarHistorico, 0); mapaCheio = !mapaCheio; corBarra(); document.body.classList.toggle('mapa-cheio', mapaCheio); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); var v = $('#visor'); if (v && !mapaCheio) v.scrollIntoView({ block: 'center' }); }, 60); return;

@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <script>/* Android: não desenha atrás das barras do celular (algumas, como as do Samsung, não informam a altura e escondem as abas) */
-if (/Android/i.test(navigator.userAgent)) { document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1'); document.documentElement.classList.add('android'); }</script>
+if (/Android/i.test(navigator.userAgent)) { document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1'); document.documentElement.classList.add('android'); }
+/* modo noturno próprio do app: automático (segue o celular), claro ou escuro — aplicado antes de desenhar, sem piscar */
+(function () { var t = 'auto'; try { t = localStorage.getItem('festoff-tema') || 'auto'; } catch (e) {}
+  var esc = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (esc) document.documentElement.classList.add('tema-escuro'); })();</script>
 <title>FestOff</title>
 <meta name="theme-color" content="#F4F5F9">
 <meta name="apple-mobile-web-app-capable" content="yes">

@@ -912,3 +912,12 @@ html.tema-escuro .pagina p.sobre,html.tema-escuro .folha p,html.tema-escuro .cam
 html.tema-escuro .cartao-push small,html.tema-escuro .role-insta small,html.tema-escuro .role-envio,html.tema-escuro .lat-corpo small,html.tema-escuro .lat-qr span,html.tema-escuro .hub-lado-qr span{color:#C3BDE0}
 
 html.tema-escuro .slide:not(.slide-ic) .selo{color:#14112B}
+
+/* tela cheia do mapa: nada rola por trás */
+body.mapa-cheio{overflow:hidden;overscroll-behavior:none}
+html:has(body.mapa-cheio){overflow:hidden;overscroll-behavior:none}
+.visor.cheio{touch-action:none;overscroll-behavior:contain}
+/* créditos do mapa (i) abertos: ficam por cima de tudo e o botão "Ver onde estou" sai da frente */
+.visor .maplibregl-ctrl-bottom-right{z-index:8}
+.visor:has(.maplibregl-compact-show) .ver-eu{opacity:0;pointer-events:none}
+.visor .maplibregl-ctrl-attrib.maplibregl-compact-show{max-width:calc(100% - 24px);background:rgba(255,255,255,.96);border-radius:14px;padding:6px 40px 6px 12px;line-height:1.4}

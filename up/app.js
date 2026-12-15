@@ -99,9 +99,9 @@
   function b64uBytes(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function inscreverPush(sub) { return fetch(RELATORIO + '/inscrever', { method: 'POST', body: JSON.stringify({ f: U.id, sub: sub.toJSON() }), headers: { 'Content-Type': 'text/plain' } }).then(function (r) { if (!r.ok) throw new Error('servidor'); D.pushOk = true; D.pushEm = Date.now(); gravar(); }); }
   function ativarPush() {
-    if (!pushPossivel()) return aviso('Este celular não aceita notificações do app');
-    if (navigator.onLine === false) return aviso('Precisa de internet para ativar');
-    Notification.requestPermission().then(function (p) {
+    if (!pushPossivel()) { aviso('Este celular não aceita notificações do app'); return Promise.resolve(); }
+    if (navigator.onLine === false) { aviso('Precisa de internet para ativar'); return Promise.resolve(); }
+    return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') { aviso('Notificações não liberadas'); return redesenhar(); }
       return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUB) }); }); })
         .then(inscreverPush).then(function () { redesenhar(); aviso('Pronto! Os avisos vão chegar no celular'); });
@@ -683,10 +683,43 @@
       '<button class="btn largo" data-acao="gps-sim">Liberar localização</button><button class="btn largo contorno-escuro" data-acao="gps-nao">Agora não</button></div>';
     pg.hidden = false; return true;
   }
+  // Uma tela só com as 3 permissões (avisos, localização, fotos), cada uma com chave para desligar
+  function pendentes() {
+    var l = [];
+    if (!DEMO && U.id && !D.pushOk && !D.pushPerguntado && pushPossivel() && Notification.permission === 'default' && !(ehIOS && !instalado)) l.push(['push', 'sino', 'Avisos antes do festival', 'Horários, line-up e como chegar, direto no celular.']);
+    if (!DEMO && !D.gpsPerguntado && navigator.geolocation) l.push(['gps', 'bussola', 'Sua localização', 'Para o mapa e a bússola. Fica só no seu celular.']);
+    if (!DEMO && D.fotoEnvio === undefined) l.push(['fotos', '📷', 'Fotos pro FestOff', 'As fotos do Meu rolê vão quando tiver internet. Sem nome nem localização.']);
+    return l;
+  }
+  function perguntarTudo() {
+    var l = pendentes(); if (!l.length || !$('#pagina').hidden || !$('#folha').hidden) return false;
+    var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela perm-tela"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">Bem-vindo ao FestOff</p><h1>Pra funcionar direitinho</h1>' +
+      '<p class="aviso-txt" style="margin-bottom:4px">O app vai pedir ' + (l.length > 1 ? 'estas permissões. Desligue o que não quiser:' : 'esta permissão:') + '</p><div class="perm-lista">' +
+      l.map(function (x) { return '<label class="perm">' + (/^[a-z-]+$/.test(x[1]) ? '<img src="icones/festa/' + x[1] + '.png" alt="">' : '<em class="perm-emo">' + x[1] + '</em>') + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span><input type="checkbox" data-perm="' + x[0] + '" checked><i></i></label>'; }).join('') +
+      '</div><button class="btn largo" data-acao="perm-sim">Permitir</button><button class="btn largo contorno-escuro" data-acao="perm-nao">Agora não</button></div>';
+    pg.hidden = false; return true;
+  }
+  function permitirTudo() {
+    var quer = {}; [].forEach.call(document.querySelectorAll('[data-perm]'), function (c) { quer[c.dataset.perm] = c.checked; });
+    var tinha = pendentes().map(function (x) { return x[0]; });
+    if (tinha.indexOf('push') >= 0) D.pushPerguntado = true;
+    if (tinha.indexOf('gps') >= 0) D.gpsPerguntado = true;
+    if (tinha.indexOf('fotos') >= 0) D.fotoEnvio = !!quer.fotos;
+    gravar(); fecharEspecial(); redesenhar();
+    // pede na ordem: avisos (precisa ser no toque) → localização; o celular mostra um pedido de cada vez
+    var p1 = quer.push ? ativarPush() : Promise.resolve();
+    (p1 || Promise.resolve()).catch(function () {}).then(function () {
+      if (!quer.gps) return proximaPergunta(600);
+      navigator.geolocation.getCurrentPosition(function (g) { gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() }; D.gpsLigado = true; gravar(); proximaPergunta(900); },
+        function () { aviso('Sem localização por enquanto: dá pra liberar depois no mapa'); proximaPergunta(1500); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    });
+    if (quer.fotos) enviarFotos();
+  }
   function proximaPergunta(espera) {
     setTimeout(function () {
       if (!$('#pagina').hidden) return;
-      if (perguntarPush() || perguntarGPS() || perguntarEnvio(true)) return;
+      if (perguntarTudo()) return;
       if (!D.tourVisto) abrirTour(); else if (avisosNovos().length) mostrarAvisos();
     }, espera || 300);
   }
@@ -1513,6 +1546,8 @@
       case 'push-sim': fecharEspecial(); redesenhar(); ativarPush(); return proximaPergunta(1800);
       case 'push-nao': fecharEspecial(); redesenhar(); return proximaPergunta();
       case 'gps-sim': D.gpsPerguntado = true; gravar(); fecharEspecial(); navigator.geolocation.getCurrentPosition(function (g) { gps = { lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now() }; D.gpsLigado = true; gravar(); aviso('Localização liberada ✓'); proximaPergunta(900); }, function () { aviso('Sem localização por enquanto: dá pra liberar depois no mapa'); proximaPergunta(1500); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }); return;
+      case 'perm-sim': return permitirTudo();
+      case 'perm-nao': pendentes().forEach(function (x) { if (x[0] === 'push') D.pushPerguntado = true; if (x[0] === 'gps') D.gpsPerguntado = true; if (x[0] === 'fotos') D.fotoEnvio = false; }); gravar(); fecharEspecial(); redesenhar(); return proximaPergunta();
       case 'gps-nao': D.gpsPerguntado = true; gravar(); fecharEspecial(); return proximaPergunta();
       case 'fechar-push': D.pushFechado = true; gravar(); return redesenhar();
       case 'aviso-ok': return avisoOk(ds.av);

@@ -683,3 +683,7 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .visor.mundo .maplibregl-ctrl-attrib-button{width:36px;height:36px;background-size:20px;background-repeat:no-repeat;background-position:center;border-radius:50%}
 .visor.cheio .maplibregl-ctrl-bottom-right{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
 .visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
+/* iPhone com o app instalado: o conteúdo vai por baixo da barra do relógio.
+   Nas telas claras, uma faixa escura atrás do relógio (ele fica branco); no mapa em tela cheia, o mapa vai até o topo. */
+body:before{content:"";position:fixed;left:0;right:0;top:0;height:var(--seg-t);background:#0E0B1C;z-index:200;pointer-events:none}
+body.mapa-cheio:before{display:none}

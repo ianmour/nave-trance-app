@@ -570,10 +570,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* mapa em tela cheia */
 .btn-cheio{position:absolute;left:10px;top:10px;z-index:5;width:40px;height:40px;border-radius:12px;background:rgba(20,17,43,.75);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .visor.cheio{position:fixed!important;inset:0!important;z-index:60;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;border-radius:0!important}
-.visor.cheio .btn-cheio{top:calc(12px + env(safe-area-inset-top));left:12px}
-.visor.cheio .zoom{top:calc(12px + env(safe-area-inset-top))}
+.visor.cheio .btn-cheio{top:calc(12px + var(--seg-t));left:12px}
+.visor.cheio .zoom{top:calc(12px + var(--seg-t))}
 body.mapa-cheio .abas{display:none}
-body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;top:calc(12px + env(safe-area-inset-top));background:rgba(20,17,43,.88);border-radius:14px;padding:10px 12px;margin:0}
+body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;top:calc(12px + var(--seg-t));background:rgba(20,17,43,.88);border-radius:14px;padding:10px 12px;margin:0}
 
 /* ================= NOTEBOOK / COMPUTADOR (tela larga) ================= */
 @media (min-width:1000px) and (min-height:560px){
@@ -681,8 +681,8 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
 .visor.mundo .maplibregl-ctrl-bottom-right{right:8px;bottom:8px}
 .visor.mundo .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){min-height:36px;min-width:36px;padding:0;border-radius:50%}
 .visor.mundo .maplibregl-ctrl-attrib-button{width:36px;height:36px;background-size:20px;background-repeat:no-repeat;background-position:center;border-radius:50%}
-.visor.cheio .maplibregl-ctrl-bottom-right{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
-.visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
+.visor.cheio .maplibregl-ctrl-bottom-right{right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + var(--seg-b))}
+.visor.cheio .maplibregl-ctrl-bottom-left{left:calc(16px + env(safe-area-inset-left));bottom:calc(22px + var(--seg-b))}
 .tour-pontos{display:flex;gap:5px;margin:0 0 8px}.tour-pontos i{width:6px;height:6px;border-radius:99px;background:#E1DEEC;transition:.2s}.tour-pontos i.on{width:18px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
 /* Android: margem de segurança nas abas e no topo, mesmo se o celular não informar o tamanho das barras */
 html{color-scheme:light}
@@ -811,4 +811,4 @@ button:disabled{cursor:default}
 .ver-eu i{width:10px;height:10px;flex:none;border-radius:50%;background:#2F80FF;box-shadow:0 0 0 3px rgba(47,128,255,.35)}
 .ver-eu u{text-decoration:none;color:#A9A3C8;font-weight:500}
 .ver-eu i.festa{background:#FF5E3A;box-shadow:0 0 0 3px rgba(255,94,58,.35)}
-.visor.cheio .ver-eu{bottom:calc(22px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left))}
+.visor.cheio .ver-eu{bottom:calc(22px + var(--seg-b));left:calc(16px + env(safe-area-inset-left))}

@@ -1367,9 +1367,25 @@
   }
 
   /* ---------- desenhar ---------- */
+  // Banner da lateral (só em tela larga, fora do mapa): patrocinador quando tiver; senão, convite para organizadores. Sempre com o QR para abrir no celular.
+  function lateral() {
+    var el = $('#lateral'); if (!el) { el = document.createElement('aside'); el.id = 'lateral'; el.setAttribute('aria-label', 'Destaques'); document.body.appendChild(el); }
+    if (el.dataset.feito === (patros().length ? 'p' : 'o')) return;
+    var p = patros()[0], h;
+    if (p) { contar('patroVisto', p.id);
+      h = '<div class="lat-card lat-patro" style="--cor:' + (p.cor || '#C13CFF') + '"><div class="lat-topo"><span class="lat-rot">Patrocinador do festival</span><div class="lat-logo">' + patroSelo(p) + '</div><h3>' + esc(p.chamada || p.nome) + '</h3></div><div class="lat-corpo"><p>' + esc(p.texto || '') + '</p>' +
+        '<button class="btn largo laranja" data-acao="bussola" data-destino="s:' + esc(p.id) + '">Onde fica no festival</button></div></div>';
+    } else {
+      h = '<div class="lat-card"><div class="lat-topo"><span class="lat-rot">Para organizadores</span><h3>Leve o FestOff pro seu festival</h3><p>O app que funciona sem internet, no celular de todo o público.</p></div><div class="lat-corpo"><ul>' +
+        [['sem-sinal', 'Funciona sem sinal'], ['mapa', 'Mapa e bússola até o palco'], ['sino', 'Avisos direto no celular'], ['line-up', 'Relatório de quantos usaram']].map(function (t) { return '<li><img src="icones/festa/' + t[0] + '.png" alt="">' + t[1] + '</li>'; }).join('') +
+        '</ul><a class="btn largo laranja" href="https://www.instagram.com/festoff.app/" target="_blank" rel="noopener">Falar com a gente</a><small>@festoff.app no Instagram</small></div></div>';
+    }
+    h += '<div class="lat-card lat-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"><div><b>Vai pra festa?</b><span>Aponte a câmera do celular e abra o app lá. Ele funciona sem internet.</span><em>festoff.com.br</em></div></div>';
+    el.innerHTML = h; el.dataset.feito = p ? 'p' : 'o';
+  }
   function redesenhar() {
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
-    document.body.dataset.aba = D.aba || 'inicio';
+    document.body.dataset.aba = D.aba || 'inicio'; lateral();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);

@@ -969,3 +969,9 @@ html.tema-escuro .lug-tipos button.on{background:#2A2350}
 html.tema-escuro .lug-onde.f{background:#123A36}
 html.tema-escuro .lug-acoes button.ap{background:#3D1C24;color:#FF8FA0}
 html.tema-escuro .ml-nota{color:#FFC861!important}
+
+/* iPhone: sem o "elástico" no fim da página (ele levava a barra de baixo junto e cobria o texto) + mais folga embaixo */
+html,body{overscroll-behavior-y:none}
+body{padding-bottom:calc(112px + var(--seg-b))}
+html.android body{padding-bottom:calc(124px + var(--seg-b))}
+@media (min-width:1000px) and (min-height:560px){body{padding-bottom:40px}}

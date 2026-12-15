@@ -1747,6 +1747,7 @@
     el.innerHTML = h; el.dataset.feito = p ? 'p' : 'o';
   }
   function redesenhar() {
+    if (!mapaCheio) travarRolagem(false); // segurança: a página nunca fica travada fora da tela cheia do mapa
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
     document.body.dataset.aba = D.aba || 'inicio'; lateral(); corBarra();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();

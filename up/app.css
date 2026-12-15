@@ -729,3 +729,14 @@ html.tema-escuro .lat-qr img{background:#fff;padding:4px}
 html.tema-escuro .lat-corpo li,html.tema-escuro .lat-qr b,html.tema-escuro .lat-corpo p{color:var(--tinta)}
 /* telas de aviso (já são escuras) continuam iguais */
 html.tema-escuro .slide-ic{border-color:rgba(255,255,255,.08)}
+
+/* ===== telas de início alinhadas em qualquer tamanho (computador, tablet, celular) ===== */
+.hub>*:not(.hub-capa){margin-left:auto!important;margin-right:auto!important}
+.hub>button{display:block}
+@media (min-width:700px){
+  .hub{padding-top:calc(36px + var(--seg-t))}
+  .hub-capa{max-width:560px;margin:0 auto!important;height:240px;border-radius:26px;overflow:hidden;box-shadow:var(--sombra)}
+  .hub-voltar{top:14px}
+  .hub-info{max-width:560px}
+  .perm-tela{justify-content:center;max-width:480px}
+}

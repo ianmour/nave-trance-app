@@ -1084,3 +1084,10 @@ html.tema-escuro .am-bts2 button{background:#262046}
 html.tema-escuro .am-receber{border-color:#3A3266}
 @media (min-width:1000px) and (min-height:560px){.am-sos button{padding:18px 6px 16px}}
 button.amigo-pin{pointer-events:auto;background:none;padding:0}
+
+/* noturno: quadradinhos da página do festival (começa, dias, palcos) e cartões do hub */
+html.tema-escuro .hub-info div{background:#1A1630;color:var(--cinza)}
+html.tema-escuro .hub-info b{color:var(--tinta)}
+html.tema-escuro .hub-qr,html.tema-escuro .hub-add{background:#1A1630;color:var(--tinta);border-color:#2C2650}
+html.tema-escuro .hub-breve{border-color:#2C2650;color:var(--cinza)}
+html.tema-escuro .hub-inc{color:var(--tinta)}

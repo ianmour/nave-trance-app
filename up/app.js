@@ -277,7 +277,7 @@
   // cor da barra do celular (em cima): escura no mapa e na tela cheia, clara no resto
   function corBarra() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', mapaCheio || D.aba === 'mapa' || document.documentElement.classList.contains('tema-escuro') ? '#0E0B1C' : '#F4F5F9'); }
   // modo noturno próprio: 'auto' (segue o celular), 'claro' ou 'escuro'
-  function temaAtual() { try { return localStorage.getItem('festoff-tema') || 'auto'; } catch (e) { return 'auto'; } }
+  function temaAtual() { try { return localStorage.getItem('festoff-tema') || 'claro'; } catch (e) { return 'claro'; } } // padrão: claro (o app instala branquinho)
   // tela cheia do mapa: a página por trás não rola (no iPhone, arrastar o mapa rolava a página e os botões saíam da tela)
   var rolagemSalva = null;
   function travarRolagem(sim) {
@@ -532,7 +532,7 @@
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'Festival') + ' · guia não oficial' : (U.nomeCompleto || U.festival || 'Festival')) + ' · trocar ▾</small></span></button></div>' +
-      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="tema" aria-label="Modo claro ou noturno">' + ic('lua') + '</button><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'aviao') + '</button>' + '</div></div>';
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="tema" aria-label="Modo claro ou noturno">' + ic('lua') + '</button></div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_VOLTA ? 'Você está no festival · ' + MODOS[D.viagem.modo].volta.toLowerCase() + ' em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
@@ -1100,7 +1100,6 @@
     { alvo: '.abas [data-aba="gastos"]', aba: 'gastos', t: 'Gastos', x: 'Anote o que comprou e veja <b>quanto sobrou na pulseira</b>.' },
     { alvo: '.abas [data-aba="itens"]', aba: 'itens', t: 'Itens', x: 'A lista do que levar: <b>marque enquanto arruma a mochila</b>.' },
     { alvo: '.abas [data-aba="videos"]', aba: 'videos', t: 'Meu rolê', x: 'Tire foto da <b>barraca, do carro ou do ponto de encontro</b>: ela guarda o lugar, e a bússola te leva de volta. No fim, sua retrospectiva pro story.' },
-    { alvo: '[data-acao="guia"].redondo', aba: 'inicio', t: 'Ficou com dúvida?', x: 'O <b>?</b> abre o guia completo do festival a qualquer hora.' },
     { alvo: null, aba: 'inicio', t: 'Tudo pronto!', x: 'Antes de viajar, <b>abra o app uma vez com internet</b>. Depois é só curtir. Bora pro rolê!', fim: true }];
   var tour = { i: 0, t: null };
   var TEMPO_TOUR = 6000;

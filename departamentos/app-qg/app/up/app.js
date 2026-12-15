@@ -501,7 +501,7 @@
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
     h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(sh.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(sa.nascer) + '</b></span><small>' + (U.dias.indexOf(hojeF) >= 0 ? 'hoje em ' + (U.cidade || 'Pratigi') : 'no 1º dia, em ' + (U.cidade || 'Pratigi')) + '</small></div>';
-    var pm = proximaMare(agora); if (pm && pm.t - agora < 36 * 3600000) h += '<div class="mare-mini">🌊 Próxima maré: <b>' + (pm.alta ? 'cheia' : 'seca') + ' às ' + hhmm(pm.t) + '</b> · ' + mFmt(pm.h) + '</div>';
+    h += linhaMare(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]); // tábua da maré do dia (hoje no festival; antes dele, o 1º dia)
     // Carrossel do início: 1º = guia (gradiente da logo); os outros levam a coisas diferentes, cada um com o seu ícone.
     var cic = function (acao, extra, icone, cor, selo, titulo, sub) { return '<div class="slide slide-ic" role="button" tabindex="0" data-acao="' + acao + '"' + extra + ' style="--tint:' + cor + '"><img class="ic-slide" src="icones/festa/' + icone + '.png" alt=""><span class="selo">' + selo + '</span><div class="txt"><b>' + titulo + '</b><span>' + sub + '</span></div></div>'; };
     var slides = ['<div class="slide" role="button" tabindex="0" data-acao="guia"><img src="' + U.fotos[0] + '" alt=""><span class="selo">Guia do festival</span><div class="txt"><b>Tudo que você precisa saber</b><span>Regras, comida, banho, saúde e bateria · sem internet</span></div></div>'];
@@ -611,7 +611,6 @@
       return '<button class="chip' + (x === D.dia ? ' on' : '') + '" data-dia="' + x + '">' + diaCurto(x) + (n ? ' <small>' + n + '</small>' : '') + '</button>';
     }).join('') + '</div>';
     var solD = solDe(D.dia), solN = solDe(diaSeguinte(D.dia));
-    h += '<div class="sol-linha"><span>🌅 Pôr do sol <b>' + hhmm(solD.por) + '</b></span><span>☀️ Nascer <b>' + hhmm(solN.nascer) + '</b> <small style="display:inline">(' + diaCurto(diaSeguinte(D.dia)) + ')</small></span></div>' + linhaMare(D.dia);
     var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
     var deles = {}; Object.keys(D.listas).forEach(function (n) { D.listas[n].ids.forEach(function (id) { if (!D.meus[id]) (deles[id] = deles[id] || []).push(n); }); });
     todosDJs().forEach(function (d) { if (deles[d.id] && d.comeco && diaDeFesta(d.comeco) === D.dia) ev.push({ t: d.comeco, fim: d.comeco, amigo: d, quem: deles[d.id] }); });
@@ -622,7 +621,7 @@
     {
       h += '<div class="tempo">'; var ult = null;
       ev.forEach(function (e) {
-        if (e.sol) { h += '<div class="passo sol"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="flex:none;font-size:20px">' + (e.sol === 'por' ? '🌅' : '☀️') + '</span><div class="corpo"><div class="nome">' + (e.sol === 'por' ? 'Pôr do sol' : 'Nascer do sol') + '</div><div class="info">' + (e.sol === 'por' ? 'Luz boa para gravar o Diário' : 'O sol já esquenta a barraca') + '</div></div></div></div>'; return; }
+        if (e.sol) { h += '<div class="passo sol"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="flex:none;font-size:20px">' + (e.sol === 'por' ? '🌅' : '☀️') + '</span><div class="corpo"><div class="nome">' + (e.sol === 'por' ? 'Pôr do sol' : 'Nascer do sol') + '</div><div class="info">' + (e.sol === 'por' ? 'Luz boa para fotos' : 'O sol já esquenta a barraca') + '</div></div></div></div>'; return; }
         if (e.amigo) { var pa = palco(e.amigo.palco); h += '<div class="passo amigo"><div class="hora">' + hhmm(e.t) + '</div><div class="linha-amigo">👥 <b>' + esc(e.quem.join(', ')) + '</b> → ' + esc(e.amigo.nome) + ' · ' + esc(pa.nome) + '</div></div>'; return; }
         if (ult && e.t - ult >= 30 * 60000) h += '<div class="passo livre">livre ' + falta(e.t - ult) + ' · comer, água, trocar de palco</div>';
         if (e.v) h += '<div class="passo viagem"><div class="hora">' + hhmm(e.t) + '</div><div class="item"><span class="redondo" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none;width:48px;height:48px">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'onibus') + '</span><div class="corpo"><div class="nome">' + esc(e.v.titulo) + '</div><div class="info">Esteja no ônibus no horário</div></div></div></div>';

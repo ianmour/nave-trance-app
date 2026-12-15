@@ -1,12 +1,12 @@
 // Dados fixos do app da UP. É AQUI que o Claude atualiza palcos, DJs, horários e o mapa.
 // O que cada pessoa marca no celular (meus DJs, horários digitados, itens, vídeos, GPS) fica só no aparelho dela.
 window.UP = {
-  naoOficial: true, nomeCurto: 'UP 19',
+  naoOficial: true, nomeCurto: 'Pratigi',
   dicaRota: 'Fuja de Gandu: 2 rotas só de asfalto', // frase do cartão "Como chegar" no início // guia feito pelo FestOff, sem parceria com o festival: mostra "não oficial"
   id: 'up19', // usado no relatório de uso
   avisos: 'avisos/up19.json', // avisos da organização: o app baixa quando tem internet (editar o arquivo e publicar)
   versao: '2.7',
-  festival: 'Universo Paralello',
+  festival: 'Réveillon em Pratigi',
   edicao: '19ª edição',
   local: 'Praia de Pratigi · Ituberá, BA',
   inicio: '2026-12-27T16:00',
@@ -17,7 +17,7 @@ window.UP = {
 
   // Mapa: vista aérea de cima (drone a ~500 m) do tour 360° da UP 18 (Real Vision), ~0,95 m por pixel numa imagem de 1000×1500.
   // Até sair o mapa oficial da 19, as posições são as da edição passada.
-  mapa: { img: 'fotos/mapa-up18.jpg', imgSuave: 'fotos/mapa-up18-suave.webp', credito: 'Mapa: vista aérea do tour 360° da UP 18 (Real Vision)',
+  mapa: { img: 'fotos/mapa-up18.jpg', imgSuave: 'fotos/mapa-up18-suave.webp', credito: 'Foto aérea de edição anterior (Real Vision)',
     // Encaixe no mundo real (feito comparando com foto de satélite e OpenStreetMap; erro estimado 20–40 m).
     // Dois pontos do mapa (em %) com latitude/longitude. Norte fica ~29° à direita do "pra cima" da foto. ~1,04 m por pixel (1000×1500).
     geo: { pontos: [{ x: 20, y: 20, lat: -13.729486, lon: -38.996881 }, { x: 80, y: 80, lat: -13.739511, lon: -38.995986 }],
@@ -57,12 +57,12 @@ window.UP = {
     { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#FF5E3A', foto: 'artes/palco-main.jpg', x: 59.2, y: 37.1,
       sobre: 'O coração do festival: a maior pista, direto na praia, debaixo da tenda gigante colorida.' },
     { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#C13CFF', foto: 'artes/palco-303.jpg', x: 72.0, y: 62.3,
-      sobre: 'A pista à beira-mar mais acolhedora da UP, inteira de psytrance.' },
+      sobre: 'A pista à beira-mar mais acolhedora do festival, inteira de psytrance.' },
     { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E64C9E', foto: 'artes/palco-tropik.jpg', x: 55.0, y: 29.0, confirmar: true,
       sobre: 'Na floresta à beira do oceano, o dark psytrance reina. A música vira ritual.' },
     { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#FFB703', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
       sobre: 'Pé na areia: shows ao vivo, acústicos e projetos experimentais ao pôr do sol. Tem também o Chill Out.' },
-    { id: 'beach', nome: 'UP Beach Club', estilo: 'House · techno', cor: '#00C2A8', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
+    { id: 'beach', nome: 'Beach Club', estilo: 'House · techno', cor: '#00C2A8', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
       sobre: 'Ponto de encontro de dia, à beira-mar: lounges, drinks, house e techno, com surpresa no pôr do sol.' },
     { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#3D8FD5', foto: 'artes/palco-artboat.jpg', x: 75.2, y: 69.1,
       sobre: 'Um barco antigo recuperado, instalado na areia, virou pista de house e techno.' },
@@ -458,7 +458,7 @@ window.UP = {
     {"id": "circulou-mayara-alves", "nome": "Mayara Alves", "palco": "circulou"},
     {"id": "circulou-morena-ricci-rego", "nome": "Morena Ricci Rego", "palco": "circulou"},
     {"id": "circulou-natalia-abril-lopez", "nome": "Natalia Abril Lopez", "palco": "circulou"},
-    {"id": "circulou-o-universo-paralello-fashion-week", "nome": "O Universo Paralello Fashion Week", "palco": "circulou"},
+    {"id": "circulou-o-universo-paralello-fashion-week", "nome": "Fashion Week", "palco": "circulou"},
     {"id": "circulou-oficina-macravinhas", "nome": "Oficina Macravinhas", "palco": "circulou"},
     {"id": "circulou-pangeia", "nome": "Pangéia", "palco": "circulou"},
     {"id": "circulou-patricia-silva-zanella", "nome": "Patricia Silva Zanella", "palco": "circulou"},

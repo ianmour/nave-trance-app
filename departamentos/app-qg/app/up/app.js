@@ -1373,12 +1373,12 @@
     if (el.dataset.feito === (patros().length ? 'p' : 'o')) return;
     var p = patros()[0], h;
     if (p) { contar('patroVisto', p.id);
-      h = '<div class="lat-card" style="--cor:' + (p.cor || '#C13CFF') + '"><span class="lat-rot">Patrocinador</span><div class="lat-logo">' + patroSelo(p) + '</div><h3>' + esc(p.chamada || p.nome) + '</h3>' + (p.texto ? '<p>' + esc(p.texto) + '</p>' : '') +
-        '<button class="lat-link" data-acao="bussola" data-destino="s:' + esc(p.id) + '">Onde fica →</button></div>';
+      h = '<div class="lat-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</div><span class="lat-rot">Patrocinador</span><h3>' + esc(p.chamada || p.nome) + '</h3>' + (p.texto ? '<p>' + esc(p.texto) + '</p>' : '') +
+        '<button class="lat-link" data-acao="bussola" data-destino="s:' + esc(p.id) + '">Onde fica →</button>';
     } else {
-      h = '<div class="lat-card"><span class="lat-rot">Para organizadores</span><h3>Seu festival no FestOff</h3><p>App que funciona sem internet, no celular do público.</p><a class="lat-link" href="https://www.instagram.com/festoff.app/" target="_blank" rel="noopener">Falar com a gente →</a></div>';
+      h = '<img class="lat-marca" src="icones/mandala-transparente-512.png" alt=""><span class="lat-rot">Para organizadores</span><h3>Seu festival no FestOff</h3><p>Funciona sem internet, no celular do público.</p><a class="lat-link" href="https://www.instagram.com/festoff.app/" target="_blank" rel="noopener">Falar com a gente →</a>';
     }
-    h += '<div class="lat-card lat-qr"><span class="lat-rot">Abra no celular</span><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"><span>Aponte a câmera</span></div>';
+    h += '<div class="lat-espaco"></div><div class="lat-qr"><img src="icones/qr-festoff.png" alt="QR code para abrir o FestOff no celular"></div><div class="lat-qr-txt">Aponte a câmera e<br>abra no celular</div>';
     el.innerHTML = h; el.dataset.feito = p ? 'p' : 'o';
   }
   function redesenhar() {

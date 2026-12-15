@@ -614,21 +614,23 @@ body.mapa-cheio .mapa-tela>.dica{position:fixed;z-index:61;left:64px;right:64px;
   body.mapa-cheio .abas{display:none}
 }
 
-/* banner da lateral (notebook): fino e discreto, só no espaço que já sobra à direita */
+/* banner da lateral (notebook): uma peça só, fina e discreta, no espaço que sobra à direita */
 #lateral{display:none}
 @media (min-width:1400px) and (min-height:560px){
-  #lateral{display:flex;flex-direction:column;gap:10px;position:fixed;right:24px;top:32px;width:196px;z-index:20}
+  #lateral{display:flex;flex-direction:column;align-items:center;text-align:center;position:fixed;right:28px;top:32px;width:176px;height:min(calc(100vh - 64px),660px);z-index:20;
+    border-radius:24px;padding:22px 16px 18px;background:#fff;box-shadow:0 8px 24px rgba(20,17,43,.05);overflow:hidden;isolation:isolate}
+  #lateral:before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 22.5deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A,#C13CFF);filter:blur(50px);opacity:.16}
   body[data-aba="mapa"] #lateral,body.mapa-cheio #lateral{display:none}
-  .lat-card{background:var(--card,#fff);border-radius:18px;padding:14px 14px 12px;box-shadow:0 1px 0 rgba(20,17,43,.04),0 6px 18px rgba(20,17,43,.05);position:relative;overflow:hidden}
-  .lat-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A)}
-  .lat-rot{display:block;font:600 10px Poppins,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9A95B5}
-  .lat-card h3{margin:4px 0 4px;font:700 14px/1.25 Poppins,sans-serif;color:var(--tinta)}
-  .lat-card p{margin:0;font-size:11.5px;line-height:1.4;color:#6E6892}
-  .lat-link{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font:600 12px Poppins,sans-serif;color:#FF5E3A;text-decoration:none;background:none;padding:0}
-  .lat-link:hover{text-decoration:underline}
-  .lat-logo{width:36px;height:36px;border-radius:10px;background:#F4F3FA;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cor);font:800 16px Poppins,sans-serif;margin:8px 0 6px}
+  .lat-marca{width:38px;height:38px;display:block;margin-bottom:12px}
+  .lat-logo{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cor);font:800 18px Poppins,sans-serif;margin-bottom:12px;box-shadow:0 2px 8px rgba(20,17,43,.08)}
   .lat-logo img{width:100%;height:100%;object-fit:contain}
-  .lat-qr{text-align:center}
-  .lat-qr img{width:112px;height:112px;display:block;margin:2px auto 6px}
-  .lat-qr span{display:block;font-size:11px;color:#6E6892;line-height:1.35}
+  .lat-rot{font:600 9.5px Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9A95B5}
+  #lateral h3{margin:6px 0 6px;font:700 14px/1.3 Poppins,sans-serif;color:var(--tinta)}
+  #lateral p{margin:0;font-size:11.5px;line-height:1.45;color:#6E6892}
+  .lat-link{margin-top:10px;font:600 12px Poppins,sans-serif;color:#FF5E3A;text-decoration:none;background:none;padding:0}
+  .lat-link:hover{text-decoration:underline}
+  .lat-espaco{flex:1}
+  .lat-qr{width:112px;height:112px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(20,17,43,.07)}
+  .lat-qr img{width:100%;height:100%;display:block}
+  .lat-qr-txt{margin-top:8px;font-size:11px;color:#6E6892;line-height:1.3}
 }

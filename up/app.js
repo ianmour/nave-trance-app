@@ -1369,6 +1369,7 @@
   /* ---------- desenhar ---------- */
   function redesenhar() {
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
+    document.body.dataset.aba = D.aba || 'inicio';
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);

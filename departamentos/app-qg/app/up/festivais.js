@@ -2,7 +2,7 @@
 window.FESTIVAIS = [
   {
     id: 'up19', codigo: 'UP19',
-    nome: 'Universo Paralello 19', curto: 'UP 19',
+    nome: 'Réveillon em Pratigi', curto: 'Pratigi',
     local: 'Praia de Pratigi · Ituberá, BA · guia não oficial',
     inicio: '2026-12-27', fim: '2027-01-04',
     capa: 'artes/palco-main.jpg', palcos: 7, dias: 9, tamanho: '4 MB',

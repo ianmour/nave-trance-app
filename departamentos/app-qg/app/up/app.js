@@ -455,7 +455,7 @@
   var T = {};
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
-    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'UP 19') + ' · não oficial' : (U.nomeCompleto || 'Universo Paralello 19')) + ' · trocar ▾</small></span></button></div>' +
+    h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'Festival') + ' · guia não oficial' : (U.nomeCompleto || U.festival || 'Festival')) + ' · trocar ▾</small></span></button></div>' +
       '<div style="display:flex;gap:8px"><button class="redondo" data-acao="guia" aria-label="Guia rápido">' + ic('ajuda') + '</button>' + '<button class="redondo" data-acao="viagem" aria-label="Viagem">' + ic(MODOS[D.viagem.modo] ? MODOS[D.viagem.modo].ic : 'aviao') + '</button>' + '</div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_VOLTA ? 'Você está no festival · ' + MODOS[D.viagem.modo].volta.toLowerCase() + ' em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
@@ -819,7 +819,7 @@
     var sets = Object.keys(D.meus).length, fotos = D.role.length;
     var fim = function (logo, nome, minis) {
       g.drawImage(logo, W / 2 - 110, 150, 220, 220);
-      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'center'; g.font = '600 38px Poppins, sans-serif'; g.fillText('M E U   R O L Ê   N A', W / 2, 460);
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'center'; g.font = '600 38px Poppins, sans-serif'; g.fillText('M E U   R O L Ê   E M', W / 2, 460);
       g.fillStyle = '#fff'; g.font = '800 120px Poppins, sans-serif'; g.fillText(U.nomeCurto || U.festival, W / 2, 590);
       [[dias, 'dias'], [sets, 'sets'], [fotos, 'fotos']].forEach(function (n, k) { var x = 110 + k * 300; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, 660, 260, 220, 40); g.fill(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke();
         g.fillStyle = '#fff'; g.font = '800 96px Poppins, sans-serif'; g.fillText(String(n[0]), x + 130, 790); g.font = '500 36px Poppins, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(n[1], x + 130, 845); });
@@ -1000,7 +1000,7 @@
       });
     } else h += '<div class="vazio"><b>Nenhum gasto ainda</b>Toque em "+ Carreguei" quando colocar crédito na pulseira e anote cada compra aqui.</div>';
     if (D.cargas.length) h += '<div class="secao" style="margin-top:18px"><h2 style="font-size:15px">Cargas</h2></div><div class="lista">' + D.cargas.slice().reverse().map(function (c) { return '<div class="item"><div class="corpo"><div class="nome" style="font-weight:500">Carga na pulseira</div><div class="info">' + diaCurto(isoDia(new Date(c.t))) + ' · ' + hhmm(new Date(c.t)) + '</div></div><b style="color:var(--mar)">+' + reais(c.v) + '</b><button class="apagar" data-tirar-carga="' + c.id + '" aria-label="Apagar">✕</button></div>'; }).join('') + '</div>';
-    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois escolha o tipo e toque no valor do gasto (R$ 5, 10…). Valor quebrado? Digite no campo. Na 1ª carga a UP cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
+    h += '<p class="dica"><b>Jeito rápido:</b> toque em "Meu saldo é…" e digite o valor que está na pulseira. Depois escolha o tipo e toque no valor do gasto (R$ 5, 10…). Valor quebrado? Digite no campo. Na 1ª carga o festival cobra R$ 10 de ativação (o "+ Carreguei" já desconta).</p>';
     return h;
   };
   function anotarGasto() {
@@ -1044,7 +1044,7 @@
   function nomeLugar(id) { return id === 'camping' ? 'Camping' : id === 'praia' ? 'Praia' : id === 'outro' ? 'Outro lugar' : palco(id).nome; }
   function copiarTakes() {
     if (!D.takes.length) return;
-    var txt = 'Claude, anotações dos takes do Diário da UP:\n' + D.takes.map(function (k) { var d = new Date(k.t); return '- ' + diaCurto(isoDia(d)) + ' ' + hhmm(d) + ' · ' + nomeLugar(k.palco) + (k.dj ? ' · tocando ' + k.dj : '') + ' · ' + ['', 'ok', 'bom', 'ÉPICO'][k.nota] + (k.frase ? ' · ' + k.frase : ''); }).join('\n');
+    var txt = 'Claude, anotações dos takes do Diário:\n' + D.takes.map(function (k) { var d = new Date(k.t); return '- ' + diaCurto(isoDia(d)) + ' ' + hhmm(d) + ' · ' + nomeLugar(k.palco) + (k.dj ? ' · tocando ' + k.dj : '') + ' · ' + ['', 'ok', 'bom', 'ÉPICO'][k.nota] + (k.frase ? ' · ' + k.frase : ''); }).join('\n');
     compartilhar(txt, 'Copiado: cole na conversa com o Claude');
   }
 
@@ -1329,7 +1329,7 @@
         ['3', 'Vá até um segundo lugar <b>longe do primeiro</b> (o Main Floor, por exemplo) e repita.'], ['✓', 'Pronto: o ponto azul anda sozinho e a linha mostra o caminho até o palco.']];
     abrirFolha('<h2>GPS no mapa</h2><p>O GPS do celular funciona <b>sem internet</b> (usa satélite).</p><div class="lista">' + passos.map(function (p) {
         return '<div class="item"><span class="redondo" style="flex:none;font-weight:700">' + p[0] + '</span><div class="corpo"><div class="info" style="color:var(--tinta);font-size:14px">' + p[1] + '</div></div></div>';
-      }).join('') + '</div><p class="dica">' + (mapaPadrao() ? 'O encaixe foi feito comparando a foto aérea com uma foto de satélite: erro estimado de 20 a 40 m, além do erro do próprio GPS (10 a 20 m). Fora da área do mapa, o app mostra a distância até a UP. Quando sair o mapa oficial da 19, o Claude encaixa de novo.' : 'Precisão: uns 10 a 20 metros. Para refazer, toque em Encaixar GPS de novo.') + '</p>' +
+      }).join('') + '</div><p class="dica">' + (mapaPadrao() ? 'O encaixe foi feito comparando a foto aérea com uma foto de satélite: erro estimado de 20 a 40 m, além do erro do próprio GPS (10 a 20 m). Fora da área do mapa, o app mostra a distância até a festa. Quando sair o mapa oficial da 19, o Claude encaixa de novo.' : 'Precisão: uns 10 a 20 metros. Para refazer, toque em Encaixar GPS de novo.') + '</p>' +
       (D.calib.length || D.ajusteGPS ? '<button class="btn contorno largo" data-acao="zerar-gps">Desfazer meu acerto</button>' : ''));
   }
   function folhaMoverPalco() {
@@ -1382,7 +1382,7 @@
   /* ---------- agenda e amigos ---------- */
   function copiarAgenda() {
     var l = meusDJs().filter(function (d) { return d.comeco && d.comeco > new Date(); }); if (!l.length) return;
-    var txt = 'Claude, põe estes sets da UP na minha Agenda Google (alarme 30 e 10 min antes):\n' + l.map(function (d) { return '- ' + d.nome + ' · ' + palco(d.palco).nome + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '–' + hhmm(d.fimData); }).join('\n');
+    var txt = 'Claude, põe estes sets do festival na minha Agenda Google (alarme 30 e 10 min antes):\n' + l.map(function (d) { return '- ' + d.nome + ' · ' + palco(d.palco).nome + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '–' + hhmm(d.fimData); }).join('\n');
     compartilhar(txt, 'Copiado: cole na conversa com o Claude');
   }
   function compartilhar(txt, ok) {

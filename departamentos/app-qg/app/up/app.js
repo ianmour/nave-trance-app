@@ -614,7 +614,7 @@
     var ev = meus.filter(function (d) { return d.comeco && diaDeFesta(d.comeco) === D.dia; }).map(function (d) { return { t: d.comeco, fim: d.fimData, dj: d }; });
     var deles = {}; Object.keys(D.listas).forEach(function (n) { D.listas[n].ids.forEach(function (id) { if (!D.meus[id]) (deles[id] = deles[id] || []).push(n); }); });
     todosDJs().forEach(function (d) { if (deles[d.id] && d.comeco && diaDeFesta(d.comeco) === D.dia) ev.push({ t: d.comeco, fim: d.comeco, amigo: d, quem: deles[d.id] }); });
-    ev.push({ t: solD.por, fim: solD.por, sol: 'por' }); ev.push({ t: solN.nascer, fim: solN.nascer, sol: 'nascer' });
+    // pôr e nascer do sol ficam só no início (não repetem aqui)
     viagemLista().forEach(function (v) { var q = dataISO(v.quando); if (diaDeFesta(q) === D.dia) ev.push({ t: q, fim: q, v: v }); });
     ev.sort(function (a, b) { return a.t - b.t; });
     if (!ev.some(function (e) { return !e.sol; })) h += '<div class="vazio" style="margin-bottom:12px"><b>Noite livre</b>Nenhum DJ seu com horário em ' + diaCurto(D.dia) + '. Praia, descanso e explorar os palcos.</div>';

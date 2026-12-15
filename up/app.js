@@ -1765,7 +1765,19 @@
   }
   // iPhone: fechar uma janela com o teclado aberto deixava a tela "achando" que o teclado ainda estava lá (a barra de baixo ficava no meio da tela)
   function soltarTeclado() { var a = document.activeElement; if (a && a !== document.body && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) a.blur(); }
-  if (window.visualViewport) { var tVV; visualViewport.addEventListener('resize', function () { clearTimeout(tVV); tVV = setTimeout(function () { var a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; window.scrollTo(window.scrollX, window.scrollY); document.documentElement.style.transform = 'translateZ(0)'; requestAnimationFrame(function () { document.documentElement.style.transform = ''; }); }, 250); }); }
+  // depois que o teclado fecha, o iPhone às vezes não devolve o tamanho da tela: a barra de baixo fica no meio.
+  // 1) dá uma mexidinha na rolagem para ele recalcular; 2) a barra se posiciona pela parte visível da tela.
+  function cutucarTela() { var y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); acertarBarra(); }
+  function acertarBarra() {
+    var ab = document.querySelector('.abas'); if (!ab || !window.visualViewport) return;
+    if (window.innerWidth >= 1000 || window.innerHeight <= 540) { ab.style.transform = ''; return; } // notebook e celular deitado: não mexe
+    var a = document.activeElement, digitando = a && /INPUT|TEXTAREA/.test(a.tagName);
+    var d = Math.round(visualViewport.offsetTop + visualViewport.height - window.innerHeight);
+    ab.style.transform = !digitando && d > 4 ? 'translateY(' + d + 'px)' : '';
+  }
+  document.addEventListener('focusout', function (ev) { if (!/INPUT|TEXTAREA/.test(ev.target.tagName)) return; setTimeout(cutucarTela, 120); setTimeout(cutucarTela, 450); setTimeout(cutucarTela, 900); });
+  if (window.visualViewport) { visualViewport.addEventListener('resize', function () { acertarBarra(); setTimeout(acertarBarra, 300); }); visualViewport.addEventListener('scroll', acertarBarra); }
+  window.addEventListener('resize', function () { setTimeout(acertarBarra, 100); });
   function redesenhar() {
     if (!mapaCheio) travarRolagem(false); // segurança: a página nunca fica travada fora da tela cheia do mapa
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');

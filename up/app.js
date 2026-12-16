@@ -432,7 +432,7 @@
       mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: ZM, pitch: 50, bearing: RUMO, minZoom: 1.5, maxZoom: U.cena3d ? 21 : 19, maxPitch: 70, renderWorldCopies: true,
         attributionControl: { compact: true }, pitchWithRotate: true, dragRotate: true, touchPitch: true, fadeDuration: 0,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2), maxTileCacheSize: 600, refreshExpiredTiles: false });
-      mundo.map.on('style.load', aposEstilo); Mapa3D.animar(mundo.map, true);
+      mundo.map.on('style.load', aposEstilo); Mapa3D.animar(mundo.map, true); if (Mapa3D.ligarCosta) Mapa3D.ligarCosta(mundo.map);
       // de longe o mapa fica reto (como o Google); inclina conforme aproxima da festa
       var inclinacao = function () { var z = mundo.map.getZoom(), mx = z < 7 ? 0 : z < 11 ? 30 : z < 13 ? 50 : 70; if (mundo.map.getMaxPitch() !== mx) mundo.map.setMaxPitch(mx); };
       mundo.map.on('zoom', inclinacao); inclinacao();

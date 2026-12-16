@@ -143,7 +143,7 @@ export async function instalar(map, cfg) {
   let sombraPendente = true; // as sombras não mudam: calcula uma vez só (bem mais leve na pinça)
   const camada = { id: 'modelos-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
     render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); if (espaco) espaco.atualizar(performance.now() / 1000, map.getZoom()); RENDER.resetState(); if (sombraPendente) { RENDER.shadowMap.needsUpdate = true; sombraPendente = false; } RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
-  if (!E3) map.addLayer(camadaChao, map.getLayer('espuma') ? 'espuma' : undefined); // festival com espaço 3D próprio desenha o próprio chão e mar
+  if (!E3) map.addLayer(camadaChao, map.getLayer('raso') ? 'raso' : map.getLayer('espuma') ? 'espuma' : undefined); // festival com espaço 3D próprio desenha o próprio chão e mar
   map.addLayer(camada, map.getLayer('feixe') ? 'feixe' : undefined);
   window.MODELOS_OK = true;
 }

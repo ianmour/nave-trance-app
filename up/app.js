@@ -1857,8 +1857,12 @@
     }, { passive: false });
   })();
   function cutucarTela() { var y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); acertarBarra(); }
+  // iPhone com o app instalado: a barra fica presa à ALTURA REAL da tela (100lvh), que não muda quando o iPhone
+  // se confunde com o tamanho da tela (depois do teclado, rolando, etc.). Assim ela nunca vai parar no meio.
+  if (ehIOS && instalado) { document.documentElement.classList.add('ios-app'); var medirAbas = function () { var a = document.querySelector('.abas'); if (a && a.offsetHeight) document.documentElement.style.setProperty('--abas-h', a.offsetHeight + 'px'); }; medirAbas(); window.addEventListener('load', medirAbas); window.addEventListener('orientationchange', function () { setTimeout(medirAbas, 300); }); }
   function acertarBarra() {
     var ab = document.querySelector('.abas'); if (!ab || !window.visualViewport) return;
+    if (document.documentElement.classList.contains('ios-app')) { ab.style.transform = ''; return; } // já presa à altura real da tela
     if (window.innerWidth >= 1000 || window.innerHeight <= 540) { ab.style.transform = ''; return; } // notebook e celular deitado: não mexe
     var a = document.activeElement, digitando = a && /INPUT|TEXTAREA/.test(a.tagName);
     var d = Math.round(visualViewport.offsetTop + visualViewport.height - window.innerHeight);

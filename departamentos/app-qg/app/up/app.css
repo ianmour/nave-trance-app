@@ -1109,3 +1109,6 @@ html.tema-escuro .hub-inc{color:var(--tinta)}
 body.mapa-cheio .pagina{z-index:64}
 body.mapa-cheio .fundo-folha{z-index:66}
 body.mapa-cheio .folha{z-index:67}
+
+/* gastos: 'Nenhum gasto ainda' com espaço depois dos botões de categoria */
+.cats-g+.vazio{margin-top:18px}

@@ -822,9 +822,93 @@
         '<div class="corpo"><div class="nome" style="font-weight:500">' + esc(x.t) + '</div>' + (extra ? extra(x, i) : '') + '</div><button class="apagar" data-del="' + nome + ':' + i + '" aria-label="Apagar">✕</button></div>';
     }).join('') + '</div>';
   }
-  T.itens = function () {
-    return '<div class="slide" style="height:150px;margin-bottom:16px"><img src="' + U.fotoCamping + '" alt=""><div class="txt"><b>O que levar</b><span>Marque quando estiver na mochila</span></div></div>' + listaChecavel('itens', 'na mochila');
-  };
+  /* ---------- Itens: mochila que enche + grupos (Essenciais, Camping, Roupas, Higiene, Extras) ---------- */
+  var ITENS_G = { essenciais: ['Essenciais', 'pulseira'], camping: ['Camping', 'barraca'], roupas: ['Roupas', 'camiseta'], higiene: ['Higiene', 'higiene'], extras: ['Extras', 'lanterna'] };
+  var ITENS_MODO = { acampar: ['Vou acampar', 'barraca', ['Estacas e martelo de borracha', 'Lona pra frente da barraca', 'Travesseiro inflável']],
+    carro: ['Vou de carro', 'carro', ['CNH e documento do carro', 'Água e lanche pra estrada', 'Carregador de carro']],
+    excursao: ['Excursão', 'onibus', ['Comprovante da excursão', 'Travesseiro de pescoço', 'Fone de ouvido']] };
+  function grupoItem(t) {
+    var x = semAcento(t);
+    if (/ingresso|pulseira|documento|cartao|dinheiro|celular e carregador|power ?bank|remedio|cnh|comprovante/.test(x)) return 'essenciais';
+    if (/barraca|saco de dormir|colchonete|lanterna|cadeado|estaca|lona|travesseiro inflavel|garrafa|cadeira|rede\b/.test(x)) return 'camping';
+    if (/roupa|casaco|capa de chuva|chinelo|tenis|bone|chapeu|oculos|pochete|biquini|sunga|meia|bermuda|camis/.test(x)) return 'roupas';
+    if (/protetor solar|repelente|escova|pasta|banho|toalha|lenco|papel|higien|necessaire|shampoo|sabonete|desodorante/.test(x)) return 'higiene';
+    return 'extras';
+  }
+  function itemEssencial(x) { return /ingresso|documento com foto/.test(semAcento(x.t)); }
+  D.itens.forEach(function (x) { if (!ITENS_G[x.g]) x.g = grupoItem(x.t); });
+  D.itensModo = D.itensModo || {};
+  var itensGrupo = null, desfazItem = null;
+  function naoPodeItens() {
+    return '<div class="it-nao"><b><img src="icones/festa/proibido.png" alt="">Não pode levar</b><div><span>Bebida alcoólica</span><span>Água fora de plástico transparente</span></div>' +
+      '<p>Só entra 1 espumante pra virada. Água: recipiente plástico transparente, até 15 litros.</p></div>';
+  }
+  function visaoItens() {
+    var arr = D.itens, ok = arr.filter(function (x) { return x.ok; }).length, falta = arr.length - ok;
+    var essF = arr.filter(function (x) { return itemEssencial(x) && !x.ok; }), pc = arr.length ? ok / arr.length : 0;
+    var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Itens</h1><p class="sub" style="margin:0">O que levar pro festival</p></div></div>';
+    h += '<div class="it-moch"><div class="it-bag"><img class="cinza" src="icones/festa/o-que-levar.png" alt=""><img src="icones/festa/o-que-levar.png" alt="" style="clip-path:inset(' + Math.round((1 - pc) * 100) + '% 0 0 0)"></div>' +
+      '<div><div class="k">Na mochila</div><div class="v">' + ok + ' <small>de ' + arr.length + '</small></div><div class="f">' +
+      (falta ? 'Faltam ' + falta + (falta === 1 ? ' item' : ' itens') + (essF.length ? ' · ' + essF.length + (essF.length === 1 ? ' essencial' : ' essenciais') : '') : 'Tudo na mochila. Boa festa!') + '</div></div></div>';
+    if (essF.length) h += '<button class="it-falta" data-itens-grupo="essenciais"><img src="icones/festa/pulseira.png" alt=""><span><b>Não esquece: ' +
+      esc(essF.map(function (x) { return x.t.split(' / ')[0].toLowerCase(); }).join(' e ')) + '</b>Isso não dá pra resolver lá</span></button>';
+    h += '<div class="it-chips">' + Object.keys(ITENS_MODO).map(function (k) { var m = ITENS_MODO[k];
+      return '<button class="it-chip' + (D.itensModo[k] ? ' on' : '') + '" data-itens-modo="' + k + '" aria-pressed="' + !!D.itensModo[k] + '"><img src="icones/festa/' + m[1] + '.png" alt="">' + m[0] + '</button>'; }).join('') + '</div>';
+    h += '<h3 class="it-h3">Seus grupos <small>toque pra abrir</small></h3><div class="it-grade">';
+    Object.keys(ITENS_G).forEach(function (g) {
+      var l = arr.filter(function (x) { return x.g === g; }); if (!l.length && g !== 'essenciais') return;
+      var o = l.filter(function (x) { return x.ok; }).length, cheio = l.length && o === l.length, alerta = l.some(function (x) { return itemEssencial(x) && !x.ok; });
+      var pts = l.slice().sort(function (a, b) { return b.ok - a.ok; }).slice(0, 14).map(function (x) { return '<i' + (x.ok ? ' class="on"' : '') + '></i>'; }).join('');
+      h += '<button class="it-g' + (cheio ? ' ok' : '') + (alerta ? ' al' : '') + '" data-itens-grupo="' + g + '"><small>' + (cheio ? '✓ ' : '') + o + '/' + l.length + '</small>' +
+        '<img src="icones/festa/' + ITENS_G[g][1] + '.png" alt=""><b>' + ITENS_G[g][0] + '</b><span class="it-pts">' + pts + '</span></button>';
+    });
+    return h + '</div>' + naoPodeItens();
+  }
+  function telaGrupoItens(g) {
+    var G = ITENS_G[g], idx = [];
+    D.itens.forEach(function (x, i) { if (x.g === g) idx.push(i); });
+    idx.sort(function (a, b) { var A = D.itens[a], B = D.itens[b]; return (A.ok - B.ok) || ((itemEssencial(B) ? 1 : 0) - (itemEssencial(A) ? 1 : 0)) || a - b; });
+    var ok = idx.filter(function (i) { return D.itens[i].ok; }).length;
+    var h = '<button class="it-voltar" data-acao="itens-voltar"><span>' + ic('voltar') + '</span>Itens</button>' +
+      '<div class="it-ghead"><img src="icones/festa/' + G[1] + '.png" alt=""><span><b>' + G[0] + '</b><small>' + ok + ' de ' + idx.length + ' na mochila</small></span></div>';
+    h += '<div class="it-lista">' + idx.map(function (i) { var x = D.itens[i];
+      return '<div class="it-ck' + (x.ok ? ' ok' : '') + '" data-item="' + i + '"><button class="it-c" data-check="itens:' + i + '" aria-label="' + (x.ok ? 'Desmarcar' : 'Marcar') + ' ' + esc(x.t) + '"><span class="it-bola">' + (x.ok ? ic('check') : '') + '</span><span class="it-t">' + esc(x.t) + '</span>' +
+        (itemEssencial(x) && !x.ok ? '<em>não esquece</em>' : '') + '</button><button class="it-x" data-del="itens:' + i + '" aria-label="Apagar ' + esc(x.t) + '">✕</button></div>'; }).join('') + '</div>';
+    if (!idx.length) h += '<div class="vazio">Nada aqui ainda. Adicione abaixo.</div>';
+    h += '<div class="add it-add"><input type="text" id="novo-itens" placeholder="Adicionar em ' + G[0] + '…" enterkeyhint="done"><button class="btn" data-add="itens" aria-label="Adicionar">+</button></div>';
+    if (idx.length) h += '<p class="it-dica">Arraste um item pro lado para apagar.</p>';
+    if (g === 'essenciais') h += naoPodeItens();
+    return h;
+  }
+  T.itens = function () { if (itensGrupo && !ITENS_G[itensGrupo]) itensGrupo = null; return itensGrupo ? telaGrupoItens(itensGrupo) : visaoItens(); };
+  function abrirGrupoItens(g) { itensGrupo = g || null; redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
+  function trocarModoItens(k) {
+    var m = ITENS_MODO[k]; if (!m) return;
+    if (D.itensModo[k]) { delete D.itensModo[k]; D.itens = D.itens.filter(function (x) { return x.m !== k || x.ok; }); aviso('Tirei da lista o que era só pra ' + m[0].toLowerCase().replace('vou ', '')); }
+    else { D.itensModo[k] = true; var n = 0; m[2].forEach(function (t) { if (!D.itens.some(function (x) { return semAcento(x.t) === semAcento(t); })) { D.itens.push({ t: t, ok: false, g: grupoItem(t), m: k }); n++; } });
+      aviso(n ? '+' + n + (n === 1 ? ' item' : ' itens') + ' na lista' : 'Já estava tudo na lista'); }
+    gravar(); redesenhar();
+  }
+  function apagarItem(i) {
+    var x = D.itens[i]; if (!x) return; D.itens.splice(i, 1); gravar(); redesenhar(); desfazItem = { x: x, i: i };
+    aviso('"' + x.t + '" apagado · toque pra desfazer'); var a = $('#aviso'); a.classList.add('com-acao');
+    clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; a.classList.remove('com-acao'); desfazItem = null; }, 5000);
+  }
+  // arrastar um item pro lado apaga (com "desfazer")
+  (function () {
+    var el = null, x0 = 0, y0 = 0, dx = 0, lado = null;
+    document.addEventListener('touchstart', function (e) { el = e.target.closest('.it-ck'); if (!el) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lado = null; }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!el) return; var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (lado === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lado = Math.abs(mx) > Math.abs(my) * 1.3;
+      if (!lado) return; dx = mx; el.style.transition = 'none'; el.style.transform = 'translateX(' + dx + 'px)'; el.style.opacity = Math.max(.25, 1 - Math.abs(dx) / 260);
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (!el) return; var a = el; el = null; if (!lado) return;
+      if (Math.abs(dx) > 110) { a.style.transition = 'transform .18s,opacity .18s'; a.style.transform = 'translateX(' + (dx > 0 ? 120 : -120) + '%)'; a.style.opacity = 0; a.dataset.arrastou = '1'; setTimeout(function () { apagarItem(+a.dataset.item); }, 170); }
+      else { a.style.transition = 'transform .2s,opacity .2s'; a.style.transform = ''; a.style.opacity = ''; if (Math.abs(dx) > 8) { a.dataset.arrastou = '1'; setTimeout(function () { delete a.dataset.arrastou; }, 350); } }
+    });
+  })();
   /* ---------- Meu rolê: fotos que guardam o lugar e a hora (tudo no celular, sem internet) ---------- */
   D.role = D.role || [];
   var FDB = null;
@@ -1305,6 +1389,7 @@
       else if (antes < D.limiteDia * .8 && t >= D.limiteDia * .8) setTimeout(function () { aviso('Já foi 80% do seu limite de hoje'); }, 5100); }
   }
   document.addEventListener('click', function (ev) {
+    var ai = ev.target.closest('#aviso'); if (ai && desfazItem && ai.classList.contains('com-acao')) { var di = desfazItem; desfazItem = null; D.itens.splice(Math.min(di.i, D.itens.length), 0, di.x); gravar(); redesenhar(); ai.classList.remove('com-acao'); return aviso('Item de volta'); }
     var a = ev.target.closest('#aviso'); if (a && desfazer && a.classList.contains('com-acao')) { var id = desfazer; desfazer = null; D.gastos = D.gastos.filter(function (g) { return g.id !== id; }); gravar(); redesenhar(); a.classList.remove('com-acao'); return aviso('Gasto desfeito'); }
     var b = ev.target.closest('[data-gcat],[data-tec],[data-tec-cat],[data-tec-sug],[data-gdia],[data-acao="tec-ok"],[data-acao="repetir-gasto"],[data-acao="limite"],[data-acao="salvar-limite"],[data-acao="tirar-limite"]'); if (!b) return;
     ev.stopPropagation(); var d = b.dataset;
@@ -1888,7 +1973,7 @@
       }, 120); }, { passive: true });
     }
   }
-  function irAba(a) { contar('abas', a); if (a !== 'mapa') miniPalco = null; if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado && gpsSemPerguntar()) ligarGPS(atualizarMapa); if (a !== 'mapa') mundo.enquadrado = false; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
+  function irAba(a) { contar('abas', a); itensGrupo = null; if (a !== 'mapa') miniPalco = null; if (a === 'mapa' && D.aba !== 'mapa') vis.recentrar = true; if (a !== 'mapa') desligarGPS(); else if (D.gpsLigado && gpsSemPerguntar()) ligarGPS(atualizarMapa); if (a !== 'mapa') mundo.enquadrado = false; D.aba = a; modo = null; fecharPagina(); gravar(); redesenhar(); window.scrollTo(0, 0); sincronizarHistorico(); }
   function irRota(id) { D.sel = id; vis.recentrar = true; irAba('mapa'); if (!ondeEstou()) ligarGPS(atualizarMapa); }
 
   /* ---------- toques ---------- */
@@ -1912,10 +1997,14 @@
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
     if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; if (D.meus[ds.marcar]) delete D.meus[ds.marcar]; else D.meus[ds.marcar] = true; gravar(); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } return aviso(D.meus[ds.marcar] ? 'Na sua lista' : 'Fora da sua lista'); }
     if (ds.editar) return folhaDJ(ds.editar);
+    if (t.closest('.it-ck[data-arrastou]')) return;
+    if (ds.itensGrupo) return abrirGrupoItens(ds.itensGrupo);
+    if (ds.itensModo) return trocarModoItens(ds.itensModo);
     if (ds.check) { var c = ds.check.split(':'); D[c[0]][+c[1]].ok = !D[c[0]][+c[1]].ok; gravar(); return redesenhar(); }
     if (ds.sub) { D.videos[+ds.sub].sub = !D.videos[+ds.sub].sub; gravar(); return redesenhar(); }
+    if (ds.del && ds.del.indexOf('itens:') === 0 && itensGrupo) return apagarItem(+ds.del.split(':')[1]);
     if (ds.del) { var d = ds.del.split(':'); if (confirm('Apagar "' + D[d[0]][+d[1]].t + '"?')) { D[d[0]].splice(+d[1], 1); gravar(); redesenhar(); } return; }
-    if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : { t: v, ok: false }); gravar(); redesenhar(); $('#novo-' + ds.add).focus(); } return; }
+    if (ds.add) { var inp = $('#novo-' + ds.add), v = inp.value.trim(); if (v) { D[ds.add].push(ds.add === 'videos' ? { t: v, ok: false, sub: false } : ds.add === 'itens' ? { t: v, ok: false, g: itensGrupo || grupoItem(v) } : { t: v, ok: false }); gravar(); redesenhar(); $('#novo-' + ds.add).focus(); } return; }
     if (ds.marco !== undefined) { var p = D.pinos[+ds.marco]; if (confirm('Apagar o ponto "' + p.nome + '"?')) { D.pinos.splice(+ds.marco, 1); gravar(); redesenhar(); } return; }
     if (ds.alvo) { bus.alvo = ds.alvo; return desenharBussola(); }
     if (ds.cat) { D.catGasto = ds.cat; gravar(); var vg = $('#valor-gasto').value, dg = $('#desc-gasto').value; redesenhar(); $('#valor-gasto').value = vg; $('#desc-gasto').value = dg; return; }
@@ -2009,6 +2098,7 @@
       case 'viagem': return folhaViagem();
       case 'salvar-viagem': D.viagem.ida = $('#v-ida').value; D.viagem.volta = $('#v-volta').value; if (D.viagem.ida && D.viagem.volta && D.viagem.volta < D.viagem.ida) return aviso('A volta está antes da ida'); gravar(); calcViagem(); folhaViagem(); redesenhar(); return aviso('Viagem salva');
       case 'agenda-viagem': return agendaViagem();
+      case 'itens-voltar': return abrirGrupoItens(null);
       case 'novo-dj': return folhaDJ(null, ds.palcoDj);
       case 'colar': return folhaColar(ds.palcoDj);
       case 'importar-lista': return importarLista(ds.palcoDj);
@@ -2151,9 +2241,9 @@
   function retrato() {
     var f = $('#folha'), pg = $('#pagina'), pagAberta = pg && !pg.hidden;
     return { festoff: 1, aba: D.aba || 'inicio', folha: f && !f.hidden ? f.innerHTML : null,
-      pag: pagAberta ? (D.paginaPalco && pg.querySelector('.capa') ? { palco: D.paginaPalco } : { outro: 1 }) : null, cheio: !!mapaCheio };
+      pag: pagAberta ? (D.paginaPalco && pg.querySelector('.capa') ? { palco: D.paginaPalco } : { outro: 1 }) : null, cheio: !!mapaCheio, ig: D.aba === 'itens' && itensGrupo ? itensGrupo : null };
   }
-  function camadas(r) { return (r.folha ? 1 : 0) + (r.pag ? 1 : 0) + (r.cheio ? 1 : 0); }
+  function camadas(r) { return (r.folha ? 1 : 0) + (r.pag ? 1 : 0) + (r.cheio ? 1 : 0) + (r.ig ? 1 : 0); }
   function sincronizarHistorico() {
     if (!hist || hist.restaurando || !window.history || !history.pushState) return;
     clearTimeout(hist.t); hist.t = setTimeout(function () {
@@ -2170,6 +2260,7 @@
     try {
       r = r && r.festoff ? r : { aba: 'inicio' };
       if (r.aba !== D.aba) irAba(r.aba);
+      if ((r.ig || null) !== itensGrupo) { itensGrupo = r.ig || null; redesenhar(); window.scrollTo(0, 0); }
       if (!!r.cheio !== !!mapaCheio) { if (!r.cheio) escolha = null; mapaCheio = !!r.cheio; document.body.classList.toggle('mapa-cheio', mapaCheio); travarRolagem(mapaCheio); corBarra(); redesenhar(); setTimeout(function () { if (mundo.map) mundo.map.resize(); }, 60); }
       var pg = $('#pagina');
       if (r.pag && r.pag.palco) { if (pg.className.indexOf('tela-') >= 0) fecharEspecial(); abrirPalco(r.pag.palco); }

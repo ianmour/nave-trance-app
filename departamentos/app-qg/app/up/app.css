@@ -1113,9 +1113,3 @@ body.mapa-cheio .folha{z-index:67}
 /* gastos: 'Nenhum gasto ainda' com espaço depois dos botões de categoria */
 .cats-g+.vazio{margin-top:18px}
 
-/* iPhone (app instalado): barra presa à altura real da tela, não ao tamanho que o iPhone informa (que às vezes encolhe) */
-@supports (height:100lvh){
-  @media (max-width:999px) and (min-height:541px){
-    html.ios-app .abas{bottom:auto!important;top:calc(100lvh - var(--abas-h,61px) - 10px - var(--seg-b))}
-  }
-}

@@ -1174,3 +1174,5 @@ html.tema-escuro .it-pts i.on{background:#00B39C}
 /* mapa estacionado fora da vista (mantém o tamanho, para voltar sem travar) */
 #mundo-garagem{position:fixed;left:-300vw;top:0;width:390px;height:500px;visibility:hidden;pointer-events:none;overflow:hidden;contain:strict}
 #mundo-garagem #mundo-mapa{position:absolute;inset:0}
+.zoom button.ver-palco{display:grid;place-items:center;padding:9px;background:linear-gradient(135deg,#F08A2B,#C13CFF)}
+.visor.z-palco .mk .pin[data-pin]:not([data-pin="camping"]){opacity:0;pointer-events:none;transition:opacity .3s}

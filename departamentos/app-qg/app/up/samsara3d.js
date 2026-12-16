@@ -162,7 +162,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   const lona = new THREE.Mesh(geo, matLona); lona.renderOrder = 2; cena.add(lona);
   const azul = mat(0x2a6fd6), postes = [];
   for (const [x, z] of mastros) postes.push([x, z, 15.5, .26]);
-  const bordas = []; for (let k = 0; k < 16; k++) { const t = k / 16; let x, z; if (k < 4) { x = -LX / 2 + t * 4 * LX; z = -LZ / 2; } else if (k < 8) { x = LX / 2; z = -LZ / 2 + (t * 4 - 1) * LZ; } else if (k < 12) { x = LX / 2 - (t * 4 - 2) * LX; z = LZ / 2; } else { x = -LX / 2; z = LZ / 2 - (t * 4 - 3) * LZ; } bordas.push([x + cxL, z + czL]); }
+  const bordas = []; for (let k = 0; k < 16; k++) { const t = k / 16; let x, z; if (k < 4) { x = -LX / 2 + t * 4 * LX; z = -LZ / 2; } else if (k < 8) { x = LX / 2; z = -LZ / 2 + (t * 4 - 1) * LZ; } else if (k < 12) { x = LX / 2 - (t * 4 - 2) * LX; z = LZ / 2; } else { x = -LX / 2; z = LZ / 2 - (t * 4 - 3) * LZ; } if (!(z > LZ / 2 - 1 && Math.abs(x) < 26)) bordas.push([x + cxL, z + czL]); } // o lado do palco fica aberto (sem mastro na frente do DJ)
   bordas.forEach(([x, z]) => postes.push([x, z, 9.5, .16]));
   { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8), azul, postes.length), o3 = new THREE.Object3D();
     postes.forEach(([x, z, h, r], i) => { o3.position.set(x, h / 2, z); o3.scale.set(r, h, r); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); im.castShadow = true; cena.add(im);
@@ -215,7 +215,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   function atualizar(t, zoom) {
     TEMPO.value = t; uMar.t.value = t;
     // lona: forte de longe, quase transparente quando a pessoa chega perto (para ver a pista)
-    matLona.opacity = zoom == null ? .5 : Math.max(.22, Math.min(.88, .88 - (zoom - 16.2) * .32));
+    matLona.opacity = zoom == null ? .5 : Math.max(.2, Math.min(.85, .85 - (zoom - 18.7) * .55)); // forte de longe; some aos poucos quando a pessoa entra na pista
     if (!NOITE) return;
     lasers.rotation.y = Math.sin(t * .8) * .3; lasers.rotation.x = Math.sin(t * .5) * .06;
     fachos.forEach((g, i) => { g.rotation.x = 1.05 + Math.sin(t * 1.3 + i) * .25; g.rotation.z = Math.sin(t * .9 + i * 1.7) * .45; });

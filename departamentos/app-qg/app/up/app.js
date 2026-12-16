@@ -445,7 +445,7 @@
     var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;
     if (vis.recentrar) { vis.recentrar = false; mundo.vendoEu = false; if (longeDaFesta) { var p0 = posPalco(palco(D.sel)); mundo.map.jumpTo({ center: LL(p0.x, p0.y), zoom: ZM, pitch: 50, bearing: RUMO }); } else { var p = posPalco(palco(D.sel));
       if (gps) { var bb = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); bb.extend(LL(p.x, p.y)); mundo.map.fitBounds(bb, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: ZM + .5, bearing: RUMO, duration: 0 }); mundo.enquadrado = true; }
-      else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), ZM - .5) }); } }
+      else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), ZM - .5), bearing: RUMO }); } }
   }
   function mk(html, x, y, anc, cls) {
     if (Array.isArray(x)) { cls = anc; anc = y; } // mk(html, [lon, lat], âncora, classe)

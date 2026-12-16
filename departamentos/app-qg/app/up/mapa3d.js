@@ -43,7 +43,7 @@
       protomaps: { type: 'vector', tiles: ['fo://' + o.U.mundo.pasta + '/{z}/{x}/{y}.pbf'], minzoom: 8, maxzoom: o.U.mundo.maxzoom || 15, attribution: '© OpenStreetMap · Protomaps' },
       sat: { type: 'raster', tiles: ['fo://mundo/sat/{z}/{x}/{y}.jpg'], tileSize: 512, maxzoom: 14, attribution: 'Sentinel-2 cloudless 2016 by EOX (Copernicus)' },
       gTerra: { type: 'geojson', data: G.terra || fc([]), attribution: 'Natural Earth' }, gLagos: { type: 'geojson', data: G.lagos || fc([]) }, gPaises: { type: 'geojson', data: G.paises || fc([]) }, gEstados: { type: 'geojson', data: G.estados || fc([]) },
-      viagem: { type: 'geojson', data: fc([]) }, camp: { type: 'geojson', data: D.camping }, cam: { type: 'geojson', data: D.caminhos }, base: { type: 'geojson', data: D.base }, ponto: { type: 'geojson', data: D.pontos }, feixe: { type: 'geojson', data: D.feixe }
+      costa: { type: 'geojson', data: fc([]) }, viagem: { type: 'geojson', data: fc([]) }, camp: { type: 'geojson', data: D.camping }, cam: { type: 'geojson', data: D.caminhos }, base: { type: 'geojson', data: D.base }, ponto: { type: 'geojson', data: D.pontos }, feixe: { type: 'geojson', data: D.feixe }
     };
     Object.keys(o.fontes || {}).forEach(function (k) { fontes[k] = o.fontes[k]; });
     var osm = o.base.map(function (l) { l = JSON.parse(JSON.stringify(l)); l.source = 'protomaps';
@@ -58,9 +58,10 @@
       { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': N ? .38 : 1, 'raster-saturation': N ? -.35 : .12, 'raster-contrast': .08 } }
       ,{ id: 'mar-liso', type: 'fill', source: 'protomaps', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], paint: { 'fill-color': N ? '#0D1838' : '#1E7C92', 'fill-antialias': false } } // mar de uma cor só, por cima do satélite (sem quadradinhos)
     ].concat(osm, [
-      oceano('espuma', { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, .4, 16, 9, 19, 60], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 7, 19, 50] }),
-      oceano('onda', { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': 2, 'line-blur': 1.5, 'line-offset': 0 })
-    ].filter(function (l) { return l.id !== 'onda'; })); // as linhas de onda pareciam defeito: saíram (a 'espuma' fica invisível, só como referência de camada)
+      { id: 'raso', type: 'line', source: 'costa', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': N ? '#1B4A6A' : '#5FD0C8', 'line-opacity': N ? .55 : .9, 'line-offset': ['interpolate', ['exponential', 2], ['zoom'], 10, 3, 16, 40, 19, 320], 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 6, 16, 80, 19, 640], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 10, 6, 16, 70, 19, 560] } },
+      { id: 'espuma', type: 'line', source: 'costa', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': N ? .25 : .8, 'line-offset': ['interpolate', ['exponential', 2], ['zoom'], 12, 1, 16, 4, 19, 32], 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, .6, 16, 7, 19, 56], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 5, 19, 40] } },
+      { id: 'onda', type: 'line', source: 'costa', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 12, 1.5, 16, 4, 19, 30], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 12, 1, 16, 3, 19, 20], 'line-offset': 0 } }
+    ]); // as linhas de onda pareciam defeito: saíram (a 'espuma' fica invisível, só como referência de camada)
     if (o.img) { fontes.festa = { type: 'image', url: o.img, coordinates: [o.LL(0, 0), o.LL(100, 0), o.LL(100, 100), o.LL(0, 100)] };
       camadas.push({ id: 'festa', type: 'raster', source: 'festa', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': N ? .72 : 1, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 15, 1] } }); }
     camadas = camadas.concat(o.rotas || [], [
@@ -89,7 +90,7 @@
       if (document.hidden || map._festoffMexendo || !map.getLayer('pulso') || map.getZoom() < 13.5) return;
       var t = Date.now() - t0, f = (t / 1800) % 1, w = (t / 2600) % 1, N = map.getLayer('feixe') && map.getLayoutProperty('feixe', 'visibility') === 'visible';
       map.setPaintProperty('pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 14, 3 + 9 * f, 18, (3 + 9 * f) * 12]); map.setPaintProperty('pulso', 'circle-stroke-opacity', .85 * (1 - f));
-      if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-opacity', Math.max(0, (N ? .35 : .9) * Math.sin(w * Math.PI)));
+      if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-opacity', Math.max(0, (N ? .35 : .95) * Math.sin(Math.pow(w, .7) * Math.PI)));
     }, 83);
   }
 
@@ -108,5 +109,27 @@
     s.setData(fc([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } }])); return l[32];
   }
 
-  window.Mapa3D = { desenho: desenho, estilo: estilo, animar: animar, modelos: modelos, viagem: viagem };
+  // Linha da praia: o contorno do mar, sem os trechos retos que são só a emenda entre os pedaços quadrados do mapa
+  function costa(map) {
+    var s = map.getSource('costa'); if (!s || !map.getSource('protomaps')) return;
+    var linhas = [], visto = {};
+    map.querySourceFeatures('protomaps', { sourceLayer: 'water' }).forEach(function (f) {
+      if (f.properties.kind !== 'ocean') return;
+      var polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      polys.forEach(function (anel) { anel.forEach(function (r) {
+        var atual = [];
+        for (var i = 1; i < r.length; i++) { var a = r[i - 1], b = r[i], reto = Math.abs(a[0] - b[0]) < 1e-9 || Math.abs(a[1] - b[1]) < 1e-9;
+          var k = a[0].toFixed(6) + ',' + a[1].toFixed(6) + '|' + b[0].toFixed(6) + ',' + b[1].toFixed(6);
+          if (reto || visto[k]) { if (atual.length > 1) linhas.push(atual); atual = []; continue; }
+          visto[k] = 1; if (!atual.length) atual.push(a); atual.push(b); }
+        if (atual.length > 1) linhas.push(atual); }); });
+    });
+    s.setData(fc(linhas.map(function (l) { return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } }; })));
+  }
+  function ligarCosta(map) {
+    if (map._festoffCosta) return; map._festoffCosta = true; var t = null, refaz = function () { clearTimeout(t); t = setTimeout(function () { costa(map); }, 200); };
+    map.on('sourcedata', function (e) { if (e.sourceId === 'protomaps' && e.isSourceLoaded) refaz(); }); map.on('moveend', refaz); map.on('style.load', refaz); refaz();
+  }
+
+  window.Mapa3D = { ligarCosta: ligarCosta, desenho: desenho, estilo: estilo, animar: animar, modelos: modelos, viagem: viagem };
 })();

@@ -1857,28 +1857,8 @@
     }, { passive: false });
   })();
   function cutucarTela() { var y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); acertarBarra(); }
-  // iPhone com o app instalado: a barra fica presa à ALTURA REAL da tela (100lvh), que não muda quando o iPhone
-  // se confunde com o tamanho da tela (depois do teclado, rolando, etc.). Assim ela nunca vai parar no meio.
-  // iPhone com o app instalado: a barra de baixo é posicionada pelo TAMANHO FÍSICO DA TELA (screen), que nunca muda.
-  // O iPhone às vezes informa a altura da janela menor (barra no meio) ou maior (barra afundada); aqui isso não importa.
-  if (ehIOS && instalado) {
-    document.documentElement.classList.add('ios-app');
-    var segBaixo = function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; };
-    var posicionarBarra = function () {
-      var ab = document.querySelector('.abas'); if (!ab) return;
-      var sw = screen.width, sh = screen.height, deitado = window.matchMedia && matchMedia('(orientation: landscape)').matches;
-      var larg = deitado ? Math.max(sw, sh) : Math.min(sw, sh), alt = deitado ? Math.min(sw, sh) : Math.max(sw, sh);
-      // só quando o app ocupa a tela inteira, em pé, no celular/tablet (deitado e notebook têm o jeito deles)
-      if (deitado || window.innerWidth >= 1000 || Math.abs(window.innerWidth - larg) > 2 || !ab.offsetHeight) { ab.style.top = ''; ab.style.bottom = ''; return; }
-      ab.style.bottom = 'auto'; ab.style.top = Math.round(alt - ab.offsetHeight - 10 - segBaixo()) + 'px';
-    };
-    posicionarBarra(); window.addEventListener('load', posicionarBarra); window.addEventListener('pageshow', posicionarBarra);
-    window.addEventListener('resize', function () { setTimeout(posicionarBarra, 50); }); window.addEventListener('orientationchange', function () { setTimeout(posicionarBarra, 300); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { posicionarBarra(); setTimeout(posicionarBarra, 400); } });
-  }
   function acertarBarra() {
     var ab = document.querySelector('.abas'); if (!ab || !window.visualViewport) return;
-    if (document.documentElement.classList.contains('ios-app')) { ab.style.transform = ''; return; } // já presa à altura real da tela
     if (window.innerWidth >= 1000 || window.innerHeight <= 540) { ab.style.transform = ''; return; } // notebook e celular deitado: não mexe
     var a = document.activeElement, digitando = a && /INPUT|TEXTAREA/.test(a.tagName);
     var d = Math.round(visualViewport.offsetTop + visualViewport.height - window.innerHeight);

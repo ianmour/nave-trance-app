@@ -156,6 +156,7 @@
     onibus: '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 17.5V20M16 17.5V20"/><circle cx="8" cy="14.3" r=".9" fill="currentColor"/><circle cx="16" cy="14.3" r=".9" fill="currentColor"/>',
     estrela: '<path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="currentColor"/>',
     voltar: '<path d="M15 5l-7 7 7 7"/>',
+    olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     gps: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/>',
     pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
     check: '<path d="M5 12.5 10 17.5 19 7" stroke-width="3"/>',
@@ -428,7 +429,7 @@
       mundo.el = document.createElement('div'); mundo.el.id = 'mundo-mapa'; vaga.appendChild(mundo.el);
       var q = posPalco(palco(D.sel)), lim = U.mundo.limites;
       mundo.noite = noite;
-      mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: ZM, pitch: 50, bearing: RUMO, minZoom: 1.5, maxZoom: 19, maxPitch: 70, renderWorldCopies: true,
+      mundo.map = new maplibregl.Map({ container: mundo.el, style: estiloMundo(noite), center: LL(q.x, q.y), zoom: ZM, pitch: 50, bearing: RUMO, minZoom: 1.5, maxZoom: U.cena3d ? 21 : 19, maxPitch: 70, renderWorldCopies: true,
         attributionControl: { compact: true }, pitchWithRotate: true, dragRotate: true, touchPitch: true, fadeDuration: 0,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2), maxTileCacheSize: 600, refreshExpiredTiles: false });
       mundo.map.on('style.load', aposEstilo); Mapa3D.animar(mundo.map, true);
@@ -445,7 +446,7 @@
     var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;
     if (vis.recentrar) { vis.recentrar = false; mundo.vendoEu = false; if (longeDaFesta) { var p0 = posPalco(palco(D.sel)); mundo.map.jumpTo({ center: LL(p0.x, p0.y), zoom: ZM, pitch: 50, bearing: RUMO }); } else { var p = posPalco(palco(D.sel));
       if (gps) { var bb = new maplibregl.LngLatBounds([gps.lon, gps.lat], [gps.lon, gps.lat]); bb.extend(LL(p.x, p.y)); mundo.map.fitBounds(bb, { padding: { top: 90, bottom: 60, left: 50, right: 70 }, maxZoom: ZM + .5, bearing: RUMO, duration: 0 }); mundo.enquadrado = true; }
-      else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), ZM - .5) }); } }
+      else mundo.map.jumpTo({ center: LL(p.x, p.y), zoom: Math.max(mundo.map.getZoom(), ZM - .5), bearing: RUMO }); } }
   }
   function mk(html, x, y, anc, cls) {
     if (Array.isArray(x)) { cls = anc; anc = y; } // mk(html, [lon, lat], âncora, classe)
@@ -461,6 +462,10 @@
     mundo.enquadrado = true; botaoEu();
   }
   function kmTexto(d) { return d < 100000 ? (d / 1000).toFixed(1).replace('.', ',') : String(Math.round(d / 1000)); }
+  // "Ver o palco": a câmera vai suave até a pista, de frente para o palco, na altura de quem está lá
+  function verPalco() { var m = mundo.map; if (!m || !U.cena3d) return; var c = U.cena3d.palco, r = (U.rumoMapa || 0) * Math.PI / 180, d = -6, lado = 0, k = 111320, C = k * Math.cos(c[1] * Math.PI / 180);
+    var alvo = [c[0] - Math.sin(r) * d / C + Math.cos(r) * lado / C, c[1] - Math.cos(r) * d / k - Math.sin(r) * lado / k]; // um pouco de lado, para os mastros não taparem
+    m.flyTo({ center: alvo, zoom: 20.5, pitch: 64, bearing: U.rumoMapa || 0, duration: 2200, essential: true }); }
   function botaoEu() {
     var v = $('#visor'); if (!v) return; var b = v.querySelector('.ver-eu'), d = gps && U.mapa && U.mapa.geo ? distGeo(gps, U.mapa.geo.centro) : 0;
     if (d < 3000) { if (b) b.remove(); return; }
@@ -503,7 +508,7 @@
   function marcarGiro() { var v = $('#visor'); if (v && mundo.map) v.classList.toggle('girado', Math.abs(mundo.map.getBearing()) > 2); }
   function ajustarCone() { var e = mundo.eu && mundo.eu.querySelector('.cone'); if (e && bus.rumoCel !== null) e.style.setProperty('--h', (bus.rumoCel - mundo.map.getBearing()) + 'deg'); }
   function zoomMundo() {
-    var z = mundo.map.getZoom(), v = $('#visor'); if (v) { v.classList.toggle('z-longe', z < 13); v.classList.toggle('z-perto', z >= 15.3); }
+    var z = mundo.map.getZoom(), v = $('#visor'); if (v) { v.classList.toggle('z-longe', z < 13); v.classList.toggle('z-perto', z >= 15.3); v.classList.toggle('z-palco', !!U.cena3d && z >= 19.2); }
     if (mundo.eu && gps) { var mpp = 156543.03 * Math.cos(gps.lat * Math.PI / 180) / Math.pow(2, z), r = Math.min(200, Math.max(0, (gps.prec || 0) / mpp)); var c = mundo.eu.querySelector('.precisao-mundo'); if (c) { c.style.width = c.style.height = (2 * r) + 'px'; } }
   }
   function centrarMundo(x, y, zoom) { if (!mundo.map) return; var o = { center: LL(x, y), duration: 600 }; if (zoom) o.zoom = zoom; mundo.map.easeTo(o); }
@@ -706,7 +711,7 @@
       '<button class="redondo" data-acao="gps" aria-label="Minha localização">' + ic('gps') + '</button></div>';
     h += chipsPalcos();
     if (temMundo()) h += '<div class="visor mundo' + (ehNoite() ? ' noite' : '') + (mapaCheio ? ' cheio' : '') + (escolha ? ' escolhendo' : '') + '" id="visor"><div id="mundo-vaga"><p class="carregando-mapa">Abrindo o mapa…</p></div>' +
-      '<button class="btn-cheio" data-acao="tela-cheia" aria-label="' + (mapaCheio ? 'Sair da tela cheia' : 'Mapa em tela cheia') + '">' + (mapaCheio ? '✕' : '⤢') + '</button><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-noite="1" aria-label="Modo noite">' + (ehNoite() ? '☀︎' : '☾') + '</button></div>' +
+      '<button class="btn-cheio" data-acao="tela-cheia" aria-label="' + (mapaCheio ? 'Sair da tela cheia' : 'Mapa em tela cheia') + '">' + (mapaCheio ? '✕' : '⤢') + '</button><div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-noite="1" aria-label="Modo noite">' + (ehNoite() ? '☀︎' : '☾') + '</button>' + (U.cena3d ? '<button data-acao="ver-palco" aria-label="Ver o palco de perto" class="ver-palco">' + ic('olho') + '</button>' : '') + '</div>' +
       miniPalcoHtml() + (escolha ? '<div class="mira-topo"><b>Arraste o mapa até ' + (escolha.tipo === 'camping' ? 'o camping' : escolha.tipo === 'encontro' ? 'o ponto de encontro' : escolha.tipo === 'carro' ? 'o carro' : 'o lugar') + '</b>O alfinete marca o meio da tela. Dá zoom com dois dedos.</div><div class="mira"><span>' + LUG_IC[escolha.tipo] + ' ' + esc(escolha.nome || LUG_NOME[escolha.tipo]) + '</span><i>📍</i></div><div class="mira-bts"><button data-acao="mira-cancelar">Cancelar</button><button data-acao="mira-salvar">Salvar aqui</button></div>' : '') + '</div>';
     else h += '<div class="visor" id="visor"><div id="caixa-mapa">' + htmlMapa() + '</div>' + miniPalcoHtml() + '<div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-girar="1" aria-label="Girar">⟳</button></div></div>';
     if (modo) h += '<p class="dica">' + modo.texto + ' · <button data-acao="cancelar" style="color:var(--amarelo);font-weight:600">cancelar</button></p>';
@@ -2121,6 +2126,7 @@
       case 'viagem': return folhaViagem();
       case 'salvar-viagem': D.viagem.ida = $('#v-ida').value; D.viagem.volta = $('#v-volta').value; if (D.viagem.ida && D.viagem.volta && D.viagem.volta < D.viagem.ida) return aviso('A volta está antes da ida'); gravar(); calcViagem(); folhaViagem(); redesenhar(); return aviso('Viagem salva');
       case 'agenda-viagem': return agendaViagem();
+      case 'ver-palco': return verPalco();
       case 'itens-voltar': return abrirGrupoItens(null);
       case 'novo-dj': return folhaDJ(null, ds.palcoDj);
       case 'colar': return folhaColar(ds.palcoDj);

@@ -56,10 +56,11 @@
       { id: 'g-terra', type: 'fill', source: 'gTerra', paint: { 'fill-color': T.terra } },
       { id: 'g-lagos', type: 'fill', source: 'gLagos', paint: { 'fill-color': T.mar } },
       { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': N ? .38 : 1, 'raster-saturation': N ? -.35 : .12, 'raster-contrast': .08 } }
+      ,{ id: 'mar-liso', type: 'fill', source: 'protomaps', 'source-layer': 'water', filter: ['==', ['get', 'kind'], 'ocean'], paint: { 'fill-color': N ? '#0D1838' : '#1E7C92', 'fill-antialias': false } } // mar de uma cor só, por cima do satélite (sem quadradinhos)
     ].concat(osm, [
-      oceano('espuma', { 'line-color': '#ffffff', 'line-opacity': N ? .2 : .75, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, .4, 16, 9, 19, 60], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 7, 19, 50] }),
+      oceano('espuma', { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, .4, 16, 9, 19, 60], 'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 10, 1, 16, 7, 19, 50] }),
       oceano('onda', { 'line-color': '#ffffff', 'line-opacity': 0, 'line-width': 2, 'line-blur': 1.5, 'line-offset': 0 })
-    ]);
+    ].filter(function (l) { return l.id !== 'onda'; })); // as linhas de onda pareciam defeito: saíram (a 'espuma' fica invisível, só como referência de camada)
     if (o.img) { fontes.festa = { type: 'image', url: o.img, coordinates: [o.LL(0, 0), o.LL(100, 0), o.LL(100, 100), o.LL(0, 100)] };
       camadas.push({ id: 'festa', type: 'raster', source: 'festa', paint: { 'raster-fade-duration': 0, 'raster-brightness-max': N ? .72 : 1, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 15, 1] } }); }
     camadas = camadas.concat(o.rotas || [], [
@@ -88,7 +89,7 @@
       if (document.hidden || map._festoffMexendo || !map.getLayer('pulso') || map.getZoom() < 13.5) return;
       var t = Date.now() - t0, f = (t / 1800) % 1, w = (t / 2600) % 1, N = map.getLayer('feixe') && map.getLayoutProperty('feixe', 'visibility') === 'visible';
       map.setPaintProperty('pulso', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 14, 3 + 9 * f, 18, (3 + 9 * f) * 12]); map.setPaintProperty('pulso', 'circle-stroke-opacity', .85 * (1 - f));
-      map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); map.setPaintProperty('onda', 'line-opacity', Math.max(0, (N ? .35 : .9) * Math.sin(w * Math.PI)));
+      if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-offset', ['interpolate', ['exponential', 2], ['zoom'], 12, 6 * (1 - w), 16, 70 * (1 - w), 19, 560 * (1 - w)]); if (map.getLayer('onda')) map.setPaintProperty('onda', 'line-opacity', Math.max(0, (N ? .35 : .9) * Math.sin(w * Math.PI)));
     }, 83);
   }
 

@@ -299,10 +299,11 @@
   function temMundo() { return !!(U.mundo && transf() && !mundo.falhou); }
   function usaMundo() { return temMundo() && !!window.maplibregl && !!window.MUNDO_ESTILO && !!window.Mapa3D; }
   function carregarMundo(depois) {
-    if (usaMundo() || mundo.carregando) return; mundo.carregando = true;
+    if (usaMundo()) return; mundo.esperando = mundo.esperando || []; if (depois) mundo.esperando.push(depois);
+    if (mundo.carregando) return; mundo.carregando = true;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/maplibre-gl.css'; document.head.appendChild(css);
     if (!mundo.globo) fetch('mundo/globo.json').then(function (r) { return r.json(); }).then(function (g) { mundo.globo = g; if (mundo.map && mundo.map.isStyleLoaded()) aposEstilo(); }).catch(function () {});
-    var falta = 3; function um() { if (--falta === 0) { mundo.carregando = false; if (!window.maplibregl) mundo.falhou = true; else iniciarProtocolo(); depois && depois(); } }
+    var falta = 3; function um() { if (--falta === 0) { mundo.carregando = false; if (!window.maplibregl) mundo.falhou = true; else iniciarProtocolo(); var l = mundo.esperando; mundo.esperando = []; l.forEach(function (f) { f(); }); } }
     ['vendor/maplibre-gl.js', 'mundo/estilo.js', 'mapa3d.js'].forEach(function (src) { var sc = document.createElement('script'); sc.src = src; sc.onload = um; sc.onerror = function () { mundo.falhou = true; um(); }; document.head.appendChild(sc); });
   }
   // Os pedaços do mapa vêm da memória do celular (sem internet). Pedaço que não existe = pedaço vazio.
@@ -391,13 +392,18 @@
       rotas.push({ id: 'rota-boa', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'boa'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F6B932', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3, 14, 7], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
       rotas.push({ id: 'rota-evitar', type: 'line', source: 'rotas', filter: ['==', ['get', 'tipo'], 'evitar'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#E1474A', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.5, 14, 6], 'line-dasharray': [1.2, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 0] } });
     }
+    mundo.globoNoEstilo = !!mundo.globo;
     return Mapa3D.estilo({ noite: noite, U: U, LL: LL, globo: mundo.globo, base: window.MUNDO_ESTILO.claro, img: img, fontes: fontes, rotas: rotas });
   }
   // depois de cada troca de estilo (dia/noite): mundo, linha até a festa e os modelos 3D
   function aposEstilo() {
     var m = mundo.map; if (!m) return;
-    if (mundo.globo) ['terra', 'lagos', 'paises', 'estados'].forEach(function (k) { var s = m.getSource('g' + k.charAt(0).toUpperCase() + k.slice(1)); if (s) s.setData(mundo.globo[k]); });
-    Mapa3D.modelos(m, { noite: mundo.noite, U: U, LL: LL });
+    // contorno do mundo: só manda de novo se ele chegou depois do mapa montado (antes era processado 2 vezes)
+    if (mundo.globo && !mundo.globoNoEstilo) { mundo.globoNoEstilo = true; ['terra', 'lagos', 'paises', 'estados'].forEach(function (k) { var s = m.getSource('g' + k.charAt(0).toUpperCase() + k.slice(1)); if (s) s.setData(mundo.globo[k]); }); }
+    // árvores e modelos 3D: só depois que o mapa já apareceu na tela (não disputam com o primeiro desenho)
+    var noite3d = mundo.noite, por3d = function () { if (mundo.map === m && mundo.noite === noite3d && m.isStyleLoaded()) Mapa3D.modelos(m, { noite: noite3d, U: U, LL: LL }); };
+    var feito3d = false, uma3d = function () { if (feito3d) return; feito3d = true; por3d(); };
+    if (m.loaded()) setTimeout(uma3d, 400); else m.once('load', function () { setTimeout(uma3d, 250); }); setTimeout(uma3d, 2500);
     marcadoresMundo();
   }
   function montarMundo() {
@@ -2234,6 +2240,9 @@
   // sem esperar à toa: aparece assim que a animação de abertura termina (ou na hora, se não teve abertura)
   function quandoAberturaAcabar(fn) { (function ver() { if (document.getElementById('abertura')) setTimeout(ver, 50); else fn(); })(); }
   setTimeout(function () { depoisDeEntrar(function () { quandoAberturaAcabar(function () { proximaPergunta(40); }); }); }, 0);
+  // o mapa é pesado (motor do mapa + contorno do mundo): já deixa tudo pronto sem pressa, logo depois que o app abre,
+  // assim, ao tocar em Mapa, ele só precisa desenhar
+  setTimeout(function () { var ir = function () { if (temMundo() && !usaMundo()) carregarMundo(function () { try { import('./modelos3d.js').catch(function () {}); } catch (e) {} }); }; if (window.requestIdleCallback) requestIdleCallback(ir, { timeout: 3000 }); else ir(); }, 2500);
   /* ---------- botão VOLTAR do Android (e voltar do navegador) ----------
      Cada tela aberta (aba, janela de baixo, página, mapa em tela cheia) vira um passo no histórico.
      Voltar fecha o que está por cima ou volta para a tela anterior, em vez de sair do app. */

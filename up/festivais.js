@@ -9,6 +9,16 @@ window.FESTIVAIS = [
     inclui: ['Programação e DJs', 'Mapa com GPS sem internet', 'Amigos e posição por SMS', 'Gastos da pulseira e itens', 'Guia do festival'],
     dados: 'dados.js',
     testar: ['artes/arte-1.jpg', 'fotos/mapa-up18.jpg', 'dados.js']
+  },
+  {
+    id: 'samsara', codigo: 'SAMSARA', oculto: true, // escondido: só abre com o código SAMSARA ou o link ?f=samsara (ainda não é parceiro)
+    nome: 'Samsara Leave', curto: 'Samsara',
+    local: 'Praia de Riacho Doce · Maceió, AL · guia não oficial',
+    inicio: '2027-01-16', fim: '2027-01-17',
+    capa: 'samsara/fotos/capa-larga.jpg', palcos: 1, dias: 2, tamanho: '5 MB',
+    inclui: ['Mapa 3D do palco com GPS sem internet', 'Programação (assim que sair)', 'Amigos e posição por SMS', 'Gastos e itens', 'Guia da festa'],
+    dados: 'dados-samsara.js',
+    testar: ['samsara/fotos/palco.jpg', 'dados-samsara.js']
   }
 ];
 // festivais bloqueados não existem para o app (nem na lista, nem com código, nem pelo link)

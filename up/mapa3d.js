@@ -15,7 +15,7 @@
     var pol = function (pts) { var l = lin(pts); l.push(l[0]); return l; };
     var out = { camping: fc([]), caminhos: fc([]), base: fc([]), feixe: fc([]), pontos: fc([]), p3: { arv: [], coq: [], tenda: [] } };
     U.palcos.forEach(function (p) { var ll = LL(p.x, p.y), r = p.id === 'main' ? 26 : 15;
-      out.base.features.push(circ(ll, r * 1.7, 32, { c: p.cor }));
+      if (!U.cena3d) out.base.features.push(circ(ll, r * 1.7, 32, { c: p.cor })); // festival com espaço 3D próprio não precisa do círculo colorido
       out.pontos.features.push({ type: 'Feature', properties: { c: p.cor, id: p.id }, geometry: { type: 'Point', coordinates: ll } }); });
     ['main', '303'].forEach(function (id) { var p = U.palcos.filter(function (q) { return q.id === id; })[0]; if (!p) return; var ll = LL(p.x, p.y), C = Math.cos(ll[1] * Math.PI / 180);
       for (var k = 0; k < 6; k++) { var a = k / 6 * 2 * Math.PI; out.feixe.features.push(circ([ll[0] + 14 * Math.cos(a) / (KM * C), ll[1] + 14 * Math.sin(a) / KM], 1.1, 6, { c: CORES[k % 6], h: 140 + k * 15 })); } });

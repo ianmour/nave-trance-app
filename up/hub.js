@@ -49,7 +49,7 @@
     var f = fest(id); if (!f) return escolher();
     var ja = tem(f.id);
     mostrar('<div class="hub-capa"><img src="' + f.capa + '" alt=""><button class="redondo hub-voltar" data-hub="voltar" aria-label="Voltar">←</button><div class="o"><b>' + esc(f.nome) + '</b><small>' + esc(f.local) + '</small></div></div>' +
-      '<div class="hub-col"><div class="hub-info"><div><b>' + dm(f.inicio) + '</b>começa</div><div><b>' + f.dias + '</b>dias</div><div><b>' + f.palcos + '</b>palcos</div></div>' +
+      '<div class="hub-col"><div class="hub-info"><div><b>' + dm(f.inicio) + '</b>começa</div><div><b>' + f.dias + '</b>' + (f.dias === 1 ? 'dia' : 'dias') + '</div><div><b>' + f.palcos + '</b>' + (f.palcos === 1 ? 'palco' : 'palcos') + '</div></div>' +
       '<div class="hub-inc">' + f.inclui.map(function (t) { return '<div><span>✓</span>' + esc(t) + '</div>'; }).join('') + '</div>' +
       (ja ? '<button class="hub-dl" data-hub="entrar" data-id="' + f.id + '">Entrar no festival</button><p class="hub-nota" style="text-align:center">Já baixado: funciona sem internet.</p><button class="hub-sair" data-hub="remover" data-id="' + f.id + '">Tirar dos meus festivais</button></div>'
         : '<button class="hub-dl" data-hub="baixar" data-id="' + f.id + '">Baixar festival · ' + esc(f.tamanho) + '</button><p class="hub-nota" style="text-align:center">Baixe com internet. Depois funciona sem sinal.</p></div>'), 'pagina');

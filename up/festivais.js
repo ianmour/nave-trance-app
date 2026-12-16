@@ -15,7 +15,7 @@ window.FESTIVAIS = [
     nome: 'Samsara Leave', curto: 'Samsara',
     local: 'Praia de Riacho Doce · Maceió, AL · guia não oficial',
     inicio: '2027-01-16', fim: '2027-01-17',
-    capa: 'samsara/fotos/capa-larga.jpg', palcos: 1, dias: 2, tamanho: '5 MB',
+    capa: 'samsara/capa-cartaz.jpg', palcos: 1, dias: 2, tamanho: '5 MB',
     inclui: ['Mapa 3D do palco com GPS sem internet', 'Programação (assim que sair)', 'Amigos e posição por SMS', 'Gastos e itens', 'Guia da festa'],
     dados: 'dados-samsara.js',
     testar: ['samsara/fotos/palco.jpg', 'dados-samsara.js']

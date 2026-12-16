@@ -1170,3 +1170,7 @@ html.tema-escuro .it-bola{border-color:#5A5280}
 html.tema-escuro .it-ck em{background:#3E2219;color:#FF9A7A}
 html.tema-escuro .it-x:hover{background:#3A1A26}
 html.tema-escuro .it-pts i.on{background:#00B39C}
+
+/* mapa estacionado fora da vista (mantém o tamanho, para voltar sem travar) */
+#mundo-garagem{position:fixed;left:-300vw;top:0;width:390px;height:500px;visibility:hidden;pointer-events:none;overflow:hidden;contain:strict}
+#mundo-garagem #mundo-mapa{position:absolute;inset:0}

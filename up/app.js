@@ -406,6 +406,20 @@
     if (m.loaded()) setTimeout(uma3d, 400); else m.once('load', function () { setTimeout(uma3d, 250); }); setTimeout(uma3d, 2500);
     marcadoresMundo();
   }
+  // O mapa nunca sai da página: ao sair da aba ele fica "estacionado" fora da vista, do mesmo tamanho e com as animações paradas.
+  // Assim, voltar ao Mapa é só trazer ele de volta (antes ele encolhia a zero e tinha que redesenhar tudo, e o celular travava).
+  function estacionarMapa() {
+    if (!mundo.el || !mundo.el.parentNode || mundo.el.parentNode.id === 'mundo-garagem') return;
+    var g = $('#mundo-garagem'); if (!g) { g = document.createElement('div'); g.id = 'mundo-garagem'; g.setAttribute('aria-hidden', 'true'); document.body.appendChild(g); }
+    var w = mundo.el.clientWidth, h = mundo.el.clientHeight; if (w && h) { g.style.width = w + 'px'; g.style.height = h + 'px'; }
+    g.appendChild(mundo.el); if (mundo.map && window.Mapa3D) Mapa3D.animar(mundo.map, false);
+  }
+  // 1ª vez: a aba troca na hora (com o 'carregando') e o mapa é montado logo depois, sem segurar o toque
+  var montagemPedida = false;
+  function adiarMontagem() {
+    if (montagemPedida) return; montagemPedida = true;
+    requestAnimationFrame(function () { setTimeout(function () { montagemPedida = false; if (D.aba === 'mapa' && $('#mundo-vaga') && !$('#mundo-vaga #mundo-mapa')) montarMundo(); }, 0); });
+  }
   function montarMundo() {
     var vaga = $('#mundo-vaga'); if (!vaga) return;
     var noite = ehNoite();
@@ -424,7 +438,7 @@
       mundo.map.on('rotate', ajustarCone); mundo.map.on('rotate', marcarGiro); mundo.map.on('zoom', zoomMundo); mundo.map.on('dragstart', function () { if (D.seguir) { D.seguir = false; gravar(); var b = $('[data-acao="seguir"]'); if (b) { b.classList.remove('on'); b.lastChild.textContent = 'Seguir'; } } });
       mundo.map.on('load', function () { var a = mundo.el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
       vis.recentrar = false;
-    } else { vaga.appendChild(mundo.el); mundo.map.resize(); if (mundo.noite !== noite) { mundo.noite = noite; mundo.map.setStyle(estiloMundo(noite)); } }
+    } else { vaga.appendChild(mundo.el); var cv = mundo.map.getCanvas(); if (Math.abs(cv.clientWidth - vaga.clientWidth) > 1 || Math.abs(cv.clientHeight - vaga.clientHeight) > 1) mundo.map.resize(); Mapa3D.animar(mundo.map, true); if (mundo.noite !== noite) { mundo.noite = noite; mundo.map.setStyle(estiloMundo(noite)); } }
     $('#visor').classList.toggle('noite', noite);
     marcadoresMundo(); marcarGiro();
     var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;
@@ -1962,13 +1976,14 @@
     if (!mapaCheio) travarRolagem(false); // segurança: a página nunca fica travada fora da tela cheia do mapa
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
     document.body.dataset.aba = D.aba || 'inicio'; lateral(); corBarra();
+    estacionarMapa();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
     if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
     var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
     var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
     ligarCarrossel();
-    if ($('#mundo-vaga')) { if (usaMundo()) montarMundo(); else carregarMundo(function () { if (D.aba !== 'mapa') return; if (usaMundo()) montarMundo(); else redesenhar(); }); }
+    if ($('#mundo-vaga')) { if (usaMundo()) { if (mundo.el) montarMundo(); else adiarMontagem(); } else carregarMundo(function () { if (D.aba !== 'mapa') return; if (usaMundo()) montarMundo(); else redesenhar(); }); }
     else if ($('#visor')) { ligarVisor(); if (vis.W && !vis.recentrar) { vis.medir(); vis.aplicar(); } else { vis.recentrar = false; centrarMapa(); } }
     var cart = $('#cartoes'); if (cart) {
       var alvo = cart.querySelector('[data-cartao="' + D.sel + '"]'); var autoAte = Date.now() + 400; if (alvo) cart.scrollLeft = alvo.offsetLeft - 20;

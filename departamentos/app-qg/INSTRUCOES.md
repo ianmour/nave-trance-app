@@ -82,3 +82,10 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 ## Sem o nome do festival (v77)
 - A pessoa decidiu evitar o nome "Universo Paralello"/"UP" em tudo que aparece na tela (marca de terceiro num produto comercial). Usar "Réveillon em Pratigi" (curto: "Pratigi"), "a festa", "o festival", sempre com "guia não oficial". Palco "UP Beach Club" virou "Beach Club".
 - Caminho sugerido: pedir autorização à organização (possível cliente).
+
+## Samsara de volta (v129) — demonstração para a apresentação
+- Festival escondido (`oculto: true` em festivais.js): só abre com o código **SAMSARA** ou o link `?f=samsara`. Não aparece na lista.
+- Dados em `app/up/dados-samsara.js`; fotos (recortes sem rostos de posts do Instagram) em `app/up/samsara/fotos/`. Trocar pelas oficiais depois da conversa com a organização.
+- Mapa: Riacho Doce (OpenStreetMap em `mundo/samsara/`, satélite Sentinel-2 junto em `mundo/sat/`). Local da festa = o da edição 2026, estimado pelo drone e satélite (A CONFIRMAR).
+- Espaço 3D próprio: `app/up/samsara3d.js` (palco reto com a arte, ferro, cabine, tendas, lona transparente perto, mastros, coqueiros, lasers do olho do sol, refletores, holofotes, fumaça). Ligado por `cena3d` nos dados. Arte do palco em `samsara/palco-*.webp`.
+- Pontos da festa (banheiro, bar, lojinha...) entram em `marcos` quando a organização divulgar a planta.

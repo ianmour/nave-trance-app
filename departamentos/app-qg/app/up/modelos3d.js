@@ -58,8 +58,12 @@ export async function instalar(map, cfg) {
   plantar('coq', P3.coq, (p) => 10 + p[3] * 4, { natural: true });
   plantar('tenda', P3.tenda, (p) => 1.7 + p[2] * .5, { cor: (p) => new THREE.Color(CORES[p[3]]).lerp(new THREE.Color('#ffffff'), .15) });
 
+  // festival com espaço 3D próprio (ex.: Samsara): palco com a arte, ferro, tendas, lona e luzes, no lugar real
+  let espaco = null; const E3 = cfg.U.cena3d;
+  if (E3) { try { const mod = await import('./' + E3.modulo); espaco = mod.montar(THREE, { noite: NOITE, xz, palco: E3.palco, pista: E3.pista, pasta: E3.pasta }); cena.add(espaco.grupo); }
+    catch (e) { console.warn('espaço 3D do festival não carregou', e); } }
   // palcos: tablado + tenda colorida em cone + mastro, na cor de cada palco
-  PALCOS_U.forEach((p) => {
+  if (!E3) PALCOS_U.forEach((p) => {
     const [x, z] = xz(...LL(p.x, p.y)), grande = p.id === 'main', r = grande ? 24 : 13, g = new THREE.Group(); g.position.set(x, 0, z);
     if (p.id === 'artboat') { const b = pecas(modelos.barco[0], 1); const grp = new THREE.Group(); b.forEach((pc) => { const me = new THREE.Mesh(pc.geo, pc.mat); me.applyMatrix4(pc.m); grp.add(me); });
       const cx = new THREE.Box3().setFromObject(grp).getSize(new THREE.Vector3()), k = 26 / Math.max(cx.x, cx.z); grp.scale.set(k, k, k); grp.rotation.y = .6; g.add(grp); g.traverse((o) => { o.castShadow = true; }); cena.add(g); return; }
@@ -138,7 +142,7 @@ export async function instalar(map, cfg) {
     render(gl, args) { if (map.getZoom() < 14) return; matriz(args); uMar.t.value = performance.now() / 1000; RENDER.resetState(); RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cenaChao, camera); } };
   let sombraPendente = true; // as sombras não mudam: calcula uma vez só (bem mais leve na pinça)
   const camada = { id: 'modelos-3d', type: 'custom', renderingMode: '3d', onAdd: criar,
-    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); RENDER.resetState(); if (sombraPendente) { RENDER.shadowMap.needsUpdate = true; sombraPendente = false; } RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
+    render(gl, args) { if (map.getZoom() < 14.3) return; matriz(args); if (espaco) espaco.atualizar(performance.now() / 1000, map.getZoom()); RENDER.resetState(); if (sombraPendente) { RENDER.shadowMap.needsUpdate = true; sombraPendente = false; } RENDER.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); RENDER.render(cena, camera); } };
   map.addLayer(camadaChao, map.getLayer('espuma') ? 'espuma' : undefined);
   map.addLayer(camada, map.getLayer('feixe') ? 'feixe' : undefined);
   window.MODELOS_OK = true;

@@ -160,14 +160,15 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   geo.computeVertexNormals();
   const matLona = new THREE.MeshLambertMaterial({ map: texL, side: THREE.DoubleSide, transparent: true, opacity: .85, depthWrite: false, emissive: NOITE ? 0x3a1850 : 0, emissiveMap: NOITE ? texL : null });
   const lona = new THREE.Mesh(geo, matLona); lona.renderOrder = 2; cena.add(lona);
-  const azul = mat(0x2a6fd6), postes = [];
-  for (const [x, z] of mastros) postes.push([x, z, 15.5, .26]);
+  const matCabo = new THREE.LineBasicMaterial({ color: NOITE ? 0x8a86a0 : 0x55575f, transparent: true, opacity: .35 });
+  const azul = new THREE.MeshLambertMaterial({ color: 0x3a7be0, transparent: true, opacity: .55, depthWrite: false }), postes = []; // mastros meio transparentes
+  for (const [x, z] of mastros) postes.push([x, z, 15.5, .17]);
   const bordas = []; for (let k = 0; k < 16; k++) { const t = k / 16; let x, z; if (k < 4) { x = -LX / 2 + t * 4 * LX; z = -LZ / 2; } else if (k < 8) { x = LX / 2; z = -LZ / 2 + (t * 4 - 1) * LZ; } else if (k < 12) { x = LX / 2 - (t * 4 - 2) * LX; z = LZ / 2; } else { x = -LX / 2; z = LZ / 2 - (t * 4 - 3) * LZ; } if (!(z > LZ / 2 - 1 && Math.abs(x) < 26)) bordas.push([x + cxL, z + czL]); } // o lado do palco fica aberto (sem mastro na frente do DJ)
-  bordas.forEach(([x, z]) => postes.push([x, z, 9.5, .16]));
+  bordas.forEach(([x, z]) => postes.push([x, z, 9.5, .11]));
   { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8), azul, postes.length), o3 = new THREE.Object3D();
     postes.forEach(([x, z, h, r], i) => { o3.position.set(x, h / 2, z); o3.scale.set(r, h, r); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); im.castShadow = true; cena.add(im);
     const pts = []; bordas.forEach(([x, z]) => { const out = V(x - cxL, 0, z - czL).normalize().multiplyScalar(8); pts.push(V(x, 9.5, z), V(x + out.x, 0, z + out.z)); });
-    cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: NOITE ? 0x8a86a0 : 0x55575f }))); }
+    cena.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), matCabo)); }
 
   // ---------- COQUEIRAL: cheio entre a estrada e a praia, mais ralo do outro lado da estrada, e alguns dentro da festa ----------
   { let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280, cq = [];
@@ -216,6 +217,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
     TEMPO.value = t; uMar.t.value = t;
     // lona: forte de longe, quase transparente quando a pessoa chega perto (para ver a pista)
     matLona.opacity = zoom == null ? .5 : Math.max(.2, Math.min(.85, .85 - (zoom - 18.7) * .55)); // forte de longe; some aos poucos quando a pessoa entra na pista
+    const perto = zoom == null ? 0 : Math.max(0, Math.min(1, (zoom - 18.6) / 1.4)); azul.opacity = .55 - perto * .4; matCabo.opacity = .35 - perto * .27; // somem aos poucos perto do palco
     if (!NOITE) return;
     lasers.rotation.y = Math.sin(t * .8) * .3; lasers.rotation.x = Math.sin(t * .5) * .06;
     fachos.forEach((g, i) => { g.rotation.x = 1.05 + Math.sin(t * 1.3 + i) * .25; g.rotation.z = Math.sin(t * .9 + i * 1.7) * .45; });

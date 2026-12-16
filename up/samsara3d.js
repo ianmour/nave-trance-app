@@ -87,33 +87,12 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   const tMato = ruido(['#8f8a4e', '#6f7a3c', '#a39a62', '#5f6b34', '#b8a46e'], 1400); tMato.repeat.set(70, 12);
   const mA = new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
   const mM = new THREE.MeshLambertMaterial({ map: tMato, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
-  faixa(-260, AREIA + 6, mM, .03);                              // chão do coqueiral (terra com capim)
-  faixa(AREIA, AGUA + 4, mA, .05);                              // areia da praia
-  // dentro da festa o chão é de areia batida
-  { const m2 = new THREE.Mesh(new THREE.PlaneGeometry(150, 100), new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#f3e6c4'), transparent: true, opacity: .9, depthWrite: false })); m2.rotation.x = -Math.PI / 2; m2.position.set(0, .06, -26); m2.receiveShadow = true; m2.renderOrder = -2; cena.add(m2); }
-  // estrada (AL-101) com faixa no meio
-  faixa(ESTRADA - 4, ESTRADA + 4, new THREE.MeshLambertMaterial({ color: cor('#5b5d63'), alphaMap: borda, transparent: true, depthWrite: false }), .07);
-  faixa(ESTRADA - .12, ESTRADA + .12, new THREE.MeshBasicMaterial({ color: NOITE ? 0x6a6a50 : 0xf2d24a, alphaMap: borda, transparent: true, depthWrite: false }), .08);
-  // mar com brilho mexendo + espuma na beira
-  const nm = new THREE.TextureLoader().load('modelos3d/texturas/waternormals.jpg'); nm.wrapS = nm.wrapT = THREE.RepeatWrapping;
-  const uMar = { t: { value: 0 }, nm: { value: nm }, noite: { value: NOITE ? 1 : 0 }, borda: { value: borda } };
-  const mar = new THREE.Mesh(new THREE.PlaneGeometry(LARG, 700), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uMar,
-    vertexShader: 'varying vec3 vP; varying vec2 vUv; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `uniform float t; uniform sampler2D nm; uniform float noite; uniform sampler2D borda; varying vec3 vP; varying vec2 vUv;
-      void main(){ vec2 uv = vP.xy / 70.;
-        vec3 n1 = texture2D(nm, uv + vec2(t*.012, t*.008)).xyz*2.-1., n2 = texture2D(nm, uv*.4 - vec2(t*.005, -t*.009)).xyz*2.-1.;
-        vec3 n = normalize(vec3(n1.x+n2.x, 3., n1.y+n2.y));
-        float esp = pow(max(dot(reflect(-normalize(vec3(-.5,.6,.3)), n), normalize(vec3(.1,1.,.5))), 0.), 90.);
-        float d = 350. - vP.y; // distância da beira (m)
-        vec3 raso = vec3(.33,.78,.76), fundo = vec3(.06,.36,.5);
-        vec3 c = mix(raso, fundo, smoothstep(0., 160., d)) * (.6 + .4*dot(n, normalize(vec3(.3,1.,.2)))) + vec3(1.,.95,.85)*esp*1.4;
-        float onda = smoothstep(.75, 1., sin(d * .35 - t * 1.6) * .5 + .5) * (1. - smoothstep(2., 34., d));
-        c = mix(c, vec3(1.), onda * .75 + (1. - smoothstep(0., 4., d)) * .8);
-        c = mix(c, c * vec3(.18,.2,.38), noite);
-        gl_FragColor = vec4(c, texture2D(borda, vec2(vUv.x, .5)).a * (1. - smoothstep(280., 340., d)));
-        #include <colorspace_fragment>
-      }` }));
-  mar.rotation.x = -Math.PI / 2; mar.position.set(0, .02, AGUA + 350); mar.renderOrder = -4; cena.add(mar);
+  // chão da festa: areia batida com a borda bem esfumada (sem retângulo)
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.55, 'rgba(255,255,255,.85)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const m2 = new THREE.Mesh(new THREE.PlaneGeometry(190, 150), new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#f0e2bd'), alphaMap: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m2.rotation.x = -Math.PI / 2; m2.position.set(0, .06, -22); m2.receiveShadow = true; m2.renderOrder = -2; cena.add(m2); }
+  const uMar = { t: { value: 0 } }; // (o mar agora é o do próprio mapa)
 
   // ---------- estrutura da festa (como na edição passada): tapume branco, cerca de palha na praia, portal, bar e banheiros ----------
   const FX = 74, FZ0 = -66, FZ1 = 22; // área cercada
@@ -174,10 +153,11 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   { let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280, cq = [];
     const naFesta = (x, z) => Math.abs(x) < FX + 2 && z > FZ0 - 2 && z < FZ1 + 2;
     const livre = (x, z) => !(Math.abs(x - cxL) < LX / 2 + 4 && Math.abs(z - czL) < LZ / 2 + 4) && !(Math.abs(x) < 27 && z > -6 && z < 24) && !(Math.abs(Math.abs(x) - 52) < 9 && Math.abs(z + 40) < 9) && !(x < -60 && z < -50) && !(Math.abs(x) < 9 && z < FZ0 + 8);
-    for (let i = 0; i < 2600; i++) { const x = -430 + rnd() * 860, z = ESTRADA + 6 + rnd() * (AREIA + 2 - ESTRADA - 6); if (naFesta(x, z)) continue; cq.push([x, z, 11 + rnd() * 8, rnd()]); }   // faixa entre estrada e praia
-    for (let i = 0; i < 900; i++) { const x = -430 + rnd() * 860, z = -250 + rnd() * (ESTRADA - 8 + 250); cq.push([x, z, 10 + rnd() * 8, rnd()]); }                                       // do outro lado da estrada
-    for (let i = 0; i < 160 && cq.length < 3600; i++) { const x = -FX + 3 + rnd() * (2 * FX - 6), z = FZ0 + 4 + rnd() * (FZ1 - FZ0 - 8); if (livre(x, z)) cq.push([x, z, 12 + rnd() * 7, rnd()]); } // dentro da festa
-    for (let i = 0; i < 70; i++) { const x = -430 + rnd() * 860, z = AREIA + 1 + rnd() * 10; if (!naFesta(x, z)) cq.push([x, z, 9 + rnd() * 6, rnd()]); }                                          // na beira da areia
+    for (let i = 0; i < 5200 && cq.length < 2400; i++) { // em volta da festa, ficando ralo aos poucos (sem borda reta)
+      const ang = rnd() * Math.PI * 2, raio = 60 + Math.pow(rnd(), .8) * 260, x = Math.cos(ang) * raio * 1.6, z = -20 + Math.sin(ang) * raio;
+      if (z > AREIA - 2 || naFesta(x, z)) continue; // nada na areia da praia nem no mar
+      if (rnd() > 1 - Math.pow((raio - 60) / 260, 1.6)) continue; cq.push([x, z, 11 + rnd() * 8, rnd()]); }
+    for (let i = 0; i < 160; i++) { const x = -FX + 3 + rnd() * (2 * FX - 6), z = FZ0 + 4 + rnd() * (FZ1 - FZ0 - 8); if (livre(x, z) && rnd() < .55) cq.push([x, z, 12 + rnd() * 7, rnd()]); } // dentro da festa
     const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .3, 1, 6), mat(NOITE ? 0x3a3024 : 0x7a6040), cq.length), folha = new THREE.InstancedMesh(new THREE.ConeGeometry(.42, 4.6, 3), mat(NOITE ? 0x14301f : 0x4f9038), cq.length * 8), o3 = new THREE.Object3D();
     const q = new THREE.Quaternion(), e = new THREE.Euler();
     cq.forEach(([x, z, h, a], i) => { const inc = (a - .5) * .22; e.set(inc, 0, (a * 7 % 1 - .5) * .22); q.setFromEuler(e);
@@ -216,7 +196,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   function atualizar(t, zoom) {
     TEMPO.value = t; uMar.t.value = t;
     // lona: forte de longe, quase transparente quando a pessoa chega perto (para ver a pista)
-    matLona.opacity = zoom == null ? .5 : Math.max(.2, Math.min(.85, .85 - (zoom - 18.7) * .55)); // forte de longe; some aos poucos quando a pessoa entra na pista
+    matLona.opacity = zoom == null ? .45 : Math.max(.18, Math.min(.5, .5 - (zoom - 18.2) * .25)); // sempre meio transparente; ainda mais de perto // forte de longe; some aos poucos quando a pessoa entra na pista
     const perto = zoom == null ? 0 : Math.max(0, Math.min(1, (zoom - 18.6) / 1.4)); azul.opacity = .55 - perto * .4; matCabo.opacity = .35 - perto * .27; // somem aos poucos perto do palco
     if (!NOITE) return;
     lasers.rotation.y = Math.sin(t * .8) * .3; lasers.rotation.x = Math.sin(t * .5) * .06;

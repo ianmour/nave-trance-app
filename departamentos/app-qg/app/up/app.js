@@ -2130,6 +2130,9 @@
 
   /* ---------- começar ---------- */
   [].forEach.call(document.querySelectorAll('.abas i[data-i]'), function (i) { i.innerHTML = ic(i.dataset.i); });
+  // abriu do zero (fechou o app de vez): começa no Início. Recarga da atualização automática: fica onde estava.
+  var recargaAtualizacao = false; try { recargaAtualizacao = !!sessionStorage.getItem('festoff-sem-abertura'); } catch (e) {}
+  if (!recargaAtualizacao) { D.aba = 'inicio'; mapaCheio = false; }
   D.paginaPalco = null; redesenhar();
   abertura();
   // pergunta dos avisos, tour e avisos novos só depois que a pessoa entra no festival (não por cima da tela de escolher festival)

@@ -24,3 +24,9 @@ Tirar dos ombros da pessoa o trabalho de postar stories: **criar e (quando confi
 - Vídeo dela pode levar a **logo do evento** por cima (logo branca com sombra na parte de baixo).
 - Ela manda **todas** as fotos do evento, inclusive as já postadas: comparar com `referencias/evento-plantas-e-flores/ja-postado-*.png` e **montar só as que ainda não foram usadas**.
 - Referência visual dos stories já feitos: `referencias/evento-plantas-e-flores/`.
+
+## Como montar (ferramenta)
+`python3 _tecnico/scripts/montar-stories.py <roteiro.json> <pasta>` — roteiro em `_tecnico/stories/`. 1 foto = tela cheia, 2 = metades, 3 = terços; `x`/`y` escolhem o centro do recorte. Sempre gerar uma folha de conferência e olhar antes de entregar.
+
+## Histórico
+- 17/12/2026 — Plantas & Flores: 8 stories em `final/stories-plantas-e-flores/` (roteiro `_tecnico/stories/plantas-e-flores.json`). Ficaram de fora por repetição: IMG_3716 (canecas, igual à 3715), IMG_3768 (igual à 3767) e as já postadas.

@@ -20,6 +20,7 @@ function pecas(cena, altura) {
 
 // instala as camadas 3D no mapa (chamar de novo depois de trocar dia/noite)
 export async function instalar(map, cfg) {
+  const minha = instalar.vez = (instalar.vez || 0) + 1, velha = () => minha !== instalar.vez; // se já pediram outra montagem (troca dia/noite), esta desiste
   const NOITE = cfg.noite, LL = cfg.LL, CORES = cfg.cores, P3 = cfg.pontos, PALCOS_U = cfg.U.palcos;
   ['chao-3d', 'modelos-3d'].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
   const O = LL(55, 48), origem = maplibregl.MercatorCoordinate.fromLngLat(O, 0), s = origem.meterInMercatorCoordinateUnits();
@@ -34,6 +35,7 @@ export async function instalar(map, cfg) {
 
   if (!MODELOS) { try { const m = {}; for (const g of Object.keys(ARQ)) m[g] = await Promise.all(ARQ[g].map(carregar)); MODELOS = m; }
     catch (e) { console.warn('modelos 3D não carregaram', e); return; } }
+  if (velha()) return;
   const modelos = MODELOS;
   if (!map.getStyle() || (map.getStyle().layers || []).every((l) => l.id !== 'feixe')) return; // estilo trocou no meio
 
@@ -62,6 +64,7 @@ export async function instalar(map, cfg) {
   let espaco = null; const E3 = cfg.U.cena3d;
   if (E3) { try { const mod = await import('./' + E3.modulo); espaco = mod.montar(THREE, { noite: NOITE, xz, palco: E3.palco, pista: E3.pista, pasta: E3.pasta, limite: E3.limite }); cena.add(espaco.grupo); }
     catch (e) { console.warn('espaço 3D do festival não carregou', e); } }
+  if (velha()) return;
   // palcos: tablado + tenda colorida em cone + mastro, na cor de cada palco
   if (!E3) PALCOS_U.forEach((p) => {
     const [x, z] = xz(...LL(p.x, p.y)), grande = p.id === 'main', r = grande ? 24 : 13, g = new THREE.Group(); g.position.set(x, 0, z);

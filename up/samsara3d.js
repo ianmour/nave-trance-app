@@ -88,7 +88,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   const mA = new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
   const mM = new THREE.MeshLambertMaterial({ map: tMato, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
   // chão da festa: círculo de areia na cor da areia da praia, com a borda bem definida (a linha roxa flutua em cima dela)
-  const RX = 72, RZ = 55, CZ = -22;
+  const RX = 70, RZ = 55, CZ = -22;
   { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
     rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.95, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
     const ta = tAreia.clone(); ta.needsUpdate = true; ta.repeat.set(16, 12);
@@ -108,46 +108,43 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   }
 
   // ---------- estrutura da festa (como na edição passada): tapume branco, cerca de palha na praia, portal, bar e banheiros ----------
-  const FX = 78, FZ0 = -80, FZ1 = 36; // área cercada: um quadrado em volta do círculo de areia
-  { const tap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 2.2, .12), mat(NOITE ? 0x4a4860 : 0xf3f3f1), 400), o3 = new THREE.Object3D(); let n = 0;
+  const FX = 74, FZ0 = -66, FZ1 = 22; // área cercada
+  if (!o.limite) { const tap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 2.2, .12), mat(NOITE ? 0x4a4860 : 0xf3f3f1), 400), o3 = new THREE.Object3D(); let n = 0;
     const muro = (x1, z1, x2, z2, pular) => { const L = Math.hypot(x2 - x1, z2 - z1), k = Math.round(L / 2.4), a = Math.atan2(z2 - z1, x2 - x1);
       for (let i = 0; i < k; i++) { const t = (i + .5) / k, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t; if (pular && pular(x, z)) continue;
         o3.position.set(x, 1.1, z); o3.rotation.set(0, -a, 0); o3.scale.set(L / k - .05, 1, 1); o3.updateMatrix(); tap.setMatrixAt(n++, o3.matrix); } };
-    muro(-FX, FZ0, FX, FZ0); muro(-FX, FZ0, -FX, FZ1); muro(FX, FZ0, FX, FZ1);
+    muro(-FX, FZ0, FX, FZ0, (x) => Math.abs(x) < 7); muro(-FX, FZ0, -FX, FZ1); muro(FX, FZ0, FX, FZ1);
     tap.count = n; tap.castShadow = true; cena.add(tap);
     // cerca de palha seca do lado da praia
     const pa = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, .35), mat(NOITE ? 0x2a2018 : 0x5a4630), 200); n = 0; let sd = 5; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-    for (let x = -FX; x <= FX; x += .9) { const h = 2.3 + r() * .8; o3.position.set(x, h / 2, FZ1 + r() * .3); o3.rotation.set(0, 0, 0); o3.scale.set(1, h, 1); o3.updateMatrix(); pa.setMatrixAt(n++, o3.matrix); }
+    for (let x = -FX; x <= FX; x += .9) { const h = 2.3 + r() * .8; o3.position.set(x, h / 2, FZ1 + r() * .3); o3.rotation.set(0, 0, (r() - .5) * .12); o3.scale.set(1, h, 1); o3.updateMatrix(); pa.setMatrixAt(n++, o3.matrix); }
     pa.count = n; pa.castShadow = true; cena.add(pa); }
+  // portal de entrada do lado da estrada (bambu cruzado com a placa redonda azul da Samsara)
+  { const bambu = mat(NOITE ? 0x4a4630 : 0xc8b46a), g = new THREE.Group(); g.position.set(0, 0, FZ0);
+    for (const s2 of [-1, 1]) for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.12, .14, 8, 6), bambu); b.position.set(s2 * 5 + k * .9, 3.8, 0); b.rotation.z = k * .22; b.castShadow = true; g.add(b); }
+    const placa = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .15, 24), new THREE.MeshLambertMaterial({ color: 0x46a9d8, emissive: NOITE ? 0x1a4a66 : 0 })); placa.rotation.x = Math.PI / 2; placa.position.set(0, 6.4, 0); g.add(placa);
+    const viga = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 12, 6), bambu); viga.rotation.z = Math.PI / 2; viga.position.y = 7.2; g.add(viga); cena.add(g); }
   // BAR: tenda branca fechada do lado direito da lona (como no vídeo de drone da edição passada)
-  { const g = new THREE.Group(); g.position.set(-40, 0, -40); g.rotation.y = 0;
+  { const g = new THREE.Group(); g.position.set(-44, 0, -36); g.rotation.y = .15;
     const base = new THREE.Mesh(new THREE.BoxGeometry(9, 2.8, 9), mat(0xf4f4f1)); base.position.y = 1.4; base.castShadow = base.receiveShadow = true;
     const topo = new THREE.Mesh(new THREE.ConeGeometry(6.6, 3, 4), mat(0xffffff)); topo.position.y = 4.3; topo.rotation.y = Math.PI / 4; topo.castShadow = true;
     const balcao = new THREE.Mesh(new THREE.BoxGeometry(7, 1.1, .9), mat(NOITE ? 0x5a3a28 : 0xa8743e)); balcao.position.set(0, .55, 5); g.add(base, topo, balcao);
     if (NOITE) { const l = new THREE.PointLight(0xffc27a, 70, 20, 1.6); l.position.set(0, 3, 6); g.add(l); } cena.add(g); }
-  // BANHEIROS no canto do fundo à direita, encostados na parede: masculino e feminino, separados por uma parede
-  { const pos = [], cab = [0xc9483a, 0x2f6fd6, 0xe9e9e4];
-    for (let i = 0; i < 12; i++) pos.push([-FX + 1.2 + (i % 6) * 1.45, FZ0 + 1.2 + Math.floor(i / 6) * 3.4]);            // masculino: 2 fileiras de 6, junto da parede do fundo
-    for (let i = 0; i < 12; i++) pos.push([-FX + 13.5 + (i % 6) * 1.45, FZ0 + 1.2 + Math.floor(i / 6) * 3.4]);           // feminino: do outro lado da parede do meio
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 2.3, 1.3), new THREE.MeshLambertMaterial(), pos.length), teto = new THREE.InstancedMesh(new THREE.BoxGeometry(1.42, .16, 1.42), mat(NOITE ? 0x6a6a70 : 0xf7f7f7), pos.length), o3 = new THREE.Object3D(), c = new THREE.Color();
-    pos.forEach(([x, z], i) => { o3.position.set(x, 1.15, z); o3.rotation.set(0, 0, 0); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); im.setColorAt(i, c.set(cab[i % cab.length]).multiplyScalar(NOITE ? .35 : 1)); o3.position.y = 2.38; o3.updateMatrix(); teto.setMatrixAt(i, o3.matrix); });
-    im.castShadow = teto.castShadow = true; cena.add(im, teto);
-    const pm = mat(NOITE ? 0x4a4860 : 0xf3f3f1);
-    const parede = (w, d, x, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), pm); b.position.set(x, 1.1, z); b.castShadow = true; cena.add(b); };
-    parede(.15, 9, -FX + 11.2, FZ0 + 4.5);   // parede do meio: separa masculino e feminino
-    parede(22, .15, -FX + 11.5, FZ0 + 9.2);  // parede da frente dos banheiros (com passagem nas pontas)
-  }
+  // BANHEIROS: fileiras de cabines no canto do fundo à direita
+  { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 2.3, 1.3), mat(NOITE ? 0x5a3c3c : 0xd8d8d4), 24), teto = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, .18, 1.4), mat(NOITE ? 0x6a2a2a : 0xc9483a), 24), o3 = new THREE.Object3D();
+    for (let i = 0; i < 24; i++) { const x = -32 + (i % 12) * 1.45, z = -64 - Math.floor(i / 12) * 4; o3.position.set(x, 1.15, z); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); o3.position.y = 2.38; o3.updateMatrix(); teto.setMatrixAt(i, o3.matrix); }
+    im.castShadow = teto.castShadow = true; cena.add(im, teto); }
   // tenda branca comprida no canto do fundo à esquerda (produção)
-  { const g = new THREE.Group(); g.position.set(36, 0, -70); const b = new THREE.Mesh(new THREE.BoxGeometry(16, 2.6, 6), mat(0xf2f2ee)); b.position.y = 1.3; b.castShadow = true;
+  { const g = new THREE.Group(); g.position.set(30, 0, -66); const b = new THREE.Mesh(new THREE.BoxGeometry(16, 2.6, 6), mat(0xf2f2ee)); b.position.y = 1.3; b.castShadow = true;
     const t = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 16, 4, 1, false, Math.PI / 4), mat(0xffffff)); t.rotation.z = Math.PI / 2; t.scale.set(1, 1, .45); t.position.y = 2.6; g.add(b, t); cena.add(g); }
   // ESTACIONAMENTO: carros no canto perto da praia, ao lado do palco (esquerda = +x)
   { const cores = [0xffffff, 0xd9d9d9, 0x2b2b2e, 0xb43a32, 0x8a8f96, 0xffffff, 0x3b5fa8], im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 1.4, 4.3), new THREE.MeshLambertMaterial(), 26), o3 = new THREE.Object3D(), c = new THREE.Color();
     let sd = 9; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 26; i++) { o3.position.set(36 + (i % 9) * 2.8 + r() * .4, .7, 2 + Math.floor(i / 9) * 6.5); o3.rotation.y = 0; o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); im.setColorAt(i, c.set(cores[i % cores.length]).multiplyScalar(NOITE ? .35 : 1)); }
+    for (let i = 0; i < 26; i++) { o3.position.set(36 + (i % 9) * 2.8 + r() * .4, .7, 2 + Math.floor(i / 9) * 6.5); o3.rotation.y = (r() - .5) * .2; o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); im.setColorAt(i, c.set(cores[i % cores.length]).multiplyScalar(NOITE ? .35 : 1)); }
     im.castShadow = true; cena.add(im); }
 
   // ---------- LONA GRANDE sobre a pista (mastros azuis); fica transparente quando a pessoa chega perto ----------
-  const LX = 58, LZ = 48, cxL = 0, czL = -29;
+  const LX = 58, LZ = 48, cxL = 0, czL = -33;
   const can = document.createElement('canvas'); can.width = can.height = 512; const g2 = can.getContext('2d');
   { const P = 512 / Math.SQRT2, F = 30; g2.fillStyle = '#b8e6f4'; g2.fillRect(0, 0, 512, 512); g2.save(); g2.translate(256, 256); g2.rotate(Math.PI / 4);
     const camadas = ['#6a43b8', '#9468e0', '#d08ae6', '#ff9cc4', '#ffd0e2'];
@@ -167,12 +164,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
     const borda = Math.min(LX / 2 - Math.abs(x - cxL), LZ / 2 - Math.abs(z - czL)); if (borda < 9) { const t = Math.max(0, borda) / 9, sm = t * t * (3 - 2 * t); y = 9.5 + (y - 9.5) * sm; }
     pos.setXYZ(i, x, y, z); }
   geo.computeVertexNormals();
-  const fLona = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#fff';
-    const P = [], N = 8; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2 + Math.PI / 8; P.push([256 + Math.cos(a) * 250 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) * .98, 256 + Math.sin(a) * 250 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) * .98]); }
-    g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let k = 0; k < N; k++) { const A = P[k], B = P[(k + 1) % N], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; g.quadraticCurveTo(mx + (256 - mx) * .22, my + (256 - my) * .22, B[0], B[1]); } g.fill(); // pontas esticadas, bordas curvas para dentro
-    g.fillStyle = '#000'; for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) if ((i + j) % 2 === 0) { g.beginPath(); g.ellipse(i * 512 / 6, j * 512 / 6, 7, 5, 0, 0, 7); g.fill(); } // furinhos nas emendas
-    return new THREE.CanvasTexture(c); })();
-  const matLona = new THREE.MeshLambertMaterial({ alphaMap: fLona, alphaTest: .02, map: texL, side: THREE.DoubleSide, transparent: true, opacity: .85, depthWrite: false, emissive: NOITE ? 0x3a1850 : 0, emissiveMap: NOITE ? texL : null });
+  const matLona = new THREE.MeshLambertMaterial({ map: texL, side: THREE.DoubleSide, transparent: true, opacity: .85, depthWrite: false, emissive: NOITE ? 0x3a1850 : 0, emissiveMap: NOITE ? texL : null });
   const lona = new THREE.Mesh(geo, matLona); lona.renderOrder = 2; cena.add(lona);
   const matCabo = new THREE.LineBasicMaterial({ color: NOITE ? 0x8a86a0 : 0x55575f, transparent: true, opacity: .35 });
   const azul = new THREE.MeshLambertMaterial({ color: 0x3a7be0, transparent: true, opacity: .55, depthWrite: false }), postes = []; // mastros meio transparentes
@@ -188,22 +180,21 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   { let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280, cq = [];
     const naFesta = (x, z) => Math.abs(x) < FX + 2 && z > FZ0 - 2 && z < FZ1 + 2;
     const livre = (x, z) => !(Math.abs(x - cxL) < LX / 2 + 4 && Math.abs(z - czL) < LZ / 2 + 4) && !(Math.abs(x) < 27 && z > -6 && z < 24) && !(Math.abs(Math.abs(x) - 52) < 9 && Math.abs(z + 40) < 9) && !(x < -60 && z < -50) && !(Math.abs(x) < 9 && z < FZ0 + 8);
-    const dentro = (x, z) => (x / RX) ** 2 + ((z - CZ) / RZ) ** 2 < 1.04;
-    for (let i = 0; i < 4000 && cq.length < 1100; i++) { // em volta da festa (fora do círculo), ficando ralo aos poucos
-      const ang = rnd() * Math.PI * 2, raio = 75 + Math.pow(rnd(), .8) * 250, x = Math.cos(ang) * raio * 1.5, z = -25 + Math.sin(ang) * raio;
-      if (z > AREIA - 2 || dentro(x, z)) continue; if (rnd() > 1 - Math.pow((raio - 75) / 250, 1.4)) continue; cq.push([x, z, 12 + rnd() * 8, rnd()]); }
-    // dentro da festa: coqueiros nos lugares em que aparecem no vídeo de drone (imagem 720×1280, palco em 470,550; ~0,1 m/px de lado e ~0,15 m/px de frente)
-    const VID = [[30, 110], [60, 230], [130, 240], [210, 200], [270, 210], [305, 200], [340, 270], [400, 290], [425, 335], [475, 345], [570, 350], [630, 450], [580, 490], [675, 520], [700, 570],
-      [60, 300], [105, 330], [60, 450], [95, 410], [135, 415], [25, 520], [150, 480], [240, 420], [300, 335],
-      [680, 680], [620, 760], [505, 800], [560, 860], [600, 910], [688, 852], [640, 960], [700, 950],
-      [40, 960], [100, 940], [30, 1050], [60, 1100], [130, 1070], [230, 1020], [250, 1085], [300, 1100], [330, 960], [380, 1000], [440, 1035], [500, 950], [545, 965], [470, 1085], [520, 1120], [420, 1150], [240, 1180], [90, 1180], [560, 1180], [625, 1065], [655, 1105]];
-    VID.forEach(([u, v]) => { const x = -(u - 470) * .1 + (rnd() - .5), z = -(v - 550) * (v < 550 ? .11 : .15) + (rnd() - .5); if (Math.abs(x) < 22 && z > -6 && z < 14) return; if (Math.abs(x - cxL) < LX / 2 - 2 && Math.abs(z - czL) < LZ / 2 - 2) return; if (Math.abs(x + 40) < 7 && Math.abs(z + 40) < 7) return; if (x < -FX + 26 && z < FZ0 + 12) return; cq.push([x, z, 15 + rnd() * 7, rnd()]); });
-    const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .3, 1, 6), mat(NOITE ? 0x3a3024 : 0x7a6040), cq.length), folha = new THREE.InstancedMesh(new THREE.ConeGeometry(.6, 6.2, 3), mat(NOITE ? 0x14301f : 0x55963c), cq.length * 10), o3 = new THREE.Object3D();
+    for (let i = 0; i < 5200 && cq.length < 2400; i++) { // em volta da festa, ficando ralo aos poucos (sem borda reta)
+      const ang = rnd() * Math.PI * 2, raio = 60 + Math.pow(rnd(), .8) * 260, x = Math.cos(ang) * raio * 1.6, z = -20 + Math.sin(ang) * raio;
+      if (z > AREIA - 2 || naFesta(x, z)) continue; // nada na areia da praia nem no mar
+      if (rnd() > 1 - Math.pow((raio - 60) / 260, 1.6)) continue; cq.push([x, z, 11 + rnd() * 8, rnd()]); }
+    const longe = (x, z, d) => cq.every((c) => Math.hypot(c[0] - x, c[1] - z) > d);
+    const ocupado = (x, z) => (x > 32 && x < 64 && z > -2 && z < 18) || (Math.abs(x + 44) < 8 && Math.abs(z + 36) < 8) || (x > -35 && x < -12 && z < -60) || (Math.abs(x - 30) < 11 && Math.abs(z + 66) < 6);
+    for (let i = 0; i < 900; i++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * .97, x = Math.cos(a) * RX * rr, z = CZ + Math.sin(a) * RZ * rr; // dentro da festa (como no drone: muitos, altos)
+      if (livre(x, z) && !ocupado(x, z) && longe(x, z, 4.5)) cq.push([x, z, 14 + rnd() * 8, rnd()]); }
+    for (let x = -240; x < 240; x += 4 + rnd() * 5) { const z = AREIA - 4 + rnd() * 5; if (!(Math.abs(x) < 26) && !(x > 32 && x < 64)) cq.push([x, z, 13 + rnd() * 8, rnd()]); } // fileira na beira da praia
+    const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .3, 1, 6), mat(NOITE ? 0x3a3024 : 0x7a6040), cq.length), folha = new THREE.InstancedMesh(new THREE.ConeGeometry(.42, 4.6, 3), mat(NOITE ? 0x14301f : 0x4f9038), cq.length * 8), o3 = new THREE.Object3D();
     const q = new THREE.Quaternion(), e = new THREE.Euler();
     cq.forEach(([x, z, h, a], i) => { const inc = (a - .5) * .22; e.set(inc, 0, (a * 7 % 1 - .5) * .22); q.setFromEuler(e);
       o3.position.set(x, h / 2, z); o3.quaternion.copy(q); o3.scale.set(1, h, 1); o3.updateMatrix(); tronco.setMatrixAt(i, o3.matrix);
       const topo = new THREE.Vector3(0, h / 2, 0).applyQuaternion(q).add(new THREE.Vector3(x, h / 2, z));
-      for (let k = 0; k < 10; k++) { const b = k / 10 * Math.PI * 2 + a * 6; o3.position.set(topo.x + Math.cos(b) * 2.6, topo.y - .7, topo.z + Math.sin(b) * 2.6); o3.quaternion.setFromEuler(e.set(Math.sin(b) * 1.5, 0, -Math.cos(b) * 1.5)); o3.scale.set(1, 1, 1); o3.updateMatrix(); folha.setMatrixAt(i * 10 + k, o3.matrix); } });
+      for (let k = 0; k < 8; k++) { const b = k / 8 * Math.PI * 2 + a * 6; o3.position.set(topo.x + Math.cos(b) * 1.9, topo.y - .3, topo.z + Math.sin(b) * 1.9); o3.quaternion.setFromEuler(e.set(Math.sin(b) * 1.3, 0, -Math.cos(b) * 1.3)); o3.scale.set(1, 1, 1); o3.updateMatrix(); folha.setMatrixAt(i * 8 + k, o3.matrix); } });
     tronco.castShadow = folha.castShadow = true; cena.add(tronco, folha); }
 
   // ---------- luzes da noite ----------

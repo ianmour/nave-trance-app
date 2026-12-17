@@ -41,10 +41,9 @@ window.UP = {
   // Pontos da festa: posições tiradas do vídeo de drone da edição passada (@samsaraleave). Ajustar quando a organização divulgar a planta.
   // Formato: { nome: 'Banheiros', tipo: 'banheiro', x: 45, y: 52 }
   marcos: [
-    { nome: 'Bar', tipo: 'bar', x: 42.19, y: 47.52 },
-    { nome: 'Banheiros', tipo: 'banheiros', x: 41.31, y: 43.79 },
-    { nome: 'Estacionamento', tipo: 'estacionamento', x: 57.19, y: 47.5 },
-    { nome: 'Entrada', tipo: 'entrada', x: 44.1, y: 40.72 }
+    { nome: 'Bar', tipo: 'bar', x: 40.66, y: 49.13 },
+    { nome: 'Banheiros', tipo: 'banheiro', x: 33.56, y: 47.82 }, // masculino e feminino, separados por uma parede
+    { nome: 'Estacionamento', tipo: 'estacionamento', x: 57.19, y: 47.5 }
   ],
   guia: [
     { titulo: 'Entrada e ingresso', icone: 'ingresso', aviso: 'Salve o ingresso no celular antes de ir', itens: [

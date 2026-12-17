@@ -33,7 +33,7 @@ def main(roteiro, saida):
             tela.paste(recorte(Image.open(f["foto"]), W, h, f.get("x", .5), f.get("y", .5)), (0, y))
             y += h
         out = os.path.join(saida, f"story-{i:02d}.jpg")
-        tela.save(out, quality=95)
+        tela.save(out, quality=97, subsampling=0)  # cor sem perda extra
         print(out)
 
 

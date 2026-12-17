@@ -25,7 +25,7 @@ window.UP = {
   mundo: { pasta: 'mundo/samsara', limites: [-35.8, -9.7, -35.5, -9.45], maxzoom: 15 },
   // Espaço 3D próprio: palco reto com a arte, ferro, cabine do DJ, tendas, lona da pista e luzes. Pista virada para o lado da terra (azimute 323°), palco de costas para o mar.
   zoomMapa: 18.4, rumoMapa: 143, // abre perto, olhando o palco de frente (da pista para o mar)
-  cena3d: { modulo: 'samsara3d.js', palco: [-35.638529, -9.556955], pista: 323, pasta: 'samsara/' },
+  cena3d: { modulo: 'samsara3d.js', palco: [-35.638529, -9.556955], pista: 323, pasta: 'samsara/', limite: true },
 
   // Tábua de marés (previsão do tabuademares.com, estação Maceió-AL, horário de Brasília).
   mares: { local: 'Maceió (AL)', fonte: 'tabuademares.com', dias: {

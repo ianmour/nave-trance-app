@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Keylle Lima (@keyllelima) — carrossel educativo a partir dos dados do Venda Pro Sebrae (09/12/2026). Versão 2: começa pela história (Vasconcelos Cakes), depois os números.
+     Mesma linha visual do carrossel Venda Pro (azul, limão, rosa, blocos inclinados, Figtree). Texto mínimo 28px.
+     Números derivados, conferidos: 1.882.416,03 / 2.072.408,34 = 90,8% ("9 em cada 10 reais"); 104 / 141 = 73,8% ("3 em cada 4").
+     Última lâmina: FOTO E FRASE DO KEYLLE PENDENTES (trocar o quadro tracejado e o texto entre colchetes). -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --azul:#2B4FDA; --azul-esc:#1E3AA8; --limao:#E7F79E; --rosa:#EA3677; --rosa2:#D46C85; --branco:#F7F8FD; --tinta:#1B2560; --neutro:#C9D2F5; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#333; font-family:'Figtree', sans-serif; }
+  .lamina { width:1080px; height:1350px; position:relative; overflow:hidden; background:var(--branco); color:var(--tinta); }
+  .azul { background:var(--azul); color:var(--branco); }
+  .limao { background:var(--limao); }
+  .bloco { position:absolute; transform:skewX(-14deg); }
+  .assin { position:absolute; left:80px; bottom:56px; font-weight:800; font-size:32px; letter-spacing:.04em; }
+  .fonte { position:absolute; right:80px; bottom:58px; font-size:28px; font-weight:600; opacity:.8; text-align:right; }
+  .rotulo { font-weight:800; font-size:32px; letter-spacing:.16em; text-transform:uppercase; }
+  .grande { font-weight:900; letter-spacing:-.03em; line-height:.9; }
+  .moedas { display:grid; grid-template-columns:repeat(5, 150px); gap:34px; }
+  .moeda { width:150px; height:150px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:46px; }
+  .waffle { display:grid; grid-template-columns:repeat(15, 52px); gap:9px; }
+  .waffle i { display:block; width:52px; height:52px; border-radius:8px; }
+  .foto { position:absolute; left:0; top:0; width:1080px; overflow:hidden; }
+  .foto img { width:1080px; height:100%; object-fit:cover; display:block; }
+</style>
+</head>
+<body>
+
+<!-- 1 · CAPA: a história -->
+<section class="lamina azul">
+  <div class="foto" style="height:780px"><img src="../../../../entregas/sebrae-venda-pro/foto-1.jpg" alt="" style="object-position:50% 40%"></div>
+  <div style="position:absolute; left:0; top:560px; width:1080px; height:220px; background:linear-gradient(to bottom, rgba(43,79,218,0), var(--azul))"></div>
+  <div class="bloco" style="left:880px; top:-30px; width:260px; height:150px; background:var(--limao)"></div>
+  <div style="position:absolute; left:80px; right:80px; top:700px">
+    <p class="rotulo" style="color:var(--limao)">Pequeno negócio em Alagoas</p>
+    <p class="grande" style="font-size:118px; margin-top:28px">Essa cozinha<br><span style="color:var(--limao)">dobrou</span> de tamanho.</p>
+    <p style="font-weight:600; font-size:42px; line-height:1.2; margin-top:36px">Veja o que mudou →</p>
+  </div>
+  <div class="assin" style="color:var(--limao)">@keyllelima</div>
+</section>
+
+<!-- 2 · O CASO -->
+<section class="lamina">
+  <div class="foto" style="height:520px"><img src="../../../../entregas/sebrae-venda-pro/foto-2.jpg" alt="" style="object-position:50% 45%"></div>
+  <div class="bloco" style="left:60px; top:480px; width:480px; height:84px; background:var(--rosa)"></div>
+  <div style="position:absolute; left:60px; top:480px; width:480px; height:84px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:46px; color:var(--branco)">Vasconcelos Cakes</div>
+  <div style="position:absolute; left:80px; right:80px; top:630px">
+    <p class="rotulo" style="color:var(--rosa)">Depois de entrar no Venda Pro Sebrae</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:32px">
+      <div style="background:var(--azul); color:var(--branco); border-radius:24px; padding:28px 30px"><p style="font-size:34px; font-weight:700">Cozinha</p><p style="font-weight:900; font-size:96px; color:var(--limao); line-height:1; margin-top:6px">2×</p><p style="font-size:32px; margin-top:6px">dobrou de tamanho</p></div>
+      <div style="background:var(--azul); color:var(--branco); border-radius:24px; padding:28px 30px"><p style="font-size:34px; font-weight:700">Produção</p><p style="font-weight:900; font-size:96px; color:var(--limao); line-height:1; margin-top:6px">2×</p><p style="font-size:32px; margin-top:6px">o dobro da capacidade</p></div>
+    </div>
+    <p style="font-size:38px; line-height:1.3; margin-top:32px">E mais: <b>equipe ampliada</b> e crescimento profissional, pessoal e financeiro.</p>
+  </div>
+  <div class="assin" style="color:var(--azul)">@keyllelima</div>
+</section>
+
+<!-- 3 · A REDE -->
+<section class="lamina azul">
+  <div class="bloco" style="left:860px; top:-30px; width:280px; height:170px; background:var(--limao)"></div>
+  <div class="bloco" style="left:770px; top:140px; width:150px; height:80px; background:var(--limao)"></div>
+  <div style="position:absolute; left:80px; top:150px; right:80px">
+    <p class="rotulo" style="color:var(--limao)">E ela não está sozinha</p>
+    <p class="grande" style="font-size:300px; color:var(--limao); margin-top:30px">141</p>
+    <p style="font-weight:800; font-size:56px; line-height:1.1; margin-top:12px">empresas na rede de fornecedores do Venda Pro Sebrae</p>
+  </div>
+  <div style="position:absolute; left:80px; right:80px; top:900px; display:grid; grid-template-columns:1fr 1fr; gap:28px">
+    <div style="border:3px solid var(--limao); border-radius:24px; padding:30px"><p style="font-weight:700; font-size:34px">Investido em 2026</p><p style="font-weight:900; font-size:64px; color:var(--limao); line-height:1; margin-top:10px; white-space:nowrap">R$ 2,07 mi</p></div>
+    <div style="border:3px solid var(--limao); border-radius:24px; padding:30px"><p style="font-weight:700; font-size:34px">De 2025 a 2026</p><p style="font-weight:900; font-size:64px; color:var(--limao); line-height:1; margin-top:10px; white-space:nowrap">R$ 2,57 mi</p></div>
+  </div>
+  <div class="assin" style="color:var(--limao)">@keyllelima</div>
+  <div class="fonte" style="opacity:.9">Fonte: Venda Pro Sebrae · 09/12/2026</div>
+</section>
+
+<!-- 4 · 9 EM CADA 10 REAIS -->
+<section class="lamina">
+  <div style="position:absolute; left:80px; top:130px; right:80px">
+    <p class="rotulo" style="color:var(--rosa)">Para onde foi o investimento de 2026</p>
+    <p class="grande" style="font-size:112px; color:var(--azul); margin-top:28px">9 em cada<br>10 reais</p>
+    <p style="font-weight:700; font-size:44px; margin-top:24px">ficaram na Sede</p>
+  </div>
+  <div class="moedas" style="position:absolute; left:80px; top:660px">
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--azul); color:var(--branco)">R$</div>
+    <div class="moeda" style="background:var(--rosa); color:var(--branco)">R$</div>
+  </div>
+  <div style="position:absolute; left:80px; right:80px; top:1060px; display:flex; flex-direction:column; gap:14px; font-size:34px">
+    <span style="display:flex; align-items:center; gap:14px"><i style="width:34px; height:34px; border-radius:50%; background:var(--azul)"></i><b>Sede</b>&nbsp;· R$ 1.882.416,03</span>
+    <span style="display:flex; align-items:center; gap:14px"><i style="width:34px; height:34px; border-radius:50%; background:var(--rosa)"></i><b>1 real</b>&nbsp;dividido entre Arapiraca, Delmiro e Penedo</span>
+  </div>
+  <div class="assin" style="color:var(--azul)">@keyllelima</div>
+</section>
+
+<!-- 5 · 3 EM CADA 4 EMPRESAS -->
+<section class="lamina">
+  <div style="position:absolute; left:80px; top:130px; right:80px">
+    <p class="rotulo" style="color:var(--rosa)">Quem são as 141 empresas</p>
+    <p class="grande" style="font-size:104px; color:var(--azul); margin-top:28px">3 em cada 4</p>
+    <p style="font-weight:700; font-size:44px; margin-top:16px">são de Maceió e região</p>
+  </div>
+  <div class="waffle" id="waffle" style="position:absolute; left:80px; top:480px"></div>
+  <div style="position:absolute; left:80px; right:80px; top:1110px; display:flex; flex-direction:column; gap:14px; font-size:34px">
+    <span style="display:flex; align-items:center; gap:14px"><i style="width:34px; height:34px; border-radius:6px; background:var(--azul)"></i><b>104</b>&nbsp;Maceió e região</span>
+    <span style="display:flex; align-items:center; gap:14px"><i style="width:34px; height:34px; border-radius:6px; background:var(--neutro)"></i><b>37</b>&nbsp;interior (Arapiraca 19 · Penedo 12 · Delmiro 6)</span>
+  </div>
+  <div class="assin" style="color:var(--azul)">@keyllelima</div>
+</section>
+
+<!-- 6 · SEGMENTOS -->
+<section class="lamina limao">
+  <div class="bloco" style="left:880px; top:1150px; width:280px; height:240px; background:var(--azul)"></div>
+  <div style="position:absolute; left:80px; top:130px; right:80px">
+    <p class="rotulo" style="color:var(--rosa)">Quem mais está na rede</p>
+    <p class="grande" style="font-size:96px; color:var(--azul); margin-top:28px">Comida<br>na frente</p>
+  </div>
+  <div style="position:absolute; left:80px; right:80px; top:500px; display:flex; flex-direction:column">
+    <div style="display:grid; grid-template-columns:110px 1fr auto; align-items:center; padding:26px 0; border-top:3px solid var(--azul)"><span style="font-weight:900; font-size:56px; color:var(--rosa)">1º</span><span style="font-weight:800; font-size:44px">Alimentos prontos</span><span style="font-weight:900; font-size:56px; color:var(--azul)">42</span></div>
+    <div style="display:grid; grid-template-columns:110px 1fr auto; align-items:center; padding:26px 0; border-top:3px solid var(--azul)"><span style="font-weight:900; font-size:56px; color:var(--rosa)">2º</span><span style="font-weight:800; font-size:44px">Recursos humanos</span><span style="font-weight:900; font-size:56px; color:var(--azul)">39</span></div>
+    <div style="display:grid; grid-template-columns:110px 1fr auto; align-items:center; padding:26px 0; border-top:3px solid var(--azul)"><span style="font-weight:900; font-size:56px; color:var(--rosa)">3º</span><span style="font-weight:800; font-size:44px">Alimentos e bebidas</span><span style="font-weight:900; font-size:56px; color:var(--azul)">36</span></div>
+    <div style="display:grid; grid-template-columns:110px 1fr auto; align-items:center; padding:26px 0; border-top:3px solid var(--azul)"><span style="font-weight:900; font-size:56px; color:var(--rosa)">4º</span><span style="font-weight:800; font-size:44px">Infraestrutura</span><span style="font-weight:900; font-size:56px; color:var(--azul)">29</span></div>
+    <div style="display:grid; grid-template-columns:110px 1fr auto; align-items:center; padding:26px 0; border-top:3px solid var(--azul); border-bottom:3px solid var(--azul)"><span style="font-weight:900; font-size:56px; color:var(--rosa)">5º</span><span style="font-weight:800; font-size:44px">Equipamentos</span><span style="font-weight:900; font-size:56px; color:var(--azul)">27</span></div>
+  </div>
+  <div class="assin" style="color:var(--azul)">@keyllelima</div>
+  <div class="fonte" style="right:330px">Dados de 09/12/2026</div>
+</section>
+
+<!-- 7 · KEYLLE + CHAMADA (foto e frase pendentes) -->
+<section class="lamina azul">
+  <div class="bloco" style="left:860px; top:1130px; width:300px; height:110px; background:var(--rosa)"></div>
+  <div id="foto-keylle" style="position:absolute; left:80px; top:120px; width:400px; height:500px; border:4px dashed var(--limao); border-radius:24px; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:700; font-size:32px; color:var(--limao); padding:30px">foto do Keylle</div>
+  <div style="position:absolute; left:530px; top:160px; right:80px">
+    <p style="font-weight:900; font-size:140px; line-height:.6; color:var(--limao)">“</p>
+    <p style="font-weight:700; font-size:44px; line-height:1.2; margin-top:10px">[frase do Keylle sobre liderar um pequeno negócio]</p>
+    <p style="font-weight:800; font-size:32px; margin-top:28px; color:var(--limao)">Keylle Lima</p>
+  </div>
+  <div style="position:absolute; left:80px; right:80px; top:720px; border-top:3px solid rgba(247,248,253,.35); padding-top:48px">
+    <p class="grande" style="font-size:80px">Seu negócio podia estar <span style="color:var(--limao)">nessa lista?</span></p>
+    <p style="font-weight:600; font-size:40px; line-height:1.25; margin-top:36px">Manda esse post pra um empreendedor que precisa ver esses números.</p>
+  </div>
+  <div class="assin" style="color:var(--limao)">@keyllelima</div>
+</section>
+
+<script>
+  const w = document.getElementById('waffle');
+  for (let i = 0; i < 141; i++) w.insertAdjacentHTML('beforeend', `<i style="background:${i < 104 ? 'var(--azul)' : 'var(--neutro)'}"></i>`);
+</script>
+</body>
+</html>

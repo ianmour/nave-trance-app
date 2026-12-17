@@ -1,0 +1,10 @@
+:root{--bg:#FFFFFF!important;--tinta:#0A0A14!important;--laranja:#FC3B7F!important;--amarelo:#FEF1CF!important;--mar:#FC3B7F!important;--azul:#0032A8!important;--roxo:#0032A8!important;--coral:#FC3B7F!important;--lima:#FC3B7F!important;--arco:linear-gradient(90deg,#FC3B7F,#FC3B7F)!important}
+.ola{color:#0032A8!important}.arco-txt,.marca-nome{background:none!important;-webkit-text-fill-color:#FC3B7F!important;color:#FC3B7F!important}
+.escuro{background:#0032A8!important;box-shadow:0 18px 40px rgba(0,50,168,.35)!important}.escuro:before{background:#FC3B7F!important;height:6px!important}
+.btn{background:#FC3B7F!important;color:#fff!important;box-shadow:0 8px 18px rgba(252,59,127,.35)!important}.btn.branco,.btn.contorno{background:#fff!important;color:#0032A8!important}
+.escuro .btn:not(:first-child){background:rgba(255,255,255,.14)!important;box-shadow:none!important}
+.chip{color:#0032A8!important;font-weight:600!important}.chip.on{background:#FC3B7F!important;color:#fff!important}
+.slide .selo{background:#FC3B7F!important;color:#fff!important}
+.secao h2{color:#0032A8!important}.redondo{color:#0032A8!important;border:2px solid #0032A8}
+.rapidos button{color:#0032A8!important;border:2px solid #0032A8!important;box-shadow:none!important}
+.sub,.cinza{color:#5B6290}.sol-linha b{color:#FC3B7F}

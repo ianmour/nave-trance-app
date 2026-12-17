@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--arco:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A);--t:#14112B;--c:#8A85A0}
+*{box-sizing:border-box}body{margin:0;background:#EEECF3;font-family:Poppins,sans-serif;color:var(--t);width:1700px;padding:56px 60px}
+h1{font-size:46px;margin:0;font-weight:800}h1 span{background:var(--arco);-webkit-background-clip:text;color:transparent}.sub{font-size:22px;color:#6E6985;margin:6px 0 40px}
+.row{display:flex;gap:40px;justify-content:center}
+.ph{width:370px}.phone{height:760px;border-radius:52px;background:#111;padding:11px}.scr{height:100%;border-radius:42px;background:#F4F5F9;overflow:hidden;position:relative;padding:50px 18px 0}
+.cap{text-align:center;margin-top:18px}.cap b{display:block;font-size:22px}.cap span{font-size:16px;color:#6E6985}
+.top{display:flex;justify-content:space-between;align-items:center}.lg{display:flex;gap:9px;align-items:center}.lg img{width:42px;height:42px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.lg b{display:block;font-weight:800;font-size:16px;background:var(--arco);-webkit-background-clip:text;color:transparent}.lg small{font-size:11px;color:var(--c)}
+.sino{width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 6px 16px rgba(20,17,43,.08);display:grid;place-items:center;font-size:20px;position:relative}
+.sino i{position:absolute;top:-4px;right:-4px;background:#FF4F4F;color:#fff;font-style:normal;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:2px solid #F4F5F9}
+.h{font-size:28px;font-weight:800;line-height:1.1;margin:16px 0 10px}.h span{background:var(--arco);-webkit-background-clip:text;color:transparent}
+.faixa{border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;box-shadow:0 8px 20px rgba(20,17,43,.08)}
+.faixa.urg{background:#FFEDEA;border-left:6px solid #FF4F4F}.faixa.ag{background:#E9F6FB;border-left:6px solid #1FA6C9}
+.faixa .e{font-size:20px}.faixa b{display:block;font-size:14.5px;line-height:1.3}.faixa small{font-size:12px;color:#6E6985}.faixa .ok{margin-left:auto;font-size:12px;font-weight:700;color:#6E6985;background:#fff;border-radius:99px;padding:5px 10px;flex:none}
+.card{background:#14112B;color:#fff;border-radius:22px;padding:16px;margin-top:6px}.card small{font-size:11px;opacity:.7;letter-spacing:.05em}.card b{display:block;font-size:20px;margin:2px 0}
+.mt{font-size:26px;font-weight:800;margin:6px 0 10px}
+.chips{display:flex;gap:7px;margin-bottom:12px}.chips div{padding:7px 12px;border-radius:12px;background:#fff;font-size:12px;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.05)}.chips .on{background:var(--t);color:#fff}
+.tl{display:flex;gap:10px;margin-bottom:9px}.tl .hr{width:42px;font-size:12px;color:var(--c);padding-top:11px;flex:none}.tl .q{flex:1;border-radius:16px;padding:10px 12px;background:#fff;box-shadow:0 4px 12px rgba(20,17,43,.05)}
+.tl .q b{display:block;font-size:14px}.tl .q small{font-size:11.5px;color:var(--c)}.tl .q.me{background:#C13CFF;color:#fff}.tl .q.me small{color:#fff;opacity:.85}
+.tl .q.av{background:#E9F6FB;border:1.5px dashed #1FA6C9}.tl .q.av b{color:#0B5E78}
+.lt{font-size:26px;font-weight:800;margin:4px 0 4px}.ls{font-size:13px;color:var(--c);margin-bottom:12px}
+.av{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:9px;box-shadow:0 4px 12px rgba(20,17,43,.05);position:relative}
+.av .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;margin-bottom:5px}
+.t-urg{background:#FFE1DC;color:#D8352B}.t-inf{background:#EFEAFB;color:#6B3FD1}.t-ag{background:#DFF2F8;color:#0B6F8C}
+.av b{display:block;font-size:14px;line-height:1.3}.av small{font-size:11.5px;color:var(--c)}.av.novo:after{content:"";position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:#FF4F4F}
+.lock{background:linear-gradient(170deg,#3A2A6B,#120E22 70%);color:#fff;padding:60px 14px 0}
+.clock{text-align:center;font-size:64px;font-weight:300;line-height:1}.date{text-align:center;font-size:15px;opacity:.8;margin-bottom:36px}
+.ntf{background:rgba(255,255,255,.16);backdrop-filter:blur(10px);border-radius:20px;padding:12px;display:flex;gap:10px;margin-bottom:10px}
+.ntf img{width:38px;height:38px;border-radius:9px;flex:none}.ntf b{font-size:13.5px;display:block}.ntf small{font-size:11px;opacity:.7;float:right}.ntf p{margin:2px 0 0;font-size:13px;opacity:.95;line-height:1.35}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:58px;border-radius:22px;background:#fff;display:flex;justify-content:space-around;align-items:center;box-shadow:0 -2px 16px rgba(0,0,0,.06)}.nav i{width:22px;height:22px;border-radius:7px;background:#DCD9E4}.nav i.on{background:#FF5E3A}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:40px}.legend div{background:#fff;border-radius:20px;padding:16px 20px;font-size:16px;max-width:330px;box-shadow:0 8px 24px rgba(20,17,43,.06)}.legend b{display:block;font-size:18px;margin-bottom:4px}
+</style></head><body>
+<h1>Avisos do <span>festival</span></h1><div class="sub">Onde os avisos da organização aparecem no app</div>
+<div class="row">
+<div class="ph"><div class="phone"><div class="scr">
+ <div class="top"><div class="lg"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><div><b>FestOff</b><small>Universo Paralello 19 · trocar ▾</small></div></div><div class="sino">🔔<i>2</i></div></div>
+ <div class="h">Bora pro<br><span>rolê!</span></div>
+ <div class="faixa urg"><span class="e">⚠️</span><div><b>Main Floor pausa 30 min por causa da chuva</b><small>urgente · agora há pouco</small></div><span class="ok">ok</span></div>
+ <div class="faixa ag"><span class="e">🚌</span><div><b>Ônibus de volta saem do portão 2</b><small>hoje · 12:00</small></div><span class="ok">ok</span></div>
+ <div class="card"><small>PRÓXIMO SET</small><b>Charlotte de Witte · 23:00</b>Main Floor · 6 min a pé</div>
+ <div class="nav"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</div></div><div class="cap"><b>1 · Faixa no Início</b><span>o aviso aparece em cima, até tocar em "ok"</span></div></div>
+<div class="ph"><div class="phone"><div class="scr">
+ <div class="mt">Meu dia</div>
+ <div class="chips"><div>sáb 02</div><div class="on">dom 03</div><div>seg 04</div></div>
+ <div class="tl"><div class="hr">10:00</div><div class="q"><b>Café e praia</b><small>tempo livre</small></div></div>
+ <div class="tl"><div class="hr">11:00</div><div class="q me"><b>Indira Paganotto ★</b><small>Main Floor · você e Liz</small></div></div>
+ <div class="tl"><div class="hr">12:00</div><div class="q av"><b>🚌 Ônibus de volta saem do portão 2</b><small>aviso do festival</small></div></div>
+ <div class="tl"><div class="hr">13:30</div><div class="q me"><b>Pandora ★</b><small>Main Floor</small></div></div>
+ <div class="tl"><div class="hr">16:00</div><div class="q"><b>Seu ônibus da excursão</b><small>volta para casa</small></div></div>
+ <div class="nav"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+</div></div><div class="cap"><b>2 · No "Meu dia"</b><span>o aviso entra na hora certa, junto com os seus sets</span></div></div>
+<div class="ph"><div class="phone"><div class="scr">
+ <div class="lt">🔔 Avisos</div><div class="ls">da organização do festival</div>
+ <div class="av novo"><span class="tag t-urg">URGENTE</span><b>Main Floor pausa 30 min por causa da chuva</b><small>hoje · 21:12</small></div>
+ <div class="av novo"><span class="tag t-ag">AGENDADO</span><b>Ônibus de volta saem do portão 2</b><small>dom 03 · 12:00</small></div>
+ <div class="av"><span class="tag t-inf">INFORMATIVO</span><b>Feira de comida abre às 10h</b><small>sáb 02 · 08:00</small></div>
+ <div class="av"><span class="tag t-inf">INFORMATIVO</span><b>Posto médico ao lado do Info Point</b><small>sex 01 · 15:00</small></div>
+ <div class="nav"><i></i><i></i><i></i><i></i><i></i></div>
+</div></div><div class="cap"><b>3 · Lista no sininho</b><span>todos os avisos, com bolinha nos não lidos</span></div></div>
+<div class="ph"><div class="phone"><div class="scr lock">
+ <div class="clock">11:58</div><div class="date">domingo, 3 de janeiro</div>
+ <div class="ntf"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><div style="flex:1"><b>FestOff · UP 19 <small>agora</small></b><p>🚌 Ônibus de volta saem do portão 2 às 12:00</p></div></div>
+ <div class="ntf"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><div style="flex:1"><b>FestOff · UP 19 <small>21:12</small></b><p>⚠️ Main Floor pausa 30 min por causa da chuva</p></div></div>
+</div></div><div class="cap"><b>4 · Notificação</b><span>na versão das lojas, até com o app fechado</span></div></div>
+</div>
+<div class="legend">
+ <div><b>⚠️ Urgente</b>chuva, mudança de palco, emergência. Chega com qualquer sinalzinho.</div>
+ <div><b>📅 Agendado</b>já vem no pacote do festival e aparece na hora certa, mesmo sem internet.</div>
+ <div><b>ℹ️ Informativo</b>novidades e dicas do festival, sem pressa.</div>
+</div>
+</body></html>

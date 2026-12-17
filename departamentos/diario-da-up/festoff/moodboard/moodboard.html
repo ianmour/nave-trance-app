@@ -1,0 +1,101 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#0D0B1F;--noite2:#17142E;--lima:#C6FF3D;--violeta:#7B5CFF;--coral:#FF6A4D;--gps:#2F8CFF;--areia:#F4EBDD;--cinza:#8C88A8}
+*{box-sizing:border-box}body{margin:0;background:var(--noite);color:#fff;font-family:Inter,sans-serif;width:1200px;padding:56px}
+h1{font-family:Unbounded;font-weight:800;font-size:64px;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--lima)}
+.sub{color:var(--cinza);font-size:20px;margin:10px 0 40px}
+h2{font-family:Unbounded;font-weight:700;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza);margin:44px 0 18px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--noite2);border-radius:28px;padding:26px;border:1px solid rgba(255,255,255,.07)}
+.palavras{display:flex;flex-wrap:wrap;gap:10px}
+.palavras span{padding:10px 18px;border-radius:99px;background:var(--noite2);border:1px solid rgba(255,255,255,.1);font-weight:600;font-size:17px}
+.cor{border-radius:24px;height:170px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:700}
+.cor small{font-weight:500;opacity:.75;font-size:13px}
+.icone{width:150px;height:150px;border-radius:36px;margin:0 auto 14px;display:grid;place-items:center;overflow:hidden}
+.icone svg{width:100%;height:100%}
+.leg{text-align:center;font-size:15px;color:#cfcbe6}
+.leg b{display:block;color:#fff;font-size:16px;margin-bottom:2px}
+.marca{font-family:Unbounded;font-weight:800;font-size:46px;letter-spacing:-.02em;line-height:1}
+.tipo .t1{font-family:Unbounded;font-weight:800;font-size:44px;line-height:1.05}
+.tipo .t2{font-family:Inter;font-size:18px;color:#cfcbe6;margin-top:10px}
+.tel{background:#000;border-radius:44px;padding:12px;width:330px}
+.tela{border-radius:34px;overflow:hidden;background:var(--noite);height:600px;position:relative;padding:20px}
+.chip{display:inline-block;padding:7px 13px;border-radius:99px;background:var(--noite2);font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.chip.on{background:var(--lima);color:var(--noite)}
+.btn{display:block;text-align:center;padding:15px;border-radius:18px;font-weight:700;font-size:15px}
+.mapa{height:250px;border-radius:24px;position:relative;overflow:hidden;background:
+ radial-gradient(circle at 70% 40%,rgba(123,92,255,.35),transparent 40%),linear-gradient(115deg,#1d3b2c 0 55%,#d9c9a3 55% 63%,#1a4f73 63%)}
+.pin{position:absolute;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff}
+.eu{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--gps);border:3px solid #fff;box-shadow:0 0 0 10px rgba(47,140,255,.25)}
+.claro .tela{background:var(--areia);color:var(--noite)}
+.claro .chip{background:#fff}
+.nota{color:var(--cinza);font-size:15px;line-height:1.5}
+</style></head><body>
+<h1>Fest<em>Off</em></h1>
+<div class="sub">Moodboard da identidade · a festa continua quando o sinal acaba</div>
+
+<h2>Clima</h2>
+<div class="palavras"><span>noite de pista</span><span>luz de laser</span><span>pôr do sol na areia</span><span>sem sinal, sem medo</span><span>simples de usar com sono</span><span>legível no sol forte</span><span>tribo / turma</span><span>moderno, não infantil</span></div>
+
+<h2>Cores</h2>
+<div class="grid g6">
+<div class="cor" style="background:#0D0B1F;border:1px solid #2a2650">Noite<small>#0D0B1F · fundo (modo escuro)</small></div>
+<div class="cor" style="background:#C6FF3D;color:#0D0B1F">Lima neon<small>#C6FF3D · cor da marca, "ligado"</small></div>
+<div class="cor" style="background:#7B5CFF">Laser<small>#7B5CFF · destaques e mapa</small></div>
+<div class="cor" style="background:#FF6A4D">Pôr do sol<small>#FF6A4D · alertas e "me ache"</small></div>
+<div class="cor" style="background:#2F8CFF">GPS<small>#2F8CFF · só o ponto azul</small></div>
+<div class="cor" style="background:#F4EBDD;color:#0D0B1F">Areia<small>#F4EBDD · fundo (modo dia)</small></div>
+</div>
+
+<h2>Ideias de ícone</h2>
+<div class="grid g4">
+<div><div class="icone" style="background:#0D0B1F;border:1px solid #2a2650"><svg viewBox="0 0 100 100"><path d="M50 18c-14 0-25 11-25 25 0 19 25 39 25 39s25-20 25-39c0-14-11-25-25-25z" fill="#C6FF3D"/><g stroke="#0D0B1F" stroke-width="5" stroke-linecap="round"><path d="M38 44v6M44 38v18M50 34v26M56 38v18M62 44v6"/></g></svg></div><div class="leg"><b>1. Pin com som</b>Localização + música. Direto e fácil de reconhecer.</div></div>
+<div><div class="icone" style="background:#7B5CFF"><svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M22 48a40 40 0 0 1 56 0" opacity=".45"/><path d="M33 60a24 24 0 0 1 34 0" opacity=".45"/></g><path d="M24 76 76 24" stroke="#C6FF3D" stroke-width="8" stroke-linecap="round"/><path d="M50 66l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#C6FF3D" transform="translate(0,-6) scale(.9) translate(5,0)"/></svg></div><div class="leg"><b>2. Wi-Fi cortado + estrela</b>"Sem sinal, mas a festa brilha". Conta a ideia do nome.</div></div>
+<div><div class="icone" style="background:#C6FF3D"><svg viewBox="0 0 100 100"><text x="50" y="72" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="64" fill="#0D0B1F">F</text><circle cx="72" cy="30" r="9" fill="#2F8CFF" stroke="#0D0B1F" stroke-width="4"/></svg></div><div class="leg"><b>3. "F" com ponto de GPS</b>Monograma limpo; o ponto azul é o "você está aqui".</div></div>
+<div><div class="icone" style="background:linear-gradient(160deg,#FF6A4D,#7B5CFF 70%)"><svg viewBox="0 0 100 100"><path d="M18 74 50 26l32 48z" fill="#0D0B1F"/><path d="M50 26v48" stroke="#C6FF3D" stroke-width="4"/><circle cx="50" cy="22" r="6" fill="#C6FF3D"/><path d="M14 80h72" stroke="#0D0B1F" stroke-width="6" stroke-linecap="round"/></svg></div><div class="leg"><b>4. Tenda no pôr do sol</b>Camping + festival. Mais "clima", menos técnico.</div></div>
+</div>
+
+<h2>Letras</h2>
+<div class="grid g3">
+<div class="card tipo"><div class="t1">Unbounded</div><div class="t2">Títulos e o nome FestOff. Larga e arredondada: cara de festival, moderna.</div></div>
+<div class="card tipo"><div class="t1" style="font-family:Inter;font-weight:700">Inter</div><div class="t2">Textos, horários, botões. Muito legível em tela pequena, de dia e de noite.</div></div>
+<div class="card"><div class="marca">Fest<span style="color:var(--lima)">Off</span></div><div class="t2" style="color:#cfcbe6;margin-top:14px">O "Off" sempre em lima neon: é a parte que conta o diferencial.</div></div>
+</div>
+
+<h2>Como fica na tela</h2>
+<div class="grid g3" style="align-items:start">
+<div class="tel"><div class="tela">
+ <div style="font-family:Unbounded;font-weight:800;font-size:24px">Fest<span style="color:var(--lima)">Off</span></div>
+ <div style="color:var(--cinza);font-size:13px;margin:4px 0 14px">Sem sinal · GPS ligado</div>
+ <div class="mapa"><div class="pin" style="left:120px;top:70px;background:var(--lima)"></div><div class="pin" style="left:190px;top:130px;background:var(--violeta)"></div><div class="eu" style="left:95px;top:170px"></div></div>
+ <div style="margin:14px 0 8px"><span class="chip on">Palco 1</span><span class="chip">Palco 2</span><span class="chip">Camping</span></div>
+ <div class="btn" style="background:var(--lima);color:var(--noite)">Como chegar · 4 min a pé</div>
+</div></div>
+<div class="tel"><div class="tela">
+ <div style="font-size:13px;color:var(--cinza)">PRÓXIMO SET</div>
+ <div style="font-family:Unbounded;font-weight:800;font-size:26px;margin:4px 0">DJ Exemplo</div>
+ <div style="color:var(--lima);font-weight:700">em 25 min · Palco 1</div>
+ <div class="card" style="margin-top:18px;padding:16px"><b>22:00</b> DJ Exemplo<br><span style="color:var(--cinza);font-size:13px">👥 junto com 2 amigos</span></div>
+ <div class="card" style="margin-top:10px;padding:16px;border-color:var(--coral)"><b>23:00</b> Outro DJ<br><span style="color:var(--coral);font-size:13px">choque de horário</span></div>
+ <div class="btn" style="background:var(--coral);margin-top:18px">Me ache</div>
+ <div class="btn" style="background:var(--noite2);margin-top:10px">💧 Cupom: 1 água</div>
+</div></div>
+<div class="tel claro"><div class="tela">
+ <div style="font-family:Unbounded;font-weight:800;font-size:24px">Fest<span style="color:var(--violeta)">Off</span></div>
+ <div style="font-size:13px;color:#6b6585;margin:4px 0 14px">Modo dia · fundo areia para ler no sol</div>
+ <div class="card" style="background:#fff;border-color:#e6dccb;color:var(--noite);padding:16px"><b>🌅 Pôr do sol 18:05</b><br><span style="font-size:13px;color:#6b6585">☀️ Nascer 05:10</span></div>
+ <div style="margin:14px 0 8px"><span class="chip on" style="background:var(--violeta);color:#fff">Hoje</span><span class="chip">Amanhã</span></div>
+ <div class="card" style="background:#fff;border-color:#e6dccb;color:var(--noite);padding:16px">Gastos: <b>R$ 72,50</b> na pulseira</div>
+ <div class="btn" style="background:var(--noite);color:var(--lima);margin-top:16px">Mandar posição por SMS</div>
+</div></div>
+</div>
+
+<h2>Regras do visual</h2>
+<p class="nota">• Escuro por padrão (pista, madrugada, economiza bateria); modo dia em areia para o sol forte.<br>
+• Lima neon é a cor da marca: botão principal e o "Off". Pôr do sol (coral) só para alerta e "me ache". Azul só para o GPS.<br>
+• Cantos bem arredondados, botões grandes (dá para usar com uma mão, no meio da pista).<br>
+• Cada festival cliente coloca a cara dele (cores, logo, fotos) por cima, mas o FestOff mantém a base: letras, botões e o "Off" em lima.</p>
+</body></html>

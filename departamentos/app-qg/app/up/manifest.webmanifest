@@ -1,0 +1,17 @@
+{
+  "name": "FestOff",
+  "short_name": "FestOff",
+  "description": "O app do festival que funciona sem internet: programação, meus DJs, mapa, amigos e gastos.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#F4F5F9",
+  "icons": [
+    { "src": "icones/mandala-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/mandala-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,51 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#ECEAF0;font-family:Poppins,sans-serif;color:#14112B;width:1500px;padding:56px 60px}
+h1{font-size:42px;margin:0;font-weight:800}.sub{color:#6E6985;font-size:20px;margin:4px 0 40px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:34px}.c canvas{width:100%;display:block;border-radius:22.5%;box-shadow:0 22px 40px -22px rgba(20,17,43,.45)}
+.c b{display:block;font-size:24px;margin-top:18px}.c span{font-size:17px;color:#5E5975}
+h2{font-size:26px;margin:56px 0 20px}.phone{border-radius:44px;padding:36px 120px;background:linear-gradient(160deg,#2B2347,#141022);display:flex;justify-content:space-between}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:14px}.app canvas{width:76px;height:76px;border-radius:17px}</style></head><body>
+<h1>FestOff · mais bússola</h1><div class="sub">A mandala que aponta, agora com cara clara de bússola</div>
+<div class="g" id="g" style="grid-template-columns:repeat(2,1fr);gap:40px"></div><h2>No tamanho real</h2><div class="phone" id="ph"></div>
+<script>
+const N=window.SIZE||1024,U=N/100;
+function petal(r,w){const p=new Path2D();p.moveTo(0,-r);p.bezierCurveTo(w,-r*.62,w,-r*.22,0,0);p.bezierCurveTo(-w,-r*.22,-w,-r*.62,0,-r);p.closePath();return p}
+function layer(m,paths,gap){ // cut gap around, then fill
+ m.globalCompositeOperation='destination-out';m.lineWidth=gap;m.lineJoin='round';paths.forEach(([p,t])=>{m.save();m.setTransform(t);m.stroke(p);m.fill(p);m.restore()});
+ m.globalCompositeOperation='source-over';paths.forEach(([p,t])=>{m.save();m.setTransform(t);m.fill(p);m.restore()});}
+function cut(m,paths,lw){m.globalCompositeOperation='destination-out';paths.forEach(([p,t,st])=>{m.save();m.setTransform(t);if(st){m.lineWidth=lw;m.lineCap='round';m.stroke(p)}else m.fill(p);m.restore()});m.globalCompositeOperation='source-over'}
+const T=(ang,sc=U*(window.SC||1))=>{const a=ang*Math.PI/180;return new DOMMatrix([Math.cos(a)*sc,Math.sin(a)*sc,-Math.sin(a)*sc,Math.cos(a)*sc,N/2,N/2])};
+const ring=(n,off,f)=>Array.from({length:n},(_,i)=>[f(i),T(off+360*i/n)]);
+function circ(r,cx=0,cy=0){const p=new Path2D();p.arc(cx,cy,r,0,Math.PI*2);return p}
+function rrect(x,y,w,h,r){const p=new Path2D();p.roundRect(x,y,w,h,r);return p}
+function make(draw,start=-90,cx=.5,cy=.5){
+ const m=document.createElement('canvas');m.width=m.height=N;const mc=m.getContext('2d');mc.fillStyle='#000';mc.strokeStyle='#000';draw(mc);
+ const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+ const g=x.createConicGradient(start*Math.PI/180,N*cx,N*cy);['#C13CFF','#7B5CFF','#00C2A8','#FFB703','#FF5E3A','#C13CFF','#7B5CFF','#00C2A8','#FFB703','#FF5E3A','#C13CFF'].forEach((col,i,a)=>g.addColorStop(i/(a.length-1),col));
+ x.fillStyle=g;x.fillRect(0,0,N,N);x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
+ const o=document.createElement('canvas');o.width=o.height=N;const ox=o.getContext('2d');if(!window.TRANSP){ox.fillStyle='#fff';ox.fillRect(0,0,N,N);}ox.drawImage(c,0,0);return o}
+const G=2.2;
+const half=(L,w,side)=>{const p=new Path2D();p.moveTo(0,-L);p.lineTo(side*w,-w*0.0);p.lineTo(0,0);p.closePath();return p};
+const pt=(L,w)=>{const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,0);p.lineTo(0,0);p.closePath();return p};
+const pts=(n,off,L,w,split=true)=>{const out=[];for(let i=0;i<n;i++){const t=T(off+360*i/n);if(split){out.push([half(L,w,1),t]);out.push([half(L,w,-1),t])}else{const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,0);p.lineTo(0,w*.0+0);p.lineTo(-w,0);p.closePath();out.push([p,t])}}return out};
+const kite=(n,off,L,w,back)=>{const out=[];for(let i=0;i<n;i++){const t=T(off+360*i/n);const p=new Path2D();p.moveTo(0,-L);p.lineTo(w,-w);p.lineTo(0,back);p.lineTo(-w,-w);p.closePath();out.push([p,t])}return out};
+const axes=(m,n,off,L,lw=1.1)=>{m.globalCompositeOperation='destination-out';m.lineWidth=lw;m.lineCap='round';for(let i=0;i<n;i++){m.save();m.setTransform(T(off+360*i/n));const p=new Path2D();p.moveTo(0,-2);p.lineTo(0,-L-2);m.stroke(p);m.restore()}m.globalCompositeOperation='source-over'};
+const pet=(n,off,r,w)=>ring(n,off,()=>petal(r,w));
+const mand=(m)=>{layer(m,pet(4,45,34,10),G);layer(m,kite(4,0,44,9,8),G);layer(m,pet(8,22.5,24,6.5),G);layer(m,[[circ(8),T(0)]],G);cut(m,[[circ(3.2),T(0)]])};
+const ticks=(m,r1,r2,every=5,big=45)=>{m.save();m.setTransform(T(0));m.lineCap='round';for(let d=0;d<360;d+=every){const a=d*Math.PI/180,isB=d%big===0,rr=isB?r1-1.6:r1;m.lineWidth=isB?1.5:.8;m.beginPath();m.moveTo(rr*Math.sin(a),-rr*Math.cos(a));m.lineTo(r2*Math.sin(a),-r2*Math.cos(a));m.stroke()}m.restore()};
+const ringC=(m,r,w)=>{m.save();m.setTransform(T(0));m.lineWidth=w;m.stroke(circ(r));m.restore()};
+const letters=(m,r,size,list)=>{m.save();m.setTransform(T(0));m.font=`700 ${size}px Fredoka`;m.textAlign='center';m.textBaseline='middle';list.forEach(([s,d])=>{const a=d*Math.PI/180;m.fillText(s,r*Math.sin(a),-r*Math.cos(a))});m.restore()};
+const northTri=(m,r)=>{m.save();m.setTransform(T(0));const p=new Path2D();p.moveTo(0,-r-4.5);p.lineTo(3.6,-r+.5);p.lineTo(-3.6,-r+.5);p.closePath();m.fill(p);m.restore()};
+const S=f=>m=>{window.SC=.74;f.inner&&f.inner(m);window.SC=1;f.outer&&f.outer(m);window.SC=1};
+let V;(async()=>{await document.fonts.load('700 10px Fredoka');V=[
+['A · Com marcas de grau','A mandala dentro de um mostrador com as marquinhas de grau e um triângulo no norte.',make(S({inner:mand,outer:m=>{ringC(m,45.5,1.6);ticks(m,41,43.5);northTri(m,45.5)}}),-67.5)],
+['B · Com N, L, S, O','Os pontos cardeais escritos em volta: N, L, S e O. Fica impossível não ler como bússola.',make(S({inner:mand,outer:m=>{ringC(m,46,1.6);letters(m,40,7,[['N',0],['L',90],['S',180],['O',270]])}}),-67.5)],
+['C · Só o N','Um anel fino, as marquinhas de grau e só o "N" no alto. Mais limpo.',make(S({inner:mand,outer:m=>{ringC(m,46,1.6);ticks(m,42,44,10,90);m.globalCompositeOperation='destination-out';m.save();m.setTransform(T(0));m.fillRect(-4,-45.2,8,7);m.restore();m.globalCompositeOperation='source-over';letters(m,37.5,7.5,[['N',0]])}}),-67.5)],
+['D · Agulha no norte','A ponta de cima vira a agulha da bússola, mais comprida que as outras, apontando sempre para o norte.',make(S({inner:m=>{layer(m,pet(4,45,34,10),G);layer(m,[90,180,270].map(a=>kite(1,a,40,9,8)[0]),G);const p=new Path2D();p.moveTo(0,-55);p.lineTo(10,-8);p.lineTo(0,8);p.lineTo(-10,-8);p.closePath();layer(m,[[p,T(0)]],G);axes(m,1,0,55,1.2);layer(m,pet(8,22.5,24,6.5),G);layer(m,[[circ(8),T(0)]],G);cut(m,[[circ(3.2),T(0)]])},outer:m=>{ringC(m,46,1.6);ticks(m,42.5,44.5,10,90);}}),-67.5)],
+];
+const g=document.getElementById('g'),ph=document.getElementById('ph');
+V.forEach(([n,d,c])=>{const w=document.createElement('div');w.className='c';w.appendChild(c);w.insertAdjacentHTML('beforeend',`<b>${n}</b><span>${d}</span>`);g.appendChild(w);
+ const a=document.createElement('div');a.className='app';const k=document.createElement('canvas');k.width=k.height=256;k.getContext('2d').drawImage(c,0,0,256,256);a.appendChild(k);a.insertAdjacentHTML('beforeend',n.split(' ·')[0]);ph.appendChild(a);});
+document.body.dataset.ok=1;})();
+</script></body></html>

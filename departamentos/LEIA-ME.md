@@ -9,6 +9,8 @@ Cada departamento é uma aba (conversa) separada do Claude Code, com as suas pr�
 | Design | `departamentos/design/` | pronta (skills frontend-design, canvas-design e theme-factory; exportação HTML → PNG; fontes do Google liberadas) |
 | Ideias e planejamento mensal | `departamentos/ideias-e-planejamento/` | pronta (notícias, Google Trends, YouTube, modelo de calendário) |
 | App da agência (QG) | `departamentos/app-qg/` | base 0.1 pronta (falta publicar no link) |
+| Diário da UP (Universo Paralelo) | `departamentos/diario-da-up/` | briefing feito; app da UP em `departamentos/app-qg/app/up/` (falta o line-up) |
+| Story Maker | `departamentos/story-maker/` | criada em 17/12 |
 | Propostas e apresentações | `departamentos/propostas-e-apresentacoes/` | pronta |
 
 Regras de todas as abas: as do `CLAUDE.md` da raiz (português simples, pedir autorização antes de instalar, só fontes oficiais, nunca mexer nos originais, testar antes de dizer que funciona).

@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--arco:linear-gradient(90deg,#C13CFF,#7B5CFF,#00C2A8,#FFB703,#FF5E3A);--t:#14112B;--c:#8A85A0}
+*{box-sizing:border-box}body{margin:0;background:#EEECF3;font-family:Poppins,sans-serif;color:var(--t);width:1700px;padding:56px 60px}
+h1{font-size:46px;margin:0;font-weight:800}h1 span{background:var(--arco);-webkit-background-clip:text;color:transparent}.sub{font-size:22px;color:#6E6985;margin:6px 0 30px}
+.fases{display:flex;align-items:center;gap:16px;margin-bottom:36px}.fase{flex:1;border-radius:22px;padding:18px 22px;color:#fff}.fase b{display:block;font-size:24px}.fase span{font-size:16px;opacity:.9}
+.f1{background:linear-gradient(120deg,#7B5CFF,#C13CFF)}.f2{background:linear-gradient(120deg,#FF5E3A,#FFB703)}.seta{font-size:36px;color:#B5AFC8}
+.row{display:flex;gap:40px;justify-content:center}.grupo{display:flex;gap:30px;padding:22px;border-radius:30px}.g1{background:rgba(123,92,255,.08)}.g2{background:rgba(255,94,58,.08)}
+.ph{width:350px}.phone{height:730px;border-radius:50px;background:#111;padding:11px}.scr{height:100%;border-radius:40px;background:#F4F5F9;overflow:hidden;position:relative;padding:48px 16px 0}
+.cap{text-align:center;margin-top:16px}.cap b{display:block;font-size:21px}.cap span{font-size:15px;color:#6E6985}
+.st{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#6E6985;position:absolute;top:16px;left:26px;right:26px}.st .off{color:#D8352B}
+.top{display:flex;gap:9px;align-items:center}.top img{width:40px;height:40px;border-radius:11px}.top b{display:block;font-weight:800;font-size:15px;background:var(--arco);-webkit-background-clip:text;color:transparent}.top small{font-size:11px;color:var(--c)}
+.h{font-size:26px;font-weight:800;line-height:1.1;margin:14px 0 4px}.h span{background:var(--arco);-webkit-background-clip:text;color:transparent}.sb{font-size:13px;color:var(--c);margin-bottom:12px}
+.sec{font-size:13px;font-weight:700;color:#6E6985;letter-spacing:.04em;margin:14px 0 8px}
+.av{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 4px 12px rgba(20,17,43,.05);display:flex;gap:9px}.av .e{font-size:18px}.av b{display:block;font-size:13.5px;line-height:1.3}.av small{font-size:11px;color:var(--c)}
+.guard{background:#14112B;color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;margin-top:10px}.guard .e{font-size:22px}.guard b{display:block;font-size:14px}.guard small{font-size:11.5px;opacity:.8}
+.lt{font-size:23px;font-weight:800;margin:2px 0 2px}.ls{font-size:12.5px;color:var(--c);margin-bottom:10px}
+.ok{display:inline-flex;gap:6px;align-items:center;background:#DFF5EE;color:#0A7B62;font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;margin-bottom:10px}
+.ag{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;box-shadow:0 4px 12px rgba(20,17,43,.05)}.ag .d{width:52px;flex:none;text-align:center;border-right:1.5px solid #EEEAF3;padding-right:8px}.ag .d b{display:block;font-size:14px}.ag .d small{font-size:10.5px;color:var(--c)}.ag p{margin:0;font-size:13px;line-height:1.35;font-weight:600}
+.faixa{border-radius:18px;padding:12px 14px;display:flex;gap:10px;margin:12px 0;background:#E9F6FB;border-left:6px solid #1FA6C9;box-shadow:0 8px 20px rgba(20,17,43,.08)}.faixa .e{font-size:20px}.faixa b{display:block;font-size:14px;line-height:1.3}.faixa small{font-size:11.5px;color:#4E6E7A}
+.card{background:#14112B;color:#fff;border-radius:20px;padding:14px}.card small{font-size:10.5px;opacity:.7}.card b{display:block;font-size:18px}
+.mt{font-size:24px;font-weight:800;margin:4px 0 10px}
+.tl{display:flex;gap:9px;margin-bottom:8px}.tl .hr{width:40px;font-size:11.5px;color:var(--c);padding-top:10px;flex:none}.tl .q{flex:1;border-radius:15px;padding:9px 11px;background:#fff}.tl .q b{display:block;font-size:13.5px}.tl .q small{font-size:11px;color:var(--c)}
+.tl .q.me{background:#C13CFF;color:#fff}.tl .q.me small{color:#fff;opacity:.85}.tl .q.av2{background:#E9F6FB;border:1.5px dashed #1FA6C9}.tl .q.av2 b{color:#0B5E78}
+.bonus{margin-top:30px;display:flex;justify-content:center}.bonus div{background:#fff;border-radius:20px;padding:16px 22px;font-size:16px;max-width:900px;box-shadow:0 8px 24px rgba(20,17,43,.06)}.bonus b{font-size:17px}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:56px;border-radius:22px;background:#fff;display:flex;justify-content:space-around;align-items:center}.nav i{width:22px;height:22px;border-radius:7px;background:#DCD9E4}.nav i.on{background:#FF5E3A}
+</style></head><body>
+<h1>Avisos do <span>festival</span></h1><div class="sub">Tudo o que o festival quer te avisar, guardado no seu bolso antes de você perder o sinal</div>
+<div class="fases"><div class="fase f1"><b>1 · Antes, em casa</b><span>com internet: o app recebe os avisos e guarda tudo</span></div><div class="seta">→</div><div class="fase f2"><b>2 · Na festa, sem sinal</b><span>cada aviso guardado aparece sozinho na hora certa</span></div></div>
+<div class="row">
+<div class="grupo g1">
+<div class="ph"><div class="phone"><div class="scr"><div class="st"><span>15:20</span><span>📶 4G</span></div>
+ <div class="top"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><div><b>FestOff</b><small>Universo Paralello 19 · trocar ▾</small></div></div>
+ <div class="h">Bora pro<br><span>rolê!</span></div><div class="sb">27/12 a 04/01 · faltam 3 dias</div>
+ <div class="sec">AVISOS ANTES DO ROLÊ</div>
+ <div class="av"><span class="e">🎶</span><div><b>Line-up: Pandora agora toca no domingo, 13:30</b><small>ontem</small></div></div>
+ <div class="av"><span class="e">🚪</span><div><b>Portões abrem dia 27 às 16h</b><small>há 2 dias</small></div></div>
+ <div class="av"><span class="e">🔋</span><div><b>Faltam 3 dias: já carregou o power bank?</b><small>lembrete</small></div></div>
+ <div class="guard"><span class="e">✅</span><div><b>6 avisos guardados para o festival</b><small>vão aparecer na hora certa, mesmo sem internet</small></div></div>
+ <div class="nav"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</div></div><div class="cap"><b>Início antes da festa</b><span>avisos novos + o que já ficou guardado</span></div></div>
+<div class="ph"><div class="phone"><div class="scr"><div class="st"><span>15:21</span><span>📶 4G</span></div>
+ <div class="lt">📅 Guardado para o festival</div><div class="ls">baixado no seu celular</div>
+ <div class="ok">✓ funciona sem internet</div>
+ <div class="ag"><div class="d"><b>16:00</b><small>dom 27</small></div><p>🚪 Portões abertos: retire sua pulseira no Info Point</p></div>
+ <div class="ag"><div class="d"><b>10:00</b><small>seg 28</small></div><p>🍲 Feira de comida aberta até as 23h</p></div>
+ <div class="ag"><div class="d"><b>17:30</b><small>qua 30</small></div><p>🌅 Set surpresa no pôr do sol, Main Floor</p></div>
+ <div class="ag"><div class="d"><b>23:30</b><small>qui 31</small></div><p>🎆 Virada do ano: fogos na praia</p></div>
+ <div class="ag"><div class="d"><b>12:00</b><small>dom 03</small></div><p>🚌 Ônibus de volta saem do portão 2</p></div>
+ <div class="nav"><i></i><i></i><i></i><i></i><i></i></div>
+</div></div><div class="cap"><b>Os avisos já programados</b><span>o festival escreve antes, o app baixa em casa</span></div></div>
+</div>
+<div class="grupo g2">
+<div class="ph"><div class="phone"><div class="scr"><div class="st"><span>11:58</span><span class="off">✕ sem sinal</span></div>
+ <div class="top"><img src="../icone-provisorio/festoff-icone-mandala-simples-1024.png"><div><b>FestOff</b><small>Universo Paralello 19 · trocar ▾</small></div></div>
+ <div class="faixa"><span class="e">🚌</span><div><b>Ônibus de volta saem do portão 2 às 12:00</b><small>aviso do festival · guardado</small></div></div>
+ <div class="card"><small>PRÓXIMO SET</small><b>Pandora · 13:30</b>Main Floor · 6 min a pé</div>
+ <div class="nav"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</div></div><div class="cap"><b>Na hora certa, sem sinal</b><span>o aviso aparece sozinho no topo</span></div></div>
+<div class="ph"><div class="phone"><div class="scr"><div class="st"><span>11:58</span><span class="off">✕ sem sinal</span></div>
+ <div class="mt">Meu dia · dom 03</div>
+ <div class="tl"><div class="hr">11:00</div><div class="q me"><b>Indira Paganotto ★</b><small>Main Floor · você e Liz</small></div></div>
+ <div class="tl"><div class="hr">12:00</div><div class="q av2"><b>🚌 Ônibus de volta saem do portão 2</b><small>aviso do festival</small></div></div>
+ <div class="tl"><div class="hr">13:30</div><div class="q me"><b>Pandora ★</b><small>Main Floor</small></div></div>
+ <div class="tl"><div class="hr">16:00</div><div class="q"><b>Seu ônibus da excursão</b><small>volta para casa</small></div></div>
+ <div class="nav"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+</div></div><div class="cap"><b>Dentro do "Meu dia"</b><span>junto com os seus sets</span></div></div>
+</div></div>
+<div class="bonus"><div><b>⚠️ Bônus:</b> se a organização mandar um aviso urgente durante a festa (chuva, mudança de palco), ele chega no momento em que o celular pegar qualquer sinalzinho.</div></div>
+</body></html>

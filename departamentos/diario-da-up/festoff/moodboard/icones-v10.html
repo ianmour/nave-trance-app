@@ -1,0 +1,96 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#F4F2F7;font-family:Poppins,sans-serif;color:#14112B;width:1500px;padding:56px 60px}
+h1{font-size:40px;margin:0;font-weight:800}.sub{color:#6E6985;font-size:18px;margin:4px 0 36px}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:44px 50px}.big{width:100%;aspect-ratio:1;border-radius:28px;overflow:hidden;box-shadow:0 24px 50px -26px rgba(20,17,43,.35)}
+.big.ic{border-radius:22.5%}svg{width:100%;height:100%;display:block}.t{margin-top:20px}.t b{display:block;font-size:24px}.t span{color:#5E5975;font-size:16px;line-height:1.5}
+h2{font-size:24px;margin:60px 0 20px}.phone{border-radius:44px;padding:36px 60px;background:radial-gradient(120% 90% at 20% 0%,#3A2A6B,#120E22 70%);display:flex;justify-content:space-around}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px}.app .m{width:76px;height:76px;border-radius:17px;overflow:hidden}.app i{font-style:normal;color:#fff;font-size:13px}</style></head><body>
+<h1>FestOff · o nome vira o "sem Wi-Fi"</h1><div class="sub">As letras formam o símbolo (o princípio do Mango, sem copiar). Só as cores do FestOff e a letra arredondada.</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C13CFF"/><stop offset=".55" stop-color="#FF5E3A"/><stop offset="1" stop-color="#FFB703"/></linearGradient>
+<linearGradient id="sunH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C13CFF"/><stop offset=".55" stop-color="#FF5E3A"/><stop offset="1" stop-color="#FFB703"/></linearGradient>
+<linearGradient id="bgS" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#A42EFF"/><stop offset=".5" stop-color="#FF4A6B"/><stop offset="1" stop-color="#FF9A1F"/></linearGradient>
+</defs></svg>
+<div class="g">
+ <div><div class="big"><svg id="B" viewBox="0 0 100 100"></svg></div><div class="t"><b>1. O "o" é o pontinho do Wi-Fi</b><span>Em "festoff", o "o" vira a bolinha do Wi-Fi, o sinal sai dele e é riscado. A logo escrita já carrega o símbolo dentro.</span></div></div>
+ <div><div class="big"><svg id="C" viewBox="0 0 100 100"></svg></div><div class="t"><b>2. fest/off</b><span>A barra entre "fest" e "off" sobe e risca o Wi-Fi. É uma brincadeira de "liga e desliga" escrita no próprio nome.</span></div></div>
+ <div><div class="big ic"><svg id="D" viewBox="0 0 100 100"></svg></div><div class="t"><b>3. Ícone do app (vem da logo 2)</b><span>O Wi-Fi riscado da logo "fest/off", sozinho no fundo escuro, com o mesmo risco amarelo. A logo e o ícone ficam da mesma família.</span></div></div>
+</div>
+<h2>Como ícone, no tamanho real</h2><div class="phone" id="ph"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function arc(cx,cy,r,deg){const a=deg*Math.PI/180;return `M${cx-r*Math.sin(a)} ${cy-r*Math.cos(a)} A${r} ${r} 0 0 1 ${cx+r*Math.sin(a)} ${cy-r*Math.cos(a)}`}
+const MK=(id,inner)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>${inner}</mask>`;
+const F="Fredoka";
+// angle (deg from vertical, + = right) where line p1->p2 crosses circle (cx,cy,r) on the upper half
+function cross(cx,cy,r,p1,p2){const dx=p2[0]-p1[0],dy=p2[1]-p1[1];const fx=p1[0]-cx,fy=p1[1]-cy;const a=dx*dx+dy*dy,b=2*(fx*dx+fy*dy),c=fx*fx+fy*fy-r*r;const d=Math.sqrt(b*b-4*a*c);const out=[];for(const t of[(-b-d)/(2*a),(-b+d)/(2*a)]){const x=p1[0]+t*dx,y=p1[1]+t*dy;if(y<cy)out.push(Math.atan2(x-cx,cy-y)*180/Math.PI)}return out[0]}
+function lettersOnArc(g,word,cx,cy,r,from,to,gapAt,gapW,size,fill){
+ // spread letters over [from,to] skipping [gapAt-gapW, gapAt+gapW]
+ const n=word.length, segs=[[from,gapAt-gapW],[gapAt+gapW,to]];
+ const len=segs.map(s=>Math.max(0,s[1]-s[0])), tot=len[0]+len[1];
+ // choose split: letters before gap proportional
+ let k=Math.round(n*len[0]/tot);k=Math.max(0,Math.min(n,k));
+ const place=(chars,s)=>{const m=chars.length;chars.split('').forEach((ch,q)=>{const ang=s[0]+(s[1]-s[0])*(q+0.5)/m;const a=ang*Math.PI/180;const x=cx+r*Math.sin(a),y=cy-r*Math.cos(a);el(g,'text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-family':F,'font-weight':700,'font-size':size,fill,transform:`rotate(${ang} ${x} ${y})`},ch)})};
+ place(word.slice(0,k),segs[0]);place(word.slice(k),segs[1]);
+}
+Promise.all([document.fonts.load('700 24px Fredoka')]).then(()=>document.fonts.ready).then(()=>{
+ // ---------- 1: name forms the wifi
+ let s=document.createElementNS(NS,'svg');
+ let cx=50,cy=76;const P1=[13,27],P2=[73,84];
+ el(s,'defs',{}).innerHTML=MK('mA',`<path d="M${P1} L${P2}" stroke="#000" stroke-width="10" stroke-linecap="round"/>`);
+ let g=el(s,'g',{mask:'url(#mA)'});
+ el(g,'path',{d:arc(cx,cy,41,47),stroke:'url(#sun)','stroke-width':17,fill:'none','stroke-linecap':'round'});
+ el(g,'path',{d:arc(cx,cy,23.5,47),stroke:'url(#sun)','stroke-width':15,fill:'none','stroke-linecap':'round'});
+ el(g,'circle',{cx,cy,r:7.2,fill:'#FF5E3A'});
+ const put=(ch,r,ang,sz)=>{const t=ang*Math.PI/180,x=cx+r*Math.sin(t),y=cy-r*Math.cos(t);el(g,'text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-family':F,'font-weight':700,'font-size':sz,fill:'#fff',transform:`rotate(${ang} ${x} ${y})`},ch)};
+ [['F',-41],['E',-3],['S',15],['T',33]].forEach(([c,an])=>put(c,41,an,12.5));
+ [['O',-36],['F',22],['F',37]].forEach(([c,an])=>put(c,23.5,an,10));
+ el(s,'path',{d:`M${P1} L${P2}`,stroke:'#14112B','stroke-width':4.6,'stroke-linecap':'round'});
+ // ---------- 2: the o is the wifi dot
+ s=document.getElementById('B');el(s,'rect',{width:100,height:100,fill:'#fff'});
+ const size=24, base=72;
+ let tf=el(s,'text',{x:0,y:base,'font-family':F,'font-weight':700,'font-size':size},'fest');
+ let tff=el(s,'text',{x:0,y:base,'font-family':F,'font-weight':700,'font-size':size},'ff');
+ const wf=tf.getComputedTextLength(), wff=tff.getComputedTextLength(), oD=size*0.5, gap=2.2;
+ const total=wf+gap+oD+gap+wff, x0=(100-total)/2;
+ tf.setAttribute('x',x0);tff.setAttribute('x',x0+wf+gap*2+oD);
+ const ox=x0+wf+gap+oD/2, oy=base-size*0.255;
+ const asc=tf.getBBox().y; // top of letters
+ const ang=40, rin=(oy-asc+3)/Math.cos(ang*Math.PI/180), rout=rin+8.5;
+ const mr=(rin+rout)/2, cxq=ox-1, cyq=oy-mr*0.8, L=rout*0.62; const Q1=[cxq-L*0.72,cyq-L*0.69],Q2=[cxq+L*0.72,cyq+L*0.69];
+ el(s,'defs',{}).innerHTML=`<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0+total}" y2="0"><stop offset="0" stop-color="#C13CFF"/><stop offset=".55" stop-color="#FF5E3A"/><stop offset="1" stop-color="#FFB703"/></linearGradient>`+MK('mB',`<path d="M${Q1} L${Q2}" stroke="#000" stroke-width="7" stroke-linecap="round"/>`);
+ tf.setAttribute('fill','url(#gB)');tff.setAttribute('fill','url(#gB)');
+ el(s,'circle',{cx:ox,cy:oy,r:oD/2,fill:'url(#gB)'});
+ let gb=el(s,'g',{mask:'url(#mB)'});
+ [rin,rout].forEach(r=>el(gb,'path',{d:arc(ox,oy,r,ang),stroke:'url(#gB)','stroke-width':4.4,fill:'none','stroke-linecap':'round'}));
+ el(s,'path',{d:`M${Q1} L${Q2}`,stroke:'#14112B','stroke-width':3,'stroke-linecap':'round'});
+ // ---------- 3: fest/off
+ s=document.getElementById('C');el(s,'rect',{width:100,height:100,fill:'#14112B'});
+ const sz=20,bl=80;
+ let a=el(s,'text',{x:0,y:bl,'font-family':F,'font-weight':700,'font-size':sz,fill:'#fff'},'fest');
+ let b=el(s,'text',{x:0,y:bl,'font-family':F,'font-weight':700,'font-size':sz,fill:'#fff'},'off');
+ const wa=a.getComputedTextLength(), wb=b.getComputedTextLength(), sw=13, tot=wa+sw+wb, xs=(100-tot)/2;
+ a.setAttribute('x',xs);b.setAttribute('x',xs+wa+sw);
+ const bx=xs+wa+sw/2, my=bl-7, k=24/70;
+ const S1=[bx-(bl+3-my)*k,bl+3], S2=[bx+(my-10)*k,10];
+ const wcy=48, wcx=bx+(my-wcy)*k;
+ el(s,'defs',{}).innerHTML=MK('mC',`<path d="M${S1} L${S2}" stroke="#000" stroke-width="10" stroke-linecap="round"/>`);
+ let gc=el(s,'g',{mask:'url(#mC)'});
+ [9.5,19,28.5].forEach(r=>el(gc,'path',{d:arc(wcx,wcy,r,45),stroke:'url(#sun)','stroke-width':5.6,fill:'none','stroke-linecap':'round'}));
+ el(gc,'circle',{cx:wcx,cy:wcy,r:4.2,fill:'#FF5E3A'});
+ el(s,'path',{d:`M${S1} L${S2}`,stroke:'#FFB703','stroke-width':4.4,'stroke-linecap':'round'});
+ // ---------- 4: icon
+ s=document.getElementById('D');el(s,'rect',{width:100,height:100,fill:'#14112B'});
+ const k2=24/70, D1=[50-(84-50)*k2,84], D2=[50+(50-14)*k2,14];
+ el(s,'defs',{}).innerHTML=`<radialGradient id="hl" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#3A1F6B" stop-opacity=".9"/><stop offset="1" stop-color="#14112B" stop-opacity="0"/></radialGradient>`+MK('mD',`<path d="M${D1} L${D2}" stroke="#000" stroke-width="13" stroke-linecap="round"/>`);
+ el(s,'rect',{width:100,height:100,fill:'url(#hl)'});
+ let gd=el(s,'g',{mask:'url(#mD)'});const dcx=50,dcy=64;
+ [12,24,36].forEach(r=>el(gd,'path',{d:arc(dcx,dcy,r,45),stroke:'url(#sun)','stroke-width':7.5,fill:'none','stroke-linecap':'round'}));
+ el(gd,'circle',{cx:dcx,cy:dcy,r:5.6,fill:'#FF5E3A'});
+ el(s,'path',{d:`M${D1} L${D2}`,stroke:'#FFB703','stroke-width':6,'stroke-linecap':'round'});
+ const ph=document.getElementById('ph');ph.innerHTML='';['B','C','D'].forEach((id,i)=>{const d=document.createElement('div');d.className='app';d.innerHTML=`<div class="m">${document.getElementById(id).outerHTML.replace(/id="[A-D]"/,'')}</div><i>${i+1}</i>`;ph.appendChild(d)});
+ document.body.dataset.ok=1;
+});
+</script></body></html>

@@ -60,7 +60,7 @@ export async function instalar(map, cfg) {
 
   // festival com espaço 3D próprio (ex.: Samsara): palco com a arte, ferro, tendas, lona e luzes, no lugar real
   let espaco = null; const E3 = cfg.U.cena3d;
-  if (E3) { try { const mod = await import('./' + E3.modulo); espaco = mod.montar(THREE, { noite: NOITE, xz, palco: E3.palco, pista: E3.pista, pasta: E3.pasta }); cena.add(espaco.grupo); }
+  if (E3) { try { const mod = await import('./' + E3.modulo); espaco = mod.montar(THREE, { noite: NOITE, xz, palco: E3.palco, pista: E3.pista, pasta: E3.pasta, limite: E3.limite }); cena.add(espaco.grupo); }
     catch (e) { console.warn('espaço 3D do festival não carregou', e); } }
   // palcos: tablado + tenda colorida em cone + mastro, na cor de cada palco
   if (!E3) PALCOS_U.forEach((p) => {

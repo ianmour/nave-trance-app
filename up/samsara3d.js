@@ -87,16 +87,29 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
   const tMato = ruido(['#8f8a4e', '#6f7a3c', '#a39a62', '#5f6b34', '#b8a46e'], 1400); tMato.repeat.set(70, 12);
   const mA = new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
   const mM = new THREE.MeshLambertMaterial({ map: tMato, color: cor('#ffffff'), alphaMap: borda, transparent: true, depthWrite: false });
-  // chão da festa: areia batida com a borda bem esfumada (sem retângulo)
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 30, 128, 128, 128);
-    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.55, 'rgba(255,255,255,.85)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
-    const m2 = new THREE.Mesh(new THREE.PlaneGeometry(190, 150), new THREE.MeshLambertMaterial({ map: tAreia, color: cor('#f0e2bd'), alphaMap: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    m2.rotation.x = -Math.PI / 2; m2.position.set(0, .06, -22); m2.receiveShadow = true; m2.renderOrder = -2; cena.add(m2); }
+  // chão da festa: círculo de areia na cor da areia da praia, com a borda bem definida (a linha roxa flutua em cima dela)
+  const RX = 70, RZ = 55, CZ = -22;
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.95, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const ta = tAreia.clone(); ta.needsUpdate = true; ta.repeat.set(16, 12);
+    const m2 = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.MeshLambertMaterial({ map: ta, color: cor('#ead7a8'), alphaMap: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m2.rotation.x = -Math.PI / 2; m2.scale.set(RX, RZ, 1); m2.position.set(0, .06, CZ); m2.receiveShadow = true; m2.renderOrder = -2; cena.add(m2); }
   const uMar = { t: { value: 0 } }; // (o mar agora é o do próprio mapa)
+  // LINHA DO ALCANCE DA FESTA: um contorno de luz flutuando um pouco acima do chão, em volta da areia (liga com cena3d.limite)
+  let limite = null;
+  if (o.limite) {
+    const pts = []; for (let k = 0; k < 128; k++) { const a = k / 128 * Math.PI * 2; pts.push(V(Math.cos(a) * RX, 0, CZ + Math.sin(a) * RZ)); } // exatamente na borda do círculo
+    const curva = new THREE.CatmullRomCurve3(pts, true);
+    const cl = NOITE ? 0xc77dff : 0xa64bff; // roxo
+    limite = new THREE.Group(); limite.position.y = 1.2; cena.add(limite);
+    const fio = new THREE.Mesh(new THREE.TubeGeometry(curva, 256, .4, 8, true), new THREE.MeshBasicMaterial({ color: cl, transparent: true, opacity: .95 }));
+    const halo = new THREE.Mesh(new THREE.TubeGeometry(curva, 256, 1.5, 8, true), new THREE.MeshBasicMaterial({ color: cl, transparent: true, opacity: NOITE ? .28 : .18, blending: THREE.AdditiveBlending, depthWrite: false }));
+    limite.add(fio, halo); limite.userData.halo = halo;
+  }
 
   // ---------- estrutura da festa (como na edição passada): tapume branco, cerca de palha na praia, portal, bar e banheiros ----------
   const FX = 74, FZ0 = -66, FZ1 = 22; // área cercada
-  { const tap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 2.2, .12), mat(NOITE ? 0x4a4860 : 0xf3f3f1), 400), o3 = new THREE.Object3D(); let n = 0;
+  if (!o.limite) { const tap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 2.2, .12), mat(NOITE ? 0x4a4860 : 0xf3f3f1), 400), o3 = new THREE.Object3D(); let n = 0;
     const muro = (x1, z1, x2, z2, pular) => { const L = Math.hypot(x2 - x1, z2 - z1), k = Math.round(L / 2.4), a = Math.atan2(z2 - z1, x2 - x1);
       for (let i = 0; i < k; i++) { const t = (i + .5) / k, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t; if (pular && pular(x, z)) continue;
         o3.position.set(x, 1.1, z); o3.rotation.set(0, -a, 0); o3.scale.set(L / k - .05, 1, 1); o3.updateMatrix(); tap.setMatrixAt(n++, o3.matrix); } };
@@ -120,7 +133,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
     cena.add(g); }
   // banheiros químicos (cabines azuis em fileira), num canto perto da entrada
   { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 2.3, 1.2), mat(NOITE ? 0x1f3a6a : 0x2f6fd6), 14), o3 = new THREE.Object3D();
-    for (let i = 0; i < 14; i++) { o3.position.set(-66 + (i % 7) * 1.35, 1.15, -58 + Math.floor(i / 7) * 3.2); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); } im.castShadow = true; cena.add(im); }
+    for (let i = 0; i < 14; i++) { o3.position.set(-46 + (i % 7) * 1.35, 1.15, -56 + Math.floor(i / 7) * 3.2); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); } im.castShadow = true; cena.add(im); }
 
   // ---------- LONA GRANDE sobre a pista (mastros azuis); fica transparente quando a pessoa chega perto ----------
   const LX = 58, LZ = 48, cxL = 0, czL = -33;
@@ -195,6 +208,7 @@ void main(){ vec4 c = texture2D(map, vUv); if (c.a < .5) discard; vec3 cor = noi
 
   function atualizar(t, zoom) {
     TEMPO.value = t; uMar.t.value = t;
+    if (limite) { limite.position.y = 1.2 + Math.sin(t * 1.2) * .2; limite.userData.halo.material.opacity = (NOITE ? .22 : .2) + Math.sin(t * 2) * .06; }
     // lona: forte de longe, quase transparente quando a pessoa chega perto (para ver a pista)
     matLona.opacity = zoom == null ? .45 : Math.max(.18, Math.min(.5, .5 - (zoom - 18.2) * .25)); // sempre meio transparente; ainda mais de perto // forte de longe; some aos poucos quando a pessoa entra na pista
     const perto = zoom == null ? 0 : Math.max(0, Math.min(1, (zoom - 18.6) / 1.4)); azul.opacity = .55 - perto * .4; matCabo.opacity = .35 - perto * .27; // somem aos poucos perto do palco

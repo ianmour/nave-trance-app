@@ -38,9 +38,14 @@ window.UP = {
     { id: 'palco', nome: 'Palco Samsara', estilo: 'Psytrance', cor: '#F08A2B', foto: 'samsara/fotos/palco.jpg', x: 52.5, y: 52.2, // marcador atrás do palco (para não tampar a fachada)
       sobre: 'O palco único da festa, de costas para o mar, com a pista embaixo da lona colorida. Line-up e horários entram aqui assim que a organização divulgar.' }
   ],
-  // Pontos da festa (banheiros, bares, lojinhas, posto médico, caixa da pulseira...). Entram aqui quando a organização divulgar a planta.
+  // Pontos da festa: posições tiradas do vídeo de drone da edição passada (@samsaraleave). Ajustar quando a organização divulgar a planta.
   // Formato: { nome: 'Banheiros', tipo: 'banheiro', x: 45, y: 52 }
-  marcos: [],
+  marcos: [
+    { nome: 'Bar', tipo: 'bar', x: 40.53, y: 49.75 },
+    { nome: 'Banheiros', tipo: 'banheiros', x: 40.19, y: 45.75 },
+    { nome: 'Estacionamento', tipo: 'estacionamento', x: 57.19, y: 47.5 },
+    { nome: 'Entrada', tipo: 'entrada', x: 42.98, y: 43.79 }
+  ],
   guia: [
     { titulo: 'Entrada e ingresso', icone: 'ingresso', aviso: 'Salve o ingresso no celular antes de ir', itens: [
       'Deixe o ingresso salvo no celular (print ou PDF) antes de sair de casa: o sinal pode falhar na entrada.',

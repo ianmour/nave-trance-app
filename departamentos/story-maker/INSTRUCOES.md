@@ -34,3 +34,4 @@ Tirar dos ombros da pessoa o trabalho de postar stories: **criar e (quando confi
 - **Entrega:** NÃO mandar .zip (ela não gosta, vai tudo para o app Arquivos). Mandar cada story como foto separada, na ordem de postar.
 - **Fotos repetidas (pedido dela):** ela tira 2 cliques da mesma cena por precaução. Escolher só a melhor de cada cena; usar as duas só se forem posições/momentos diferentes. Foto ruim pode ficar de fora — não precisa usar todas.
 - 17/12/2026 — Salto Alagoas (formatura, SEBRAE): 13 stories em `final/stories-salto-formatura/` (roteiro `_tecnico/stories/salto-formatura.json`). Verticais (troféu, baralho) foram sozinhas; as P&B foram juntas num story só.
+- 17/12/2026 — Confraternização de Natal (SEBRAE): 10 stories em `final/stories-natal-sebrae/` (roteiro `_tecnico/stories/natal-sebrae.json`), 17 de 30 fotos (1 por cena). Foto vertical só sozinha quando o grupo cabe no corte em pé; se a turma ocupa a largura toda, usar a versão horizontal em dupla.

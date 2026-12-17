@@ -14,5 +14,13 @@ Tirar dos ombros da pessoa o trabalho de postar stories: **criar e (quando confi
 - Não usar login/senha da pessoa nem robô se passando por pessoa no Instagram (risco de bloqueio da conta e contra as regras).
 - A mídia precisa estar num link público para a API buscar: dá para usar o próprio site do app (ianmour.netlify.app), com pedido de autorização antes.
 
-## Combinados (preencher)
-- 
+## Combinados (17/12/2026)
+- **Primeiro trabalho:** stories de um cliente dela (o dono do perfil; evento do SEBRAE "Projeto Plantas & Flores Ornamentais Temperadas"). Ela fotografa e edita as fotos; o gargalo é **montar e postar**.
+- **O que o Story Maker entrega agora:** cada story já pronto em **1080×1920 (9:16)**, só faltando ela pôr a música no Instagram e postar. Postagem automática (API da Meta) fica para depois.
+- **Só foto, sem texto nenhum.** Nada de legenda, título ou figurinha na arte (música e marcações ela põe no app).
+- **Foto vertical** → story sozinha, tela cheia.
+- **Fotos horizontais** (a maioria) → diagramar juntas: 2 empilhadas (metade/metade) ou 3 empilhadas (terços), coladas uma na outra, sem borda nem margem, preenchendo a tela toda. Variar a montagem ao longo da sequência ("coisinhas diferentes").
+- Montagens que ela usa: **close da pessoa em cima + placa/logo do evento embaixo**; **close de quem fala + plano geral do público**; **2 ou 3 ângulos da mesma palestra**; **logo do evento no meio entre duas fotos, com sombra atrás** (para disfarçar a emenda).
+- Vídeo dela pode levar a **logo do evento** por cima (logo branca com sombra na parte de baixo).
+- Ela manda **todas** as fotos do evento, inclusive as já postadas: comparar com `referencias/evento-plantas-e-flores/ja-postado-*.png` e **montar só as que ainda não foram usadas**.
+- Referência visual dos stories já feitos: `referencias/evento-plantas-e-flores/`.

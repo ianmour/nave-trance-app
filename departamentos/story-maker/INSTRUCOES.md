@@ -30,3 +30,4 @@ Tirar dos ombros da pessoa o trabalho de postar stories: **criar e (quando confi
 
 ## Histórico
 - 17/12/2026 — Plantas & Flores: 8 stories em `final/stories-plantas-e-flores/` (roteiro `_tecnico/stories/plantas-e-flores.json`). Ficaram de fora por repetição: IMG_3716 (canecas, igual à 3715), IMG_3768 (igual à 3767) e as já postadas.
+- **Marca de IA (pergunta dela, 17/12):** os stories não levam marca de "feito com IA". O script só recorta e cola as fotos dela; o JPG sai sem nenhum dado escondido (sem C2PA, XMP ou EXIF; conferido). Ela posta direto, sem passar pelo Canva/Lightroom. Nunca usar gerador de imagem nos stories.

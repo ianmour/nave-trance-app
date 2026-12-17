@@ -403,9 +403,13 @@
     // contorno do mundo: só manda de novo se ele chegou depois do mapa montado (antes era processado 2 vezes)
     if (mundo.globo && !mundo.globoNoEstilo) { mundo.globoNoEstilo = true; ['terra', 'lagos', 'paises', 'estados'].forEach(function (k) { var s = m.getSource('g' + k.charAt(0).toUpperCase() + k.slice(1)); if (s) s.setData(mundo.globo[k]); }); }
     // árvores e modelos 3D: só depois que o mapa já apareceu na tela (não disputam com o primeiro desenho)
-    var noite3d = mundo.noite, por3d = function () { if (mundo.map === m && mundo.noite === noite3d && m.isStyleLoaded()) Mapa3D.modelos(m, { noite: noite3d, U: U, LL: LL }); };
-    var feito3d = false, uma3d = function () { if (feito3d) return; feito3d = true; por3d(); };
-    if (m.loaded()) setTimeout(uma3d, 400); else m.once('load', function () { setTimeout(uma3d, 250); }); setTimeout(uma3d, 2500);
+    // árvores, palco e modelos 3D: logo depois que o mapa aparece. Tenta de novo até o estilo estar pronto
+    // (na troca dia/noite o mapa não avisa 'load' de novo e ainda está baixando pedaços: antes o 3D sumia)
+    var noite3d = mundo.noite, feito3d = false, tentativas = 0;
+    var por3d = function () { if (feito3d || mundo.map !== m || mundo.noite !== noite3d) return;
+      if (!m.getLayer('feixe')) { if (++tentativas < 40) setTimeout(por3d, 250); return; }
+      feito3d = true; Mapa3D.modelos(m, { noite: noite3d, U: U, LL: LL }); };
+    setTimeout(por3d, m.loaded() ? 400 : 300);
     marcadoresMundo();
   }
   // O mapa nunca sai da página: ao sair da aba ele fica "estacionado" fora da vista, do mesmo tamanho e com as animações paradas.
@@ -440,7 +444,7 @@
       mundo.map.on('rotate', ajustarCone); mundo.map.on('rotate', marcarGiro); mundo.map.on('zoom', zoomMundo); mundo.map.on('dragstart', function () { if (D.seguir) { D.seguir = false; gravar(); var b = $('[data-acao="seguir"]'); if (b) { b.classList.remove('on'); b.lastChild.textContent = 'Seguir'; } } });
       mundo.map.on('load', function () { var a = mundo.el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
       vis.recentrar = false;
-    } else { vaga.appendChild(mundo.el); var cv = mundo.map.getCanvas(); if (Math.abs(cv.clientWidth - vaga.clientWidth) > 1 || Math.abs(cv.clientHeight - vaga.clientHeight) > 1) mundo.map.resize(); Mapa3D.animar(mundo.map, true); if (mundo.noite !== noite) { mundo.noite = noite; mundo.map.setStyle(estiloMundo(noite)); } }
+    } else { vaga.appendChild(mundo.el); var cv = mundo.map.getCanvas(); if (Math.abs(cv.clientWidth - vaga.clientWidth) > 1 || Math.abs(cv.clientHeight - vaga.clientHeight) > 1) mundo.map.resize(); Mapa3D.animar(mundo.map, true); if (mundo.noite !== noite) { mundo.noite = noite; mundo.map.setStyle(estiloMundo(noite), { diff: false }); /* recarrega inteiro: assim o 3D de noite é montado de novo */ } }
     $('#visor').classList.toggle('noite', noite);
     marcadoresMundo(); marcarGiro();
     var longeDaFesta = gps && U.mapa && U.mapa.geo && distGeo(gps, U.mapa.geo.centro) >= 3000;

@@ -130,6 +130,23 @@ const ESTILOS = [
         <div class="bl" style="top:1290px"><div class="p">tirar de</div><div class="g" style="font-size:128px"><span class="risco">quem produz</span></div><div class="s">será mesmo?</div></div>`)],
     ],
   },
+  {
+    id: "6-minimalista", nome: "6 · Minimalista (3ª referência)",
+    desc: "Cor mais fria e sóbria. Letra fina e pequena, quase sussurrada, que surge do desfoque. Números enormes e finos na parede, e cortes secos para tela branca ou preta com uma palavra só.",
+    css: `.foto{filter:contrast(1.06) saturate(.62) sepia(.1) brightness(.9);transform:scale(1.06) translateY(-5%);transform-origin:50% 0}
+      .vig{position:absolute;inset:0;background:radial-gradient(ellipse 90% 75% at 50% 35%,transparent 50%,rgba(0,0,0,.35) 100%)}
+      .t{position:absolute;left:0;right:0;text-align:center;color:#fff;font-family:'Inter Tight';font-weight:300;letter-spacing:-.045em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+      .t b{font-weight:400}
+      .t .sub{display:block;font-size:42px;letter-spacing:-.02em;opacity:.85;margin-top:6px}
+      .t .fade{opacity:.5;filter:blur(2px)}
+      .num{position:absolute;color:#fff;font-family:'Inter Tight';font-weight:200;letter-spacing:-.06em;line-height:.9}
+      .chapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight';font-weight:300;font-size:64px;letter-spacing:-.04em}`,
+    telas: [
+      ["Ele falando", tela(img(2), `<div class="vig"></div><div class="t" style="top:1240px;font-size:84px">ajuste fiscal<span class="sub">quase sempre <span class="fade">significa</span></span></div>`)],
+      ["Dado / número", tela(img(17), `<div class="vig"></div><div class="num" style="left:0;right:0;text-align:center;top:110px;font-size:250px;opacity:.5">3,5%</div><div class="t" style="top:1200px;font-size:72px">passou para</div><div class="num" style="left:0;right:0;text-align:center;top:1290px;font-size:330px">7%</div>`)],
+      ["Corte seco (tela branca)", `<div class="tela" style="background:#F4F3F0"><div class="chapa" style="color:#1a1a1a">de quem produz.</div></div>`],
+    ],
+  },
 ];
 
 const browser = await chromium.launch();

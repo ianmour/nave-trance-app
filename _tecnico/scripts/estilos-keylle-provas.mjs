@@ -111,23 +111,23 @@ const ESTILOS = [
   },
   {
     id: "5-referencias", nome: "5 · No jeito das referências que você mandou",
-    desc: "Cor de cinema quente com cantos escuros. Texto no peito, misturando palavra pequena, palavra GIGANTE e itálico azul. Risco azul por cima da palavra, manchete de notícia e palavras soltas em volta da cabeça.",
-    css: `.foto{filter:contrast(1.1) saturate(.85) sepia(.18) brightness(.93)}
-      .vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 33%,transparent 30%,rgba(12,7,3,.8) 100%),linear-gradient(180deg,transparent 42%,rgba(12,7,3,.62) 62%,rgba(12,7,3,.78))}
-      .bl{position:absolute;left:0;right:0;text-align:center;color:#fff;font-family:Poppins;text-shadow:0 4px 30px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.35)}
+    desc: "Cor de cinema quente, gradiente leve só no pé. Ele um pouco mais perto e mais alto; texto no peito, longe do rosto, misturando palavra pequena, palavra GIGANTE e itálico azul. Risco azul por cima da palavra, manchete de notícia e palavras soltas em volta da cabeça.",
+    css: `.foto{filter:contrast(1.1) saturate(.88) sepia(.16) brightness(.97);transform:scale(1.12) translateY(-9%);transform-origin:50% 0}
+      .vig{position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 35%,transparent 45%,rgba(12,7,3,.45) 100%),linear-gradient(180deg,transparent 62%,rgba(12,7,3,.38) 85%,rgba(12,7,3,.5))}
+      .bl{position:absolute;left:0;right:0;text-align:center;color:#fff;font-family:Poppins;text-shadow:0 4px 30px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.45)}
       .p{font:500 56px Poppins;opacity:.92}.g{font:800 190px/0.95 Poppins;letter-spacing:-.04em;text-transform:uppercase}
       .s{font:400 104px/1 'Instrument Serif';font-style:italic;color:#7FA8FF}
       .risco{position:relative;display:inline-block}.risco:after{content:"";position:absolute;left:-14px;right:-14px;top:52%;height:14px;background:${AZ};border-radius:2px;transform:rotate(-2deg);box-shadow:0 0 18px rgba(61,123,255,.6)}
-      .card{position:absolute;left:110px;right:110px;top:860px;background:#fff;color:#111;border-radius:26px;padding:30px 36px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);font:600 40px/1.25 Inter;text-align:center}
+      .card{position:absolute;left:110px;right:110px;top:1290px;background:#fff;color:#111;border-radius:26px;padding:30px 36px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);font:600 40px/1.25 Inter;text-align:center}
       .card .k{display:inline-block;font:700 18px Inter;letter-spacing:.12em;text-transform:uppercase;background:#E8F0FF;color:${AZ};padding:6px 12px;border-radius:6px;margin-bottom:14px}
       .card .f{font:400 20px Inter;color:#888;margin-top:12px}
-      .leg{position:absolute;left:0;right:0;top:1250px;text-align:center;font:600 50px Poppins;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+      .leg{position:absolute;left:0;right:0;top:1560px;text-align:center;font:600 50px Poppins;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.7),0 1px 4px rgba(0,0,0,.5)}
       .fl{position:absolute;color:#fff;font:600 70px Poppins;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 30px rgba(255,255,255,.35)}`,
     telas: [
-      ["Ele falando", tela(img(2), `<div class="vig"></div><div class="bl" style="top:1020px"><div class="p">fazer um</div><div class="g">ajuste</div><div class="s">fiscal</div></div>`)],
+      ["Ele falando", tela(img(2), `<div class="vig"></div><div class="bl" style="top:1300px"><div class="p">fazer um</div><div class="g">ajuste</div><div class="s">fiscal</div></div>`)],
       ["Dado / notícia", tela(img(17), `<div class="vig"></div><div class="card"><div class="k">Economia</div><div>Congresso aprova: retenção do Sistema S passa de 3,5% para 7%</div><div class="f">jornal · reprodução</div></div><div class="leg">dobrou,</div>`)],
-      ["Frase forte", tela(img(73), `<div class="vig"></div><div class="fl" style="left:90px;top:330px;filter:blur(1px)">Estado</div><div class="fl" style="right:80px;top:470px;font-size:54px;opacity:.75;filter:blur(3px)">Impostos</div><div class="fl" style="left:120px;top:640px;font-size:46px;opacity:.6;filter:blur(5px)">Prioridades</div>
-        <div class="bl" style="top:1060px"><div class="p">tirar de</div><div class="g" style="font-size:128px"><span class="risco">quem produz</span></div><div class="s">será mesmo?</div></div>`)],
+      ["Frase forte", tela(img(73), `<div class="vig"></div><div class="fl" style="left:60px;top:560px;font-size:62px">Estado</div><div class="fl" style="right:60px;top:260px;font-size:48px;opacity:.75;filter:blur(2.5px)">Impostos</div><div class="fl" style="left:0;right:0;text-align:center;top:110px;font-size:42px;opacity:.55;filter:blur(4px)">Prioridades</div>
+        <div class="bl" style="top:1290px"><div class="p">tirar de</div><div class="g" style="font-size:128px"><span class="risco">quem produz</span></div><div class="s">será mesmo?</div></div>`)],
     ],
   },
 ];

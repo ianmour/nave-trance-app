@@ -37,7 +37,10 @@ cortes.slice(0, -1).forEach(([t, k], i) => {
 // ---------- peças ----------
 const entra = (sel, t, extra = "") => A(`tl.fromTo("${sel}", { opacity: 0, y: 60, scale: 0.92, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power3.out"${extra} }, ${f(t)});`);
 const sai = (sel, t) => A(`tl.to("${sel}", { opacity: 0, y: -30, filter: "blur(10px)", duration: 0.28, ease: "power2.in" }, ${f(t - 0.28)});`);
+const cartoes = []; // enquanto um cartão aparece, a legenda desce para baixo dele
+const CARTOES = new Set(["man", "num", "pc3", "tro", "nome", "ck"]);
 function frente(id, a, b, inner, z = 22) {
+  if (CARTOES.has(id)) cartoes.push([a, b]);
   html += `      <div id="${id}" class="clip camada" style="z-index:${z}" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="${trilha++}">${inner}</div>\n`;
 }
 // rótulo de seção no topo
@@ -197,7 +200,9 @@ grupos.forEach((gr, i) => {
   const blo = semLegenda.find(([x]) => x > a); if (blo) b = Math.min(b, blo[0] - 0.02);
   if (b - a < 0.12) return;
   const ws = gr.map((p) => `<span class="${CH.has(nrm(p.t)) ? "ch" : "nm"}">${p.t.replace(/[.,!?;:]+$/, "").toLowerCase()}</span>`).join(" ");
-  html += `      <div id="g${i}" class="clip leg" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="5"><div class="cx">${ws}</div></div>\n`;
+  const baixo = cartoes.some(([x, y]) => a >= x - 0.05 && a < y);
+  if (!baixo) { const c = cartoes.find(([x]) => x > a && x < b); if (c) b = c[0] - 0.02; }
+  html += `      <div id="g${i}" class="clip leg${baixo ? " baixo" : ""}" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="5"><div class="cx">${ws}</div></div>\n`;
   A(`tl.fromTo("#g${i} .cx", { opacity: 0, y: 16, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.16, ease: "power2.out" }, ${f(a)});`);
 });
 
@@ -218,7 +223,8 @@ fs.writeFileSync(path.join(P, "index.html"), `<!doctype html>
       .camada { position: absolute; inset: 0; }
       .grad { background: ${GRAD}; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 22px rgba(8,14,30,0.45)); }
       .gradesc { background: linear-gradient(100deg, ${ESC} 0%, ${AZ} 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .leg { position: absolute; left: 60px; right: 60px; top: 1530px; z-index: 20; text-align: center; }
+      .leg { position: absolute; left: 60px; right: 60px; top: 1240px; z-index: 20; text-align: center; }
+      .leg.baixo { top: 1530px; }
       .cx { display: inline-block; font-weight: 400; font-size: 76px; line-height: 1.1; letter-spacing: -0.035em; color: #fff; text-shadow: 0 3px 20px rgba(0,0,0,0.6), 0 1px 4px rgba(0,0,0,0.4); }
       .nm, .ch { display: inline-block; margin: 0 0.08em; }
       .ch { position: relative; font-weight: 600; background: linear-gradient(100deg, #FFFFFF 0%, #BFD6FF 45%, #7FA9FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(0,0,0,0.5)); }

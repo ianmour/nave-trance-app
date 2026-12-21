@@ -24,3 +24,8 @@ departamentos/design/entregas/
 
 # fotos da UP tiradas do app (não publicar)
 departamentos/app-qg/fotos-up-tiradas-do-app/
+
+# temporários de renderização do HyperFrames
+.render.hf-transaction-*/
+work-*-*/
+render.log

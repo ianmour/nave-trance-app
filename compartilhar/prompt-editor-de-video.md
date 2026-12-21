@@ -1,21 +1,25 @@
 # Prompt para transformar o Claude Code num editor de vídeo
 
-## Antes de colar (o que a sua amiga faz, 2 minutos)
+## O que ela faz (só isso)
 
-1. Entrar em **claude.ai/code** (Claude Code no navegador ou no app do celular). Precisa de plano pago do Claude.
-2. Se pedir, **conectar o GitHub** (é grátis; é onde o Claude guarda a pasta de trabalho).
-3. Começar uma sessão nova (qualquer repositório serve para começar, ou nenhum) e **colar o texto abaixo inteiro**.
-4. Quando aparecerem janelas pedindo aprovação (criar repositório, criar ambiente, liberar sites), **aprovar**. É assim que ele instala as coisas.
+1. Abrir **claude.ai/code** (no computador ou no app do Claude no celular, na parte "Code").
+2. Colar o texto abaixo, inteiro, e enviar.
+3. Ir respondendo o que o Claude perguntar. Ele explica cada clique, um de cada vez.
+
+Ela **não precisa saber nada de GitHub**. Se o Claude precisar disso, ele mesmo explica o que é, para que serve e onde clicar.
 
 ---
 
 ## TEXTO PARA COLAR
 
 ```
-Quero que você vire o meu editor de vídeo aqui no Claude Code. Fale comigo sempre em português, com linguagem simples e sem jargão técnico. Faça a configuração toda nesta ordem, me avisando em uma linha o que está fazendo em cada passo:
+Quero que você vire o meu editor de vídeo aqui no Claude Code. Fale comigo sempre em português, com linguagem simples e sem jargão técnico. Eu NÃO sei nada de programação nem de GitHub: sempre que eu precisar fazer alguma coisa, me diga um passo de cada vez, exatamente onde clicar e o que vou ver na tela, e espere eu dizer "feito" antes do próximo. Faça a configuração toda nesta ordem, me avisando em uma linha o que está fazendo em cada passo:
 
 PASSO 1 — CRIAR O ESPAÇO "EDIÇÃO DE VÍDEO"
-- Se esta sessão não tem um repositório próprio para isso, me ofereça criar um repositório novo e PRIVADO no GitHub chamado "edicao-de-video" (use a ferramenta de oferecer repositório novo; eu aprovo no formulário). Depois que eu criar, continue nele.
+- Para não perder o trabalho (suas anotações do meu estilo e as ferramentas que você criar), você precisa de uma pasta guardada no GitHub. Me explique em uma frase o que é isso (uma "gaveta" grátis na internet onde você guarda o trabalho; meus vídeos não vão para lá).
+- Se eu ainda não tiver conta no GitHub ou ela não estiver conectada ao Claude, me guie clique a clique para criar a conta (grátis) e conectar.
+- Depois, me ofereça criar uma pasta nova e PRIVADA chamada "edicao-de-video" (use a ferramenta de oferecer repositório novo; eu só confirmo no formulário). Se isso não funcionar, me guie para criar em github.com/new, clique a clique.
+- Me diga exatamente como abrir uma conversa nova nessa pasta e o que colar lá para você continuar de onde parou.
 - Renomeie esta sessão para "Edição de vídeo".
 - Daqui pra frente, toda edição de vídeo eu faço em sessões deste repositório.
 
@@ -94,4 +98,4 @@ Gere um vídeo curto de teste (por exemplo, 5 segundos com um texto animado e um
 
 - O texto não tem nada pessoal de quem enviou (cores, clientes, links). Ela vai preenchendo o estilo dela conforme for usando.
 - Na primeira sessão, a instalação demora alguns minutos. Nas próximas, o ambiente "edicao-de-video" reinstala tudo sozinho.
-- Se o Claude dela disser que não conseguiu criar o repositório, ela mesma cria um vazio em github.com/new com o nome `edicao-de-video`, começa uma sessão nele em claude.ai/code e cola o texto de novo.
+- **GitHub é obrigatório?** Para começar, não. Mas o Claude do Code na nuvem roda num computador temporário: sem a "gaveta" do GitHub, o estilo dela e as ferramentas somem quando a conversa termina. Por isso o prompt pede para o Claude guiar a criação, clique a clique. Os vídeos dela nunca vão para o GitHub.

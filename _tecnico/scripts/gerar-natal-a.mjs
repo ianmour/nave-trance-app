@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// Sonho de Natal — estilo A ("conto de Natal"): letra dourada cursiva (Great Vibes) + Montserrat espaçada,
+// legenda em Playfair itálico com destaque dourado, carta de papel com selo, raio de luz na troca
+// "sem presentes → com presentes", neve leve, vinheta quente, tela final vermelha "Feliz Natal".
+// Uso: node gerar-natal-a.mjs <pasta do projeto> <roteiro.json>
+// roteiro.json: { base, local, uf, tempos: {nome: inicio}, dur, textos: [...], sons: [...] }
+import fs from "node:fs";
+import path from "node:path";
+
+const [P, RJ] = process.argv.slice(2);
+const R = JSON.parse(fs.readFileSync(RJ, "utf8"));
+const W = R.largura || 1920, H = R.altura || 1080;
+const FIM = R.dur + 4;
+const f = (n) => (+n).toFixed(3);
+const els = [], js = [], sons = [];
+let k = 0;
+const el = (a, b, html, cls = "") => { const id = "e" + k++; els.push(`<div id="${id}" class="clip camada ${cls}" data-start="${f(a)}" data-duration="${f(b - a)}" data-track-index="${10 + (k % 40)}">${html}</div>`); return "#" + id; };
+const tw = (s) => js.push(s);
+const entra = (sel, t, y = 24) => tw(`tl.fromTo("${sel}", { opacity: 0, y: ${y}, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", immediateRender: false }, ${f(t)});`);
+const sai = (sel, t) => tw(`tl.to("${sel}", { opacity: 0, y: -10, duration: 0.45, ease: "power2.in" }, ${f(t)});`);
+const som = (n, t, v) => sons.push([n, t, v]);
+
+for (const x of R.textos) {
+  const { tipo, a, b } = x;
+  if (tipo === "titulo") {
+    const s = el(a, b, `<div class="fita"></div><div class="tit"><div class="s">${x.s}</div><i class="fio"></i><div class="m">${x.m}</div></div>`);
+    tw(`tl.fromTo("${s} .fita", { opacity: 0 }, { opacity: 1, duration: 0.6, immediateRender: false }, ${f(a)});`);
+    entra(`${s} .s`, a + 0.15, 30); tw(`tl.fromTo("${s} .fio", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", immediateRender: false }, ${f(a + 0.6)});`); entra(`${s} .m`, a + 0.8, 14);
+    sai(`${s} .tit`, b - 0.5); tw(`tl.to("${s} .fita", { opacity: 0, duration: 0.5 }, ${f(b - 0.5)});`);
+  } else if (tipo === "luz") {
+    const s = el(a, a + 1.0, `<div class="rasgo"></div>${[[47, 20, 46], [52, 46, 30], [46, 72, 58], [55, 84, 26]].map(([l, t, z], i) => `<span class="brilho b${i}" style="left:${l}%;top:${t}%;font-size:${z}px">✦</span>`).join("")}`);
+    tw(`tl.fromTo("${s} .rasgo", { xPercent: -900, opacity: 0 }, { xPercent: 900, opacity: 1, duration: 0.9, ease: "power2.inOut", immediateRender: false }, ${f(a)});`);
+    tw(`tl.fromTo("${s} .brilho", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, stagger: 0.07, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, ${f(a + 0.25)});`);
+  } else if (tipo === "tag") {
+    const s = el(a, b, `<div class="tag2x">${x.html}</div>`); entra(`${s} .tag2x`, a, 12); sai(`${s} .tag2x`, b - 0.45);
+  } else if (tipo === "local") {
+    const s = el(a, b, `<div class="local"><svg class="est" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#F4D58D"/></svg><div><b>${x.nome}</b><span>${x.m}</span></div></div>`);
+    tw(`tl.fromTo("${s} .est", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)", immediateRender: false }, ${f(a)});`);
+    entra(`${s} .local div`, a + 0.15, 12); sai(`${s} .local`, b - 0.45);
+  } else if (tipo === "velo") {
+    const s = el(a, b, `<div class="velo"></div>`);
+    tw(`tl.fromTo("${s} .velo", { backgroundPositionX: "0px" }, { backgroundPositionX: "-${Math.round((b - a) * 900)}px", duration: ${f(b - a)}, ease: "none", immediateRender: false }, ${f(a)});`);
+  } else if (tipo === "carta") {
+    const s = el(a, b, `<div class="carta"><div class="sel">★</div><small>${x.t}</small><p>${x.p}</p></div>`);
+    tw(`tl.fromTo("${s} .carta", { opacity: 0, y: 60, rotation: 9 }, { opacity: 1, y: 0, rotation: 3, duration: 0.8, ease: "back.out(1.4)", immediateRender: false }, ${f(a)});`);
+    tw(`tl.fromTo("${s} .sel", { scale: 0 }, { scale: 1, duration: 0.45, ease: "back.out(2.5)", immediateRender: false }, ${f(a + 0.55)});`);
+    tw(`tl.to("${s} .carta", { y: -8, duration: ${f((b - a - 1.4) / 2)}, yoyo: true, repeat: 1, ease: "sine.inOut" }, ${f(a + 0.8)});`);
+    tw(`tl.to("${s} .carta", { opacity: 0, y: 30, duration: 0.45, ease: "power2.in" }, ${f(b - 0.45)});`);
+  } else if (tipo === "leg") {
+    const s = el(a, b, `<div class="leg">${x.html}</div>`);
+    tw(`tl.fromTo("${s} .leg", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, ${f(a)});`);
+    tw(`tl.to("${s} .leg", { opacity: 0, duration: 0.2 }, ${f(b - 0.2)});`);
+  } else if (tipo === "momento") {
+    const s = el(a, b, `<div class="fita"></div><div class="momento"><div class="s">${x.s}</div><div class="m">${x.m}</div></div>`);
+    tw(`tl.fromTo("${s} .fita", { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: false }, ${f(a)});`);
+    entra(`${s} .s`, a + 0.1, 24); entra(`${s} .m`, a + 0.5, 10);
+    sai(`${s} .momento`, b - 0.45); tw(`tl.to("${s} .fita", { opacity: 0, duration: 0.45 }, ${f(b - 0.45)});`);
+  }
+}
+
+// tela final
+const CF = R.dur;
+els.push(`<div id="fim" class="clip camada" data-start="${f(CF)}" data-duration="${f(FIM - CF)}" data-track-index="60"><div class="fimbg"></div><div class="tit fimtit"><div class="s">${R.fim.s}</div><i class="fio"></i><div class="m">${R.fim.m}</div></div></div>`);
+tw(`tl.fromTo("#fim .fimbg", { opacity: 0 }, { opacity: 1, duration: 0.6, immediateRender: false }, ${f(CF)});`);
+entra("#fim .s", CF + 0.35, 30); tw(`tl.fromTo("#fim .fio", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", immediateRender: false }, ${f(CF + 0.8)});`); entra("#fim .m", CF + 1.0, 14);
+tw(`tl.fromTo("#fim .s", { scale: 1 }, { scale: 1.04, duration: ${f(FIM - CF - 1)}, ease: "sine.inOut", immediateRender: false }, ${f(CF + 1)});`);
+
+// neve leve: poucos flocos, caindo devagar (deterministico)
+let semente = 11; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const flocos = [];
+for (let i = 0; i < (R.flocos || 38); i++) { const z = rnd(); const d = 2 + z * z * 5; flocos.push({ x: rnd() * W, y: rnd() * H, d, o: 0.25 + rnd() * 0.4, v: 35 + z * 55, dx: (rnd() - 0.5) * 30 }); }
+const neve = flocos.map((p, i) => `<i id="n${i}" style="left:${p.x.toFixed(0)}px;top:0;width:${p.d.toFixed(1)}px;height:${p.d.toFixed(1)}px;opacity:${p.o.toFixed(2)}"></i>`).join("");
+flocos.forEach((p, i) => tw(`tl.fromTo("#n${i}", { y: ${p.y.toFixed(0)}, x: 0 }, { y: ${(p.y + p.v * FIM).toFixed(0)}, x: ${(p.dx * FIM / 10).toFixed(0)}, duration: ${f(FIM)}, ease: "none", immediateRender: false, modifiers: { y: (v) => ((parseFloat(v) % ${H + 40}) - 20) + "px", x: (v) => (Math.sin(parseFloat(v) / 40) * 18) + "px" } }, 0);`));
+
+// zoom lento na base, para dar vida
+const zooms = (R.zooms || []).map(([a, b, s0, s1]) => `tl.fromTo("#base", { scale: ${s0} }, { scale: ${s1}, duration: ${f(b - a)}, ease: "none", immediateRender: false }, ${f(a)});`).join("\n      ");
+
+for (const [n, t, v] of R.sons || []) som(n, t, v);
+const audios = sons.map(([n, t, v], i) => `<audio id="s${i}" class="clip" src="assets/sfx/${n}.mp3" data-start="${f(t)}" data-duration="${f(Math.min(3, FIM - t))}" data-track-index="${70 + i}" data-volume="${v}"></audio>`);
+
+const html = `<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=${W}, height=${H}" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Great+Vibes&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
+      #main { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      #base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
+      .camada { position: absolute; inset: 0; }
+      #quente { position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, rgba(255,170,80,.10), rgba(120,20,10,.12)); mix-blend-mode: soft-light; }
+      #vin { position: absolute; inset: 0; z-index: 4; background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(30,6,4,.5) 100%); }
+      #neve { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+      #neve i { position: absolute; border-radius: 50%; background: #fff; }
+      .fita { position: absolute; left: 0; right: 0; bottom: 0; height: 380px; background: linear-gradient(0deg, rgba(30,4,3,.82), rgba(30,4,3,.35) 55%, transparent); }
+      .tit { position: absolute; left: 0; right: 0; bottom: 80px; text-align: center; color: #FFF6E6; }
+      .tit .s { font-family: "Great Vibes"; font-size: 170px; line-height: .95; color: #F4D58D; text-shadow: 0 4px 24px rgba(0,0,0,.75), 0 0 40px rgba(244,213,141,.3); }
+      .tit .m, .momento .m { font-family: "Montserrat"; font-weight: 700; font-size: 32px; letter-spacing: .45em; margin-top: 20px; color: #FFF6E6; text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+      .fio { display: block; width: 300px; height: 2px; margin: 22px auto 0; background: linear-gradient(90deg, transparent, #F4D58D, transparent); }
+      .rasgo { position: absolute; top: -10%; bottom: -10%; left: 47%; width: 80px; transform: rotate(8deg); background: linear-gradient(90deg, transparent, rgba(255,236,180,.95), #fff, rgba(255,236,180,.95), transparent); filter: blur(6px); }
+      .brilho { position: absolute; color: #FFE9A8; text-shadow: 0 0 18px #FFD36B; }
+      .velo { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 160px, rgba(255,240,210,.10) 160px 162px); mix-blend-mode: screen; }
+      .tag2x { position: absolute; right: 90px; top: 80px; font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-size: 52px; color: #FFF6E6; text-shadow: 0 3px 18px rgba(0,0,0,.8); }
+      .tag2x b { font-style: italic; font-weight: 700; color: #F4D58D; }
+      .local { position: absolute; left: 90px; bottom: 90px; display: flex; align-items: center; gap: 22px; color: #FFF6E6; }
+      .local .est { width: 60px; height: 60px; filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+      .local b { display: block; font-family: "Playfair Display"; font-weight: 700; font-size: 60px; line-height: 1; text-shadow: 0 3px 16px rgba(0,0,0,.8); }
+      .local span { display: block; font-family: "Montserrat"; font-weight: 700; font-size: 24px; letter-spacing: .35em; color: #F4D58D; margin-top: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+      .leg { position: absolute; left: 160px; right: 160px; bottom: 110px; text-align: center; font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-size: 58px; line-height: 1.2; color: #FFF6E6; text-shadow: 0 3px 22px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.6); }
+      .leg em { font-style: italic; color: #F4D58D; font-weight: 700; }
+      .carta { position: absolute; right: 110px; top: 110px; width: 480px; padding: 34px 38px; background: #FBF3E2; color: #5B1A12; border-radius: 6px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,.45); font-family: "Playfair Display"; }
+      .carta .sel { position: absolute; right: -26px; top: -26px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #D9343A, #8E1116); box-shadow: 0 8px 18px rgba(0,0,0,.4); display: grid; place-items: center; color: #F4D58D; font-size: 44px; }
+      .carta small { font-family: "Montserrat"; font-weight: 600; font-size: 18px; letter-spacing: .3em; color: #A4342A; }
+      .carta p { font-style: italic; font-size: 36px; line-height: 1.25; margin-top: 14px; }
+      .momento { position: absolute; left: 0; right: 0; bottom: 80px; text-align: center; }
+      .momento .s { font-family: "Great Vibes"; font-size: 140px; line-height: 1; color: #F4D58D; text-shadow: 0 4px 24px rgba(0,0,0,.75); }
+      .fimbg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #7E1218 0%, #4A0A0D 60%, #2A0507 100%); }
+      .fimtit { bottom: auto; top: 50%; transform: translateY(-55%); }
+      .fimtit .s { font-size: 220px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="${f(FIM)}" data-width="${W}" data-height="${H}">
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="${f(R.dur)}" data-track-index="0" data-has-audio="true"></video>
+      <div id="quente"></div><div id="vin"></div>
+      ${els.join("\n      ")}
+      <div id="neve">${neve}</div>
+      ${audios.join("\n      ")}
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      ${zooms}
+      ${js.join("\n      ")}
+      tl.set({}, {}, ${f(FIM)});
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+`;
+fs.writeFileSync(path.join(P, "index.html"), html);
+console.log("ok", P, "duração", FIM.toFixed(2), "textos", R.textos.length, "sons", sons.length);

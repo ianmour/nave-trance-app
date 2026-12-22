@@ -21,6 +21,6 @@ Vídeos dele falando para a câmera (sala com parede de madeira clara, camiseta 
 - **Risco azul (#3D7BFF) por cima da palavra** quando ele contrapõe algo (3,5% → 7%; "QUEM PRODUZ" → arrecadação).
 - **Cartão branco arredondado** de manchete (rótulo azul "ECONOMIA") quando cita um fato; cartão branco com lista ✓ azul para passos.
 - **Palavras soltas** na parede acima da cabeça (as antigas ficam desfocadas).
-- **Tarja** do nome em caixa azul-marinho translúcida (camiseta branca não segura texto claro).
+- **NÃO colocar o nome dele** (nem tarja "keylle lima / economista"): pedido do próprio cliente ("Não precisa meu nome").
 - **Final:** a imagem escurece e a última frase fica sozinha no preto ~1,5 s.
 - Script: `_tecnico/scripts/gerar-keylle-estilo5.mjs` (projeto `_tecnico/hyperframes/keylle-sistema-s-v2/`).

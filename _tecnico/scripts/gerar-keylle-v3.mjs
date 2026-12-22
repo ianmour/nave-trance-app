@@ -177,14 +177,7 @@ noticia(2, em("Estamos", 35) - 0.3, em("Não", 40) - 0.08, {
   },
 });
 
-// ===== nome: etiqueta de vidro =====
-{
-  const a = em("como", 42) - 0.05, b = 44.68;
-  frente("nome", a, b, `<div class="vidro nome"><i class="pt"></i><div><b>keylle lima</b><span class="mini">economista</span></div></div>`);
-  entra("#nome .vidro", a);
-  sai("#nome .vidro", b);
-  som("pop.mp3", a, 0.12);
-}
+// (sem etiqueta de nome: pedido do cliente — "Não precisa meu nome")
 
 // ===== 06 · as prioridades =====
 grande("quais são as nossas", "prioridades?", em("quais"), em("prioridades", 49), 50.75, 175);

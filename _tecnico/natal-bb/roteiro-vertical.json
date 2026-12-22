@@ -1,0 +1,251 @@
+{
+ "dur": 77.5667,
+ "textos": [
+  {
+   "tipo": "titulo",
+   "a": 2.3,
+   "b": 7.1,
+   "s": "Sonho de Natal",
+   "m": "QUANDO A GENTE REALIZA"
+  },
+  {
+   "tipo": "velo",
+   "a": 12.7,
+   "b": 19.9
+  },
+  {
+   "tipo": "tag",
+   "a": 13.0,
+   "b": 19.799999999999997,
+   "html": "<b>a caminho</b> das operações"
+  },
+  {
+   "tipo": "local",
+   "a": 20.2,
+   "b": 25.799999999999997,
+   "nome": "Benedito Bentes",
+   "m": "MACEIÓ · AL"
+  },
+  {
+   "tipo": "carta",
+   "a": 32.8,
+   "b": 42.766667,
+   "t": "CARTA AO PAPAI NOEL",
+   "p": "“a vida nos traz sonhos possíveis”"
+  },
+  {
+   "tipo": "leg",
+   "a": 32.349999999999994,
+   "b": 37.4,
+   "html": "“…mas a vida nos traz <em>sonhos possíveis</em>”"
+  },
+  {
+   "tipo": "leg",
+   "a": 37.449999999999996,
+   "b": 42.966666999999994,
+   "html": "o sonho de Natal de um <em>filho de 11 anos</em> me fez acreditar nisso"
+  },
+  {
+   "tipo": "momento",
+   "a": 43.5667,
+   "b": 48.466699999999996,
+   "s": "sonho realizado",
+   "m": "BENEDITO BENTES"
+  },
+  {
+   "tipo": "momento",
+   "a": 56.366699999999994,
+   "b": 60.966699999999996,
+   "s": "cada carta, um sonho",
+   "m": "SONHO DE NATAL 2026"
+  },
+  {
+   "tipo": "leg",
+   "a": 67.8167,
+   "b": 69.7667,
+   "html": "o prêmio que eu acabei de ganhar"
+  },
+  {
+   "tipo": "leg",
+   "a": 69.7667,
+   "b": 72.3867,
+   "html": "foi a minha filha… era o <em>sonho da vida dela</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 72.4167,
+   "b": 73.3867,
+   "html": "um <em>patins</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 73.4167,
+   "b": 77.3667,
+   "html": "na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"
+  }
+ ],
+ "sons": [
+  [
+   "chime",
+   2.3,
+   0.18
+  ],
+  [
+   "sparkle",
+   9.45,
+   0.25
+  ],
+  [
+   "whoosh-short",
+   12.649999999999999,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   19.849999999999998,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   22.849999999999998,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   25.849999999999998,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   29.25,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   32.25,
+   0.1
+  ],
+  [
+   "pop",
+   20.2,
+   0.12
+  ],
+  [
+   "pop",
+   32.8,
+   0.14
+  ],
+  [
+   "riser",
+   40.599999999999994,
+   0.1
+  ],
+  [
+   "whoosh-cinematic",
+   42.9167,
+   0.14
+  ],
+  [
+   "impact-bass-1",
+   43.0667,
+   0.1
+  ],
+  [
+   "sparkle",
+   43.5667,
+   0.14
+  ],
+  [
+   "sparkle",
+   56.366699999999994,
+   0.12
+  ],
+  [
+   "whoosh-short",
+   46.0167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   48.5167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   51.0167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   53.5167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   56.0167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   59.0167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   61.0167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   63.2167,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   66.2167,
+   0.07
+  ],
+  [
+   "whoosh",
+   67.6667,
+   0.1
+  ],
+  [
+   "whoosh-cinematic",
+   77.4667,
+   0.13
+  ],
+  [
+   "chime",
+   77.9667,
+   0.2
+  ]
+ ],
+ "zooms": [
+  [
+   0,
+   7.3,
+   1.0,
+   1.06
+  ],
+  [
+   32.3,
+   43.066666999999995,
+   1.0,
+   1.07
+  ],
+  [
+   67.7667,
+   77.5667,
+   1.0,
+   1.04
+  ]
+ ],
+ "fim": {
+  "s": "Feliz Natal",
+  "m": "SONHO DE NATAL 2026"
+ },
+ "largura": 1080,
+ "altura": 1920,
+ "flocos": 30
+}

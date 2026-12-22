@@ -120,6 +120,15 @@ const html = `<!doctype html>
       .fimbg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #7E1218 0%, #4A0A0D 60%, #2A0507 100%); }
       .fimtit { bottom: auto; top: 50%; transform: translateY(-55%); }
       .fimtit .s { font-size: 220px; }
+      ${H > W ? `/* vertical 9:16: textos acima da área da interface do Reels/TikTok */
+      .fita { height: 1000px; }
+      .tit { bottom: 430px; } .tit .s { font-size: 150px; } .tit .m, .momento .m { font-size: 28px; letter-spacing: .38em; }
+      .tag2x { left: 0; right: 0; top: 230px; text-align: center; font-size: 54px; }
+      .local { left: 0; right: 0; bottom: 440px; justify-content: center; }
+      .leg { left: 70px; right: 70px; bottom: 470px; font-size: 56px; }
+      .carta { right: 60px; top: 200px; width: 430px; }
+      .momento { bottom: 430px; } .momento .s { font-size: 130px; }
+      .fimtit .s { font-size: 190px; }` : ""}
     </style>
   </head>
   <body>

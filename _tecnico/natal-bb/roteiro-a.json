@@ -9,10 +9,6 @@
    "m": "QUANDO A GENTE REALIZA"
   },
   {
-   "tipo": "luz",
-   "a": 9.05
-  },
-  {
    "tipo": "velo",
    "a": 12.7,
    "b": 19.9
@@ -96,13 +92,8 @@
   ],
   [
    "sparkle",
-   9.05,
-   0.22
-  ],
-  [
-   "whoosh",
-   9.1,
-   0.12
+   9.45,
+   0.25
   ],
   [
    "whoosh-short",

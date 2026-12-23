@@ -36,3 +36,7 @@ _tecnico/natal-inst/agrupados.txt*
 _tecnico/natal-inst/grupo.txt
 _tecnico/natal-inst/*.cube
 _tecnico/natal-inst/*.log
+_tecnico/natal-narr/*.wav
+_tecnico/natal-narr/seg/
+_tecnico/natal-narr/*.mp4
+_tecnico/natal-narr/*.log

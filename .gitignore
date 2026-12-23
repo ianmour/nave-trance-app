@@ -31,3 +31,4 @@ work-*-*/
 render.log
 .*.hf-transaction-*/
 _tecnico/musicas/*.mp3
+_tecnico/hyperframes/demo-*/

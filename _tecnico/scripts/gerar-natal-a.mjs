@@ -37,6 +37,20 @@ for (const x of R.textos) {
     const s = el(a, b, `<div class="local"><svg class="est" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#F4D58D"/></svg><div><b>${x.nome}</b><span>${x.m}</span></div></div>`);
     tw(`tl.fromTo("${s} .est", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)", immediateRender: false }, ${f(a)});`);
     entra(`${s} .local div`, a + 0.15, 12); sai(`${s} .local`, b - 0.45);
+  } else if (tipo === "lugar") {
+    // nome do lugar: entra rápido com brilho de estrela, letras douradas subindo uma a uma, e sai subindo em brilho
+    const letras = [...x.nome].map((c) => `<span class="lt">${c === " " ? "&nbsp;" : c}</span>`).join("");
+    const s = el(a, b, `<div class="lugar"><div class="halo"></div><svg class="est2" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE9A8"/></svg><div class="nm">${letras}</div><i class="fio2"></i><div class="uf">${x.m}</div>${[[-330,-60],[300,-90],[-250,70],[340,50],[0,-150]].map(([l,t],i)=>`<span class="cint c${i}" style="margin-left:${l}px;margin-top:${t}px">✦</span>`).join("")}</div>`);
+    tw(`tl.fromTo("${s} .halo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, ${f(a)});`);
+    tw(`tl.fromTo("${s} .est2", { scale: 0, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: "back.out(2.2)", immediateRender: false }, ${f(a)});`);
+    tw(`tl.fromTo("${s} .lt", { opacity: 0, y: 40, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, stagger: 0.035, ease: "power3.out", immediateRender: false }, ${f(a + 0.12)});`);
+    tw(`tl.fromTo("${s} .fio2", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", immediateRender: false }, ${f(a + 0.45)});`);
+    tw(`tl.fromTo("${s} .uf", { opacity: 0, y: 14, scaleX: 1.25 }, { opacity: 1, y: 0, scaleX: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, ${f(a + 0.55)});`);
+    tw(`tl.fromTo("${s} .cint", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, stagger: 0.08, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, ${f(a + 0.3)});`);
+    tw(`tl.to("${s} .est2", { rotation: 90, duration: ${f(b - a - 0.6)}, ease: "none" }, ${f(a + 0.45)});`);
+    tw(`tl.to("${s} .lt", { opacity: 0, y: -30, filter: "blur(6px)", duration: 0.4, stagger: 0.025, ease: "power2.in" }, ${f(b - 0.75)});`);
+    tw(`tl.to("${s} .est2, ${s} .fio2, ${s} .uf", { opacity: 0, y: -20, duration: 0.4, ease: "power2.in" }, ${f(b - 0.55)});`);
+    tw(`tl.to("${s} .halo", { opacity: 0, duration: 0.5 }, ${f(b - 0.5)});`);
   } else if (tipo === "velo") {
     const s = el(a, b, `<div class="velo"></div>`);
     tw(`tl.fromTo("${s} .velo", { backgroundPositionX: "0px" }, { backgroundPositionX: "-${Math.round((b - a) * 900)}px", duration: ${f(b - a)}, ease: "none", immediateRender: false }, ${f(a)});`);
@@ -92,6 +106,7 @@ const html = `<!doctype html>
       #base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
       .camada { position: absolute; inset: 0; }
       #quente { position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, rgba(255,170,80,.10), rgba(120,20,10,.12)); mix-blend-mode: soft-light; }
+      ${R.corOriginal ? "#quente { display: none; }" : ""}
       #vin { position: absolute; inset: 0; z-index: 4; background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(30,6,4,.5) 100%); }
       #neve { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
       #neve i { position: absolute; border-radius: 50%; background: #fff; }
@@ -110,6 +125,14 @@ const html = `<!doctype html>
       .local b { display: block; font-family: "Playfair Display"; font-weight: 700; font-size: 60px; line-height: 1; text-shadow: 0 3px 16px rgba(0,0,0,.8); }
       .local span { display: block; font-family: "Montserrat"; font-weight: 700; font-size: 24px; letter-spacing: .35em; color: #F4D58D; margin-top: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
       .leg { position: absolute; left: 160px; right: 160px; bottom: 110px; text-align: center; font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-size: 58px; line-height: 1.2; color: #FFF6E6; text-shadow: 0 3px 22px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.6); }
+      .lugar { position: absolute; left: 0; right: 0; top: 66%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+      .lugar .halo { position: absolute; left: 50%; top: 50%; width: 1300px; height: 560px; margin: -280px 0 0 -650px; background: radial-gradient(ellipse at center, rgba(14,3,2,.82) 0%, rgba(14,3,2,.55) 42%, transparent 72%); }
+      .lugar .est2 { position: relative; width: 54px; height: 54px; margin-bottom: 6px; filter: drop-shadow(0 0 14px #FFD36B); }
+      .lugar .nm { position: relative; font-family: "Great Vibes"; font-size: 136px; line-height: 1.05; color: #F7DC97; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,.9), 0 4px 26px rgba(0,0,0,.9), 0 0 40px rgba(244,213,141,.3); }
+      .lugar .lt { display: inline-block; }
+      .lugar .fio2 { position: relative; display: block; width: 380px; height: 2px; margin: 14px 0 18px; background: linear-gradient(90deg, transparent, #F4D58D, transparent); }
+      .lugar .uf { position: relative; font-family: "Montserrat"; font-weight: 700; font-size: 30px; letter-spacing: .42em; color: #FFF6E6; text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+      .lugar .cint { position: absolute; left: 50%; top: 50%; color: #FFE9A8; font-size: 30px; text-shadow: 0 0 16px #FFD36B; }
       .leg em { font-style: italic; color: #F4D58D; font-weight: 700; }
       .carta { position: absolute; right: 110px; top: 110px; width: 480px; padding: 34px 38px; background: #FBF3E2; color: #5B1A12; border-radius: 6px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,.45); font-family: "Playfair Display"; }
       .carta .sel { position: absolute; right: -26px; top: -26px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #D9343A, #8E1116); box-shadow: 0 8px 18px rgba(0,0,0,.4); display: grid; place-items: center; color: #F4D58D; font-size: 44px; }

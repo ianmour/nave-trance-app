@@ -2,7 +2,7 @@
 # Vídeo institucional Sonho de Natal (vertical 1080x1920): mistura Salvador Lyra (vertical) e Benedito Bentes.
 # Modos: v = já vertical; c = horizontal recortado seguindo o assunto; f = horizontal inteiro num quadro, com fundo desfocado.
 set -e
-O=/home/user/nave-trance-app/originais/sonho-de-natal; cd "$(dirname "$0")"; mkdir -p seg; > lista.txt; > tempos.txt
+O=/home/user/nave-trance-app/originais/sonho-de-natal; cd "$(dirname "$0")"; mkdir -p seg; > lista.txt; > tempos.txt; > agrupados.txt
 COR="null"  # sem tratamento de cor: cores originais (pedido da pessoa)
 t=0
 grep -v '^#' cortes.txt | while read src a b v vol n modo c0 c1; do
@@ -23,6 +23,16 @@ print(e)"); VF="crop=ih*9/16:ih:'clip(($X)*iw-ow/2,0,iw-ow)':0,scale=1080:1920,$
     -map "[v]" -map "[a]" -t $d -c:v libx264 -preset fast -crf 17 -c:a pcm_s16le seg/$n.mov
   echo "file 'seg/$n.mov'" >> lista.txt
 done
-for n in $(grep -v '^#' cortes.txt | awk '{print $6}'); do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 seg/$n.mov); echo "$n $t $d" >> tempos.txt; t=$(python3 -c "print(round($t+$d,4))"); done
+# narração por cima: a fala de um take continua sobre os takes seguintes (ex.: carta lida sobre as entregas)
+[ -f narracao.txt ] && while read n1 n2 src a vol; do
+  L=$(grep -v '^#' cortes.txt | awk '{print $6}' | sed -n "/^$n1$/,/^$n2$/p")
+  for n in $L; do echo "file 'seg/$n.mov'"; done > grupo.txt
+  ffmpeg -nostdin -v error -y -f concat -safe 0 -i grupo.txt -c copy seg/_g.mov
+  d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 seg/_g.mov)
+  ffmpeg -nostdin -v error -y -i seg/_g.mov -ss $a -t $d -i "$O/benedito-bentes-horizontais/${src#BB/}" -filter_complex "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=$vol,alimiter=limit=0.89:level=false,afade=t=in:d=0.04,afade=t=out:st=$(python3 -c "print($d-0.3)"):d=0.3,apad,atrim=0:$d[a]" -map 0:v -map "[a]" -c:v copy -c:a pcm_s16le seg/$n1.mov
+  for n in $L; do [ $n != $n1 ] && sed -i "/seg\/$n.mov/d" lista.txt && echo "$n" >> agrupados.txt; done
+done < narracao.txt
+> agrupados.txt.tmp
+for n in $(grep -v '^#' cortes.txt | awk '{print $6}'); do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 seg/$n.mov); grep -qx "$n" agrupados.txt 2>/dev/null && continue; echo "$n $t $d" >> tempos.txt; t=$(python3 -c "print(round($t+$d,4))"); done
 ffmpeg -nostdin -v error -y -f concat -safe 0 -i lista.txt -c:v copy -c:a aac -b:a 256k base.mp4
 ffprobe -v error -show_entries format=duration -of csv=p=0 base.mp4

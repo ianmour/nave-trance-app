@@ -1,1 +1,1 @@
-eq=gamma=1.04:saturation=1.03
+eq=gamma=1.04:saturation=1.03,curves=all='0/0 0.80/0.80 1/0.96'

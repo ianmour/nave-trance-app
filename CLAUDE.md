@@ -39,7 +39,7 @@ Os vídeos são para a marca **ianmour** e para os clientes dela. (O nome da pas
 5. **Esperar a pessoa aprovar** (ou ajustar a lista).
 6. **Cortar** com o FFmpeg, sem tocar no original.
 7. **Prévia** em `previas/`, para a pessoa assistir.
-8. **Exportar** a versão final em `final/`.
+8. **Exportar** a versão final em `final/`. **Entregar só o arquivo de alta qualidade** (a pessoa não quer a versão leve junto).
 9. **Só se a pessoa pedir:** legenda e animação com o HyperFrames. O projeto fica em `_tecnico/hyperframes/` e o resultado vai para `final/`.
 
 Ferramenta pronta para os passos 2 a 8: `_tecnico/scripts/editor.mjs` (rode sem argumentos para ver o uso).

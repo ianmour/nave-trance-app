@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Banner de fachada Almaviva Experience + Desenvolve Já — VERSÃO 2 (redesenho). Lona 2 m (largura) x 3 m (altura), com ilhoses.
+     Página 1000x1500 (2:3), exportar com --escala 6 = 6000x9000. Margem de segurança 64px (~13 cm na lona) para os ilhoses.
+     Mesmas cores da arte original (azul-marinho, azul, amarelo, branco), sem brilhos/efeitos. Texto grande para ler de longe. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --marinho:#0A1C55; --fundo:#0E2669; --azul:#1F55D8; --amarelo:#FFE01A; --branco:#F7F9FF; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1000px; height:1500px; background:var(--fundo); color:var(--branco); font-family:'Barlow', sans-serif; position:relative; overflow:hidden; }
+  .cond { font-family:'Barlow Condensed', sans-serif; }
+  .abs { position:absolute; }
+  .info { display:flex; align-items:center; gap:18px; }
+  .info svg { flex:none; }
+  .info p { font-weight:700; font-size:36px; line-height:1.1; }
+  .ben { display:grid; grid-template-columns:1fr 1fr; gap:10px 36px; }
+  .ben p { display:flex; align-items:center; gap:14px; font-weight:600; font-size:28px; line-height:1.15; }
+  .ben i { flex:none; width:30px; height:30px; border-radius:50%; background:var(--amarelo); position:relative; }
+  .ben i::after { content:''; position:absolute; left:10px; top:5px; width:7px; height:14px; border:solid var(--marinho); border-width:0 4px 4px 0; transform:rotate(45deg); }
+</style>
+</head>
+<body>
+  <!-- fundos (primeiro) -->
+  <div class="abs" style="left:430px; top:190px; width:570px; height:930px; background:var(--azul)"></div>
+  <div class="abs" style="left:0; top:1120px; width:1000px; height:212px; background:var(--marinho)"></div>
+  <div class="abs" style="left:0; top:1332px; width:1000px; height:168px; background:#071444"></div>
+  <div class="abs" style="left:0; top:0; width:1000px; height:190px; background:#071444"></div>
+
+  <!-- logos -->
+  <div class="abs" style="left:0; right:0; top:0; height:190px; display:flex; align-items:center; justify-content:center; gap:46px">
+    <img src="../../../../entregas/almaviva-banner/material/logo-desenvolve-branco.png" alt="Desenvolve Já" style="height:60px">
+    <div style="width:3px; height:96px; background:rgba(247,249,255,.45)"></div>
+    <img src="../../../../entregas/almaviva-banner/material/logo-almaviva-branco.png" alt="Almaviva Experience" style="height:90px">
+  </div>
+
+  <!-- foto -->
+  <img class="abs" src="../../../../entregas/almaviva-banner/material/mulher-busto.png" alt="" style="left:452px; top:226px; width:580px; height:894px; object-fit:cover; object-position:30% 0">
+
+  <!-- coluna de texto -->
+  <div class="abs" style="left:64px; top:228px; width:480px">
+    <p style="font-weight:600; font-size:34px; line-height:1.15">Ano novo, novas conquistas,<br><span style="color:var(--amarelo)">uma nova oportunidade</span></p>
+    <p class="cond" style="font-weight:800; font-size:118px; line-height:.9; margin-top:28px">VAGAS DE</p>
+    <p class="cond" style="font-weight:800; font-size:168px; line-height:.86; color:var(--amarelo)">CALL<br>CENTER</p>
+    <div style="display:inline-block; background:var(--amarelo); color:var(--marinho); padding:14px 20px 12px; border-radius:12px; margin-top:34px">
+      <p class="cond" style="font-weight:800; font-size:44px; line-height:1">NÃO PRECISA TER<br>EXPERIÊNCIA</p>
+    </div>
+    <div class="info" style="margin-top:40px">
+      <svg width="46" height="56" viewBox="0 0 46 56" aria-label="local"><path d="M23 2 C11 2 3 11 3 22 C3 37 23 54 23 54 C23 54 43 37 43 22 C43 11 35 2 23 2 Z" fill="#FFE01A"/><circle cx="23" cy="22" r="8" fill="#0E2669"/></svg>
+      <p>Vale do Jatobá<br><span style="font-weight:500">Barreiro</span></p>
+    </div>
+    <div class="info" style="margin-top:26px">
+      <svg width="50" height="46" viewBox="0 0 50 46" aria-label="casa"><path d="M25 3 L47 22 H40 V44 H10 V22 H3 Z" fill="#FFE01A"/><rect x="20" y="28" width="10" height="16" fill="#0E2669"/></svg>
+      <p>Possibilidade de<br>home office</p>
+    </div>
+  </div>
+
+  <!-- benefícios -->
+  <div class="abs" style="left:64px; right:64px; top:1142px">
+    <p class="cond" style="font-weight:800; font-size:34px; letter-spacing:.08em; color:var(--amarelo); margin-bottom:14px">BENEFÍCIOS</p>
+    <div class="ben">
+      <p><i></i>Plano de saúde e odontológico</p>
+      <p><i></i>Plano de carreira</p>
+      <p><i></i>Descontos em faculdades e academias</p>
+      <p><i></i>Possibilidade de empréstimo e muito mais</p>
+    </div>
+  </div>
+
+  <!-- contato -->
+  <div class="abs" style="left:64px; top:1356px; display:flex; align-items:center; gap:18px">
+    <img src="../../../../entregas/almaviva-banner/material/whats.png" alt="WhatsApp" style="width:84px; height:84px; border-radius:50%">
+    <div>
+      <p class="cond" style="font-weight:800; font-size:86px; line-height:.95; white-space:nowrap">(31) 99130-4802</p>
+      <p style="font-weight:600; font-size:26px; margin-top:4px; opacity:.9">chama no WhatsApp ou escaneie o QR Code</p>
+    </div>
+  </div>
+  <div class="abs" style="right:64px; top:1350px; width:132px; height:132px; background:#fff; border-radius:12px; padding:8px">
+    <img src="../../../../entregas/almaviva-banner/material/qr-limpo.png" alt="QR Code" style="width:116px; height:116px; display:block">
+  </div>
+</body>
+</html>

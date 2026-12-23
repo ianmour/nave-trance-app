@@ -1,29 +1,32 @@
-# Versão narrada: cada take acompanha a frase da narração
+# Versão narrada: introdução com a fala deles, depois a narração conduz (cada take acompanha a frase)
 SL:IMG_8289.MOV 4.4 6.6 1 0 abre v
-SL:IMG_8296.MOV 0.0 3.0 1 0 dorme v
-SL:IMG_8306.MOV 1.36 4.36 1 0 missao v
-BB:IMG_1343.MOV 0.0 4.0 1 0 leitura1 c 0.58 0.57
-BB:IMG_1343.MOV 6.0 8.5 1 0 leitura2 c 0.48 0.53
+SL:IMG_8296.MOV 0 7.3 1 1.74 acorda v
+SL:IMG_8306.MOV 1.36 6.75 1 3.59 missao v
 SL:IMG_8312.MOV 2.8 4.0 1 0 cinto v
 SL:IMG_8311.MOV 1.5 2.7 1 0 gorro v
 SL:IMG_8313.MOV 1.0 2.2 1 0 espelho v
 SL:IMG_8314.MOV 2.0 3.3 1 0 pronto v
+BB:IMG_1343.MOV 0.0 4.5 1 0 leitura1 c 0.58 0.57
+BB:IMG_1343.MOV 6.0 8.5 1 0 leitura2 c 0.48 0.53
+BB:IMG_1343.MOV 8.5 10.75 1 0 leitura3 c 0.52 0.59
 SL:IMG_8325.MOV 1.5 4.5 1 0 andando v
 SL:IMG_8371.MOV 8.8 12.0 1 0 elevador v
 SL:IMG_8354.MOV 2.0 5.0 1 0 chegada v
 BB:IMG_1332.MOV 0.5 10.5 5 0 corredor c 0.58 0.58
+BB:IMG_1327.MOV 0.4 2.6 1 0 noeis c 0.53 0.53
 SL:IMG_8360.MOV 5.0 7.0 1 0 cesta v
+SL:IMG_8347.MOV 12.8 15.5 1 0 bikechega v
 SL:IMG_8376.MOV 12.8 14.8 1 0 abraco v
 BB:IMG_1370.MOV 0.0 3.0 1 0 emocao c 0.60 0.52
 SL:IMG_8347.MOV 17.3 19.5 1 0 vibra v
 SL:IMG_8367.MOV 10.3 12.3 1 0 presente v
 BB:IMG_1341.MOV 0.0 3.0 1 0 bike c 0.50 0.45
-SL:IMG_8347.MOV 12.8 15.5 1 0 bikechega v
+SL:IMG_8351.MOV 1.6 4.4 1 0 noelpedala v
 BB:IMG_1346.MOV 8.3 10.5 1 0 bikeabraco c 0.60 0.62
 BBN:IMG_6267.MOV 6.2 9.2 1 0 patins v
-SL:IMG_8351.MOV 1.6 4.4 1 0 noelpedala v
 BB:IMG_1346.MOV 0.0 2.5 1 0 bikehomem c 0.40 0.48
-BB:IMG_1327.MOV 0.4 2.6 1 0 noeis c 0.53 0.53
-BB:IMG_1343.MOV 8.5 10.75 1 0 leitura3 c 0.52 0.59
-BBN:IMG_6267.MOV 12.0 14.7 1 0 patins2 v
+BB:IMG_1331.MOV 0.6 3.6 1 0 com c 0.50 0.50
+BBN:IMG_6267.MOV 12.0 14.6 1 0 patins2 v
+BB:IMG_1370.MOV 6.0 8.6 1 0 emocao2 c 0.55 0.56
+SL:IMG_8376.MOV 15.0 16.8 1 0 abraco2 v
 SL:IMG_8397.MOV 0.0 6.6 1 0 desejos v

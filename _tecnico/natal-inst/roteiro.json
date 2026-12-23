@@ -3,7 +3,7 @@
  "altura": 1920,
  "flocos": 22,
  "corOriginal": true,
- "dur": 92.4566,
+ "dur": 98.0566,
  "fim": {
   "s": "Feliz Natal",
   "m": "ALMAVIVA · SONHO DE NATAL 2026"
@@ -81,52 +81,52 @@
   },
   {
    "tipo": "momento",
-   "a": 53.6,
-   "b": 57.4,
+   "a": 59.2,
+   "b": 63.0,
    "s": "sonho realizado",
    "m": "SONHO DE NATAL 2026"
   },
   {
    "tipo": "momento",
-   "a": 66.5,
-   "b": 71.0,
+   "a": 72.1,
+   "b": 76.6,
    "s": "cada carta, um sonho",
    "m": "ALMAVIVA"
   },
   {
    "tipo": "leg",
-   "a": 77.11,
-   "b": 79.06,
+   "a": 82.71,
+   "b": 84.66,
    "html": "o prêmio que eu acabei de ganhar"
   },
   {
    "tipo": "leg",
-   "a": 79.06,
-   "b": 81.68,
+   "a": 84.66,
+   "b": 87.28,
    "html": "foi a minha filha… era o <em>sonho da vida dela</em>"
   },
   {
    "tipo": "leg",
-   "a": 81.71,
-   "b": 82.68,
+   "a": 87.31,
+   "b": 88.28,
    "html": "um <em>patins</em>"
   },
   {
    "tipo": "leg",
-   "a": 82.71,
-   "b": 86.66,
+   "a": 88.31,
+   "b": 92.26,
    "html": "na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"
   },
   {
    "tipo": "leg",
-   "a": 86.9,
-   "b": 89.1,
+   "a": 92.5,
+   "b": 94.7,
    "html": "e com todos esses <em>desejos</em>…"
   },
   {
    "tipo": "leg",
-   "a": 89.15,
-   "b": 92.3,
+   "a": 94.75,
+   "b": 97.9,
    "html": "que venha <em>2027</em>!"
   }
  ],
@@ -150,8 +150,8 @@
    1.05
   ],
   [
-   77.06,
-   86.86,
+   82.66,
+   92.46,
    1.0,
    1.04
   ]
@@ -189,57 +189,57 @@
   ],
   [
    "whoosh-short",
-   53.2,
+   58.8,
    0.06
   ],
   [
    "riser",
-   61.7,
+   67.3,
    0.07
   ],
   [
    "impact-bass-1",
-   63.65,
+   69.25,
    0.07
   ],
   [
    "whoosh-short",
-   66.35,
+   71.95,
    0.06
   ],
   [
    "whoosh",
-   77.0,
+   82.6,
    0.07
   ],
   [
    "whoosh-short",
-   86.8,
+   92.4,
    0.06
   ],
   [
    "whoosh-cinematic",
-   92.35,
+   97.95,
    0.1
   ],
   [
    "impact-bass-2",
-   92.5,
+   98.1,
    0.08
   ],
   [
    "whoosh",
-   93.35,
+   98.95,
    0.06
   ],
   [
    "chime",
-   94.95,
+   100.55,
    0.05
   ],
   [
    "whoosh-short",
-   95.15,
+   100.75,
    0.05
   ]
  ],

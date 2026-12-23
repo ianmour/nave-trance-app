@@ -3,7 +3,7 @@
 # Modos: v = já vertical; c = horizontal recortado seguindo o assunto; f = horizontal inteiro num quadro, com fundo desfocado.
 set -e
 O=/home/user/nave-trance-app/originais/sonho-de-natal; cd "$(dirname "$0")"; mkdir -p seg; > lista.txt; > tempos.txt
-COR="eq=saturation=1.08:contrast=1.05:gamma=0.98,colorbalance=rs=0.04:gs=0.01:bs=-0.04:rm=0.03:bm=-0.03"
+COR="null"  # sem tratamento de cor: cores originais (pedido da pessoa)
 t=0
 grep -v '^#' cortes.txt | while read src a b v vol n modo c0 c1; do
   case ${src%%:*} in SL) p=$O/salvador-lyra-verticais;; BB) p=$O/benedito-bentes-horizontais;; BBN) p=$O/benedito-bentes-novos;; esac

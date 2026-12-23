@@ -221,7 +221,28 @@
    "whoosh-cinematic",
    92.35,
    0.1
+  ],
+  [
+   "impact-bass-2",
+   92.5,
+   0.08
+  ],
+  [
+   "whoosh",
+   93.35,
+   0.06
+  ],
+  [
+   "chime",
+   94.95,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   95.15,
+   0.05
   ]
  ],
- "semVinheta": true
+ "semVinheta": true,
+ "fimLongo": true
 }

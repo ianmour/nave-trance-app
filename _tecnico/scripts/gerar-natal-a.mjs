@@ -10,7 +10,7 @@ import path from "node:path";
 const [P, RJ] = process.argv.slice(2);
 const R = JSON.parse(fs.readFileSync(RJ, "utf8"));
 const W = R.largura || 1920, H = R.altura || 1080;
-const FIM = R.dur + 4;
+const FIM = R.dur + (R.fimLongo ? 6 : 4);
 const f = (n) => (+n).toFixed(3);
 const els = [], js = [], sons = [];
 let k = 0;
@@ -74,10 +74,32 @@ for (const x of R.textos) {
 
 // tela final
 const CF = R.dur;
+if (R.fimLongo) {
+  // final animado: abertura em círculo com anel dourado, estrela com raios, "Feliz Natal" escrito com uma luz guiando, brilho correndo na letra, luzes desfocadas subindo
+  const luzes = Array.from({ length: 16 }, (_, i) => { const x = (i * 137) % 100, y = 20 + ((i * 53) % 70), z = 10 + ((i * 29) % 34); return `<i class="bk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px"></i>`; }).join("");
+  const sub = [...R.fim.m].map((c) => `<span class="ch">${c === " " ? "&nbsp;" : c}</span>`).join("");
+  els.push(`<div id="fim" class="clip camada" data-start="${f(CF)}" data-duration="${f(FIM - CF)}" data-track-index="60"><div class="anel"></div><div class="fimcena"><div class="fimbg"></div><div class="raios"></div>${luzes}<svg class="estf" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE3A0"/></svg><div class="fimbox"><div class="fs">${R.fim.s}</div><i class="pena"></i><i class="fio2f"></i><div class="fm">${sub}</div></div></div></div>`);
+  const D = FIM - CF;
+  tw(`tl.fromTo("#fim .fimcena", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 1.0, ease: "power3.inOut", immediateRender: true }, ${f(CF)});`);
+  tw(`tl.fromTo("#fim .anel", { scale: 0.05, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 1.2, ease: "power3.out", immediateRender: true }, ${f(CF + 0.05)});`);
+  tw(`tl.fromTo("#fim .fimcena", { scale: 1.12 }, { scale: 1, duration: ${f(D)}, ease: "power2.out", immediateRender: true }, ${f(CF)});`);
+  tw(`tl.fromTo("#fim .raios", { opacity: 0, rotation: 0 }, { opacity: 0.55, rotation: 40, duration: ${f(D)}, ease: "none", immediateRender: true }, ${f(CF + 0.4)});`);
+  tw(`tl.fromTo("#fim .estf", { scale: 0, rotation: -180, y: -60, opacity: 0 }, { scale: 1, rotation: 0, y: 0, opacity: 1, duration: 0.9, ease: "back.out(1.8)", immediateRender: true }, ${f(CF + 0.5)});`);
+  tw(`tl.to("#fim .estf", { rotation: 45, duration: ${f(D - 1.4)}, ease: "none" }, ${f(CF + 1.4)});`);
+  tw(`tl.fromTo("#fim .bk", { opacity: 0, y: 60 }, { opacity: 0.8, y: -120, duration: ${f(D - 0.3)}, stagger: { each: 0.06, from: "random" }, ease: "sine.out", immediateRender: true }, ${f(CF + 0.3)});`);
+  tw(`tl.fromTo("#fim .fs", { clipPath: "inset(-30% 100% -30% -5%)" }, { clipPath: "inset(-30% -5% -30% -5%)", duration: 1.7, ease: "power2.inOut", immediateRender: true }, ${f(CF + 0.9)});`);
+  tw(`tl.fromTo("#fim .pena", { x: -470, opacity: 0 }, { x: 470, opacity: 1, duration: 1.7, ease: "power2.inOut", immediateRender: true }, ${f(CF + 0.9)});`);
+  tw(`tl.to("#fim .pena", { opacity: 0, scale: 2.5, duration: 0.4, ease: "power2.out" }, ${f(CF + 2.6)});`);
+  tw(`tl.fromTo("#fim .fs", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.4, ease: "power1.inOut", immediateRender: true }, ${f(CF + 2.7)});`);
+  tw(`tl.fromTo("#fim .fs", { y: 18 }, { y: 0, duration: 2.0, ease: "power3.out", immediateRender: true }, ${f(CF + 0.9)});`);
+  tw(`tl.fromTo("#fim .fio2f", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", immediateRender: true }, ${f(CF + 2.4)});`);
+  tw(`tl.fromTo("#fim .ch", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, ease: "power3.out", immediateRender: true }, ${f(CF + 2.6)});`);
+} else {
 els.push(`<div id="fim" class="clip camada" data-start="${f(CF)}" data-duration="${f(FIM - CF)}" data-track-index="60"><div class="fimbg"></div><div class="tit fimtit"><div class="s">${R.fim.s}</div><i class="fio"></i><div class="m">${R.fim.m}</div></div></div>`);
 tw(`tl.fromTo("#fim .fimbg", { opacity: 0 }, { opacity: 1, duration: 0.6, immediateRender: false }, ${f(CF)});`);
 entra("#fim .s", CF + 0.35, 30); tw(`tl.fromTo("#fim .fio", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", immediateRender: false }, ${f(CF + 0.8)});`); entra("#fim .m", CF + 1.0, 14);
 tw(`tl.fromTo("#fim .s", { scale: 1 }, { scale: 1.04, duration: ${f(FIM - CF - 1)}, ease: "sine.inOut", immediateRender: false }, ${f(CF + 1)});`);
+}
 
 // neve leve: poucos flocos, caindo devagar (deterministico)
 let semente = 11; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
@@ -142,6 +164,17 @@ const html = `<!doctype html>
       .momento { position: absolute; left: 0; right: 0; bottom: 80px; text-align: center; }
       .momento .s { font-family: "Great Vibes"; font-size: 140px; line-height: 1; color: #F4D58D; text-shadow: 0 4px 24px rgba(0,0,0,.75); }
       .fimbg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #7E1218 0%, #4A0A0D 60%, #2A0507 100%); }
+      .fimcena { position: absolute; inset: 0; overflow: hidden; }
+      .raios { position: absolute; left: 50%; top: 42%; width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; background: repeating-conic-gradient(from 0deg, rgba(255,214,140,.16) 0deg 4deg, transparent 4deg 16deg); -webkit-mask: radial-gradient(circle, #000 0%, transparent 55%); mask: radial-gradient(circle, #000 0%, transparent 55%); }
+      .bk { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,224,160,.9) 0%, rgba(255,200,120,.35) 45%, transparent 70%); filter: blur(2px); }
+      .anel { position: absolute; left: 50%; top: 50%; width: 1600px; height: 1600px; margin: -800px 0 0 -800px; border-radius: 50%; border: 6px solid #F4D58D; box-shadow: 0 0 60px #F4D58D, inset 0 0 60px rgba(244,213,141,.6); }
+      .estf { position: absolute; left: 50%; top: 34%; width: 90px; height: 90px; margin: -45px 0 0 -45px; filter: drop-shadow(0 0 22px #FFD36B) drop-shadow(0 0 50px rgba(255,200,100,.6)); }
+      .fimbox { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+      .fs { font-family: "Great Vibes"; font-size: 205px; line-height: 1.1; padding: 0 40px; white-space: nowrap; color: transparent; background: linear-gradient(100deg, #E9C277 0%, #F7DC97 40%, #FFF8E2 50%, #F7DC97 60%, #E9C277 100%); background-size: 250% 100%; background-position: 160% 0; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(244,213,141,.35)); }
+      .pena { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -60px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #FFE3A0 35%, rgba(255,200,100,0) 70%); box-shadow: 0 0 40px 14px rgba(255,214,140,.8); }
+      .fio2f { display: block; width: 520px; height: 2px; margin: 18px 0 26px; background: linear-gradient(90deg, transparent, #F4D58D, transparent); }
+      .fm { font-family: "Montserrat"; font-weight: 700; font-size: 30px; letter-spacing: .4em; color: #FFF6E6; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+      .fm .ch { display: inline-block; }
       .fimtit { bottom: auto; top: 50%; transform: translateY(-55%); }
       .fimtit .s { font-size: 220px; }
       ${H > W ? `/* vertical 9:16: textos acima da área da interface do Reels/TikTok */
@@ -158,7 +191,7 @@ const html = `<!doctype html>
   </head>
   <body>
     <div id="main" data-composition-id="main" data-start="0" data-duration="${f(FIM)}" data-width="${W}" data-height="${H}">
-      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="${f(R.dur)}" data-track-index="0" data-has-audio="true"></video>
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="${f(R.fimLongo ? FIM : R.dur)}" data-track-index="0" data-has-audio="true"></video>
       <div id="quente"></div><div id="vin"></div>
       ${els.join("\n      ")}
       <div id="neve">${neve}</div>
@@ -168,7 +201,7 @@ const html = `<!doctype html>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       ${zooms}
-      ${js.join("\n      ")}
+      ${js.map((l) => /^tl\.fromTo\("#(e\d+|fim)[ "]/.test(l) ? l.replace("immediateRender: false", "immediateRender: true") : l).join("\n      ")}
       tl.set({}, {}, ${f(FIM)});
       window.__timelines["main"] = tl;
     </script>

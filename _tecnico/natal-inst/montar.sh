@@ -7,7 +7,10 @@ COR="null"  # sem tratamento de cor: cores originais (pedido da pessoa)
 t=0
 grep -v '^#' cortes.txt | while read src a b v vol n modo c0 c1; do
   case ${src%%:*} in SL) p=$O/salvador-lyra-verticais;; BB) p=$O/benedito-bentes-horizontais;; BBN) p=$O/benedito-bentes-novos;; esac
-  f=$p/${src#*:}; L=$(python3 -c "print(round($b-$a,3))"); d=$(python3 -c "print(round(($b-$a)/$v,3))")
+  f=$p/${src#*:}
+  # vídeos HDR do iPhone (HLG): converter para cor normal (SDR) antes de tudo, senão o vermelho estoura
+  TRC=$(ffprobe -v error -select_streams v:0 -show_entries stream=color_transfer -of csv=p=0 "$f" | tr -d ',')
+  if [ "$TRC" = "arib-std-b67" ]; then HDR="zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"; else HDR=""; fi; L=$(python3 -c "print(round($b-$a,3))"); d=$(python3 -c "print(round(($b-$a)/$v,3))")
   case $modo in
     v) VF="scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,$COR";;
     c) VF="crop=ih*9/16:ih:'clip(($c0+($c1-$c0)*t/$d)*iw-ow/2,0,iw-ow)':0,scale=1080:1920,$COR";;
@@ -19,8 +22,8 @@ print(e)"); VF="crop=ih*9/16:ih:'clip(($X)*iw-ow/2,0,iw-ow)':0,scale=1080:1920,$
     f) VF="split[x][y];[x]scale=-2:1920,crop=1080:1920,boxblur=30:2,eq=brightness=-0.18:saturation=0.8[bg];[y]scale=1080:-2,$COR[fg];[bg][fg]overlay=0:(H-h)/2-60";;
   esac
   ffmpeg -nostdin -v error -y -ss $a -t $L -i "$f" -f lavfi -t $d -i anullsrc=r=48000:cl=stereo \
-    -filter_complex "[0:v]setpts=(PTS-STARTPTS)/$v,fps=30,$VF,format=yuv420p[v];[0:a]atrim=0:$L,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=$vol,alimiter=limit=0.89:level=false,afade=t=in:d=0.04,afade=t=out:st=$(python3 -c "print(max(0,$d-0.06))"):d=0.06,apad,atrim=0:$d[a0];[1:a][a0]amix=inputs=2:normalize=0,atrim=0:$d[a]" \
-    -map "[v]" -map "[a]" -t $d -c:v libx264 -preset fast -crf 17 -c:a pcm_s16le seg/$n.mov
+    -filter_complex "[0:v]${HDR}setpts=(PTS-STARTPTS)/$v,fps=30,$VF,format=yuv420p[v];[0:a]atrim=0:$L,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=$vol,alimiter=limit=0.89:level=false,afade=t=in:d=0.04,afade=t=out:st=$(python3 -c "print(max(0,$d-0.06))"):d=0.06,apad,atrim=0:$d[a0];[1:a][a0]amix=inputs=2:normalize=0,atrim=0:$d[a]" \
+    -map "[v]" -map "[a]" -t $d -c:v libx264 -preset fast -crf 15 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a pcm_s16le seg/$n.mov
   echo "file 'seg/$n.mov'" >> lista.txt
 done
 # narração por cima: a fala de um take continua sobre os takes seguintes (ex.: carta lida sobre as entregas)

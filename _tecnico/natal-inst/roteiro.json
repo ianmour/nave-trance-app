@@ -1,31 +1,227 @@
 {
- "largura": 1080, "altura": 1920, "flocos": 22, "corOriginal": true, "dur": 92.4566,
- "fim": {"s": "Feliz Natal", "m": "ALMAVIVA · SONHO DE NATAL 2026"},
+ "largura": 1080,
+ "altura": 1920,
+ "flocos": 22,
+ "corOriginal": true,
+ "dur": 92.4566,
+ "fim": {
+  "s": "Feliz Natal",
+  "m": "ALMAVIVA · SONHO DE NATAL 2026"
+ },
  "textos": [
-  {"tipo":"leg","a":2.25,"b":5.15,"html":"Papai Noel, <em>acorda</em>, homem!"},
-  {"tipo":"leg","a":5.2,"b":7.15,"html":"tu acha que dezembro tem 60 dias?"},
-  {"tipo":"leg","a":7.2,"b":9.4,"html":"Oxe… e já é <em>Natal</em>?"},
-  {"tipo":"leg","a":9.55,"b":12.0,"html":"temos uma <em>missão especial</em> na Almaviva"},
-  {"tipo":"leg","a":12.05,"b":14.8,"html":"temos muita gente <em>esperando por nós</em>"},
-  {"tipo":"titulo","a":19.9,"b":24.5,"s":"Sonho de Natal","m":"QUANDO A GENTE REALIZA"},
-  {"tipo":"lugar","a":24.8,"b":28.3,"nome":"Salvador Lyra","m":"MACEIÓ · AL"},
-  {"tipo":"lugar","a":31.5,"b":35.0,"nome":"Benedito Bentes","m":"MACEIÓ · AL"},
-  {"tipo":"carta","a":43.0,"b":52.9,"t":"CARTA AO PAPAI NOEL","p":"“a vida nos traz sonhos possíveis”"},
-  {"tipo":"leg","a":42.54,"b":47.59,"html":"“…mas a vida nos traz <em>sonhos possíveis</em>”"},
-  {"tipo":"leg","a":47.64,"b":53.2,"html":"o sonho de Natal de um <em>filho de 11 anos</em> me fez acreditar nisso"},
-  {"tipo":"momento","a":53.6,"b":57.4,"s":"sonho realizado","m":"SONHO DE NATAL 2026"},
-  {"tipo":"momento","a":66.5,"b":71.0,"s":"cada carta, um sonho","m":"ALMAVIVA"},
-  {"tipo":"leg","a":77.11,"b":79.06,"html":"o prêmio que eu acabei de ganhar"},
-  {"tipo":"leg","a":79.06,"b":81.68,"html":"foi a minha filha… era o <em>sonho da vida dela</em>"},
-  {"tipo":"leg","a":81.71,"b":82.68,"html":"um <em>patins</em>"},
-  {"tipo":"leg","a":82.71,"b":86.66,"html":"na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"},
-  {"tipo":"leg","a":86.9,"b":89.1,"html":"e com todos esses <em>desejos</em>…"},
-  {"tipo":"leg","a":89.15,"b":92.3,"html":"que venha <em>2027</em>!"}
+  {
+   "tipo": "leg",
+   "a": 2.25,
+   "b": 5.15,
+   "html": "Papai Noel, <em>acorda</em>, homem!"
+  },
+  {
+   "tipo": "leg",
+   "a": 5.2,
+   "b": 7.15,
+   "html": "tu acha que dezembro tem 60 dias?"
+  },
+  {
+   "tipo": "leg",
+   "a": 7.2,
+   "b": 9.4,
+   "html": "Oxe… e já é <em>Natal</em>?"
+  },
+  {
+   "tipo": "leg",
+   "a": 9.55,
+   "b": 12.0,
+   "html": "temos uma <em>missão especial</em> na Almaviva"
+  },
+  {
+   "tipo": "leg",
+   "a": 12.05,
+   "b": 14.8,
+   "html": "temos muita gente <em>esperando por nós</em>"
+  },
+  {
+   "tipo": "titulo",
+   "a": 19.9,
+   "b": 24.5,
+   "s": "Sonho de Natal",
+   "m": "QUANDO A GENTE REALIZA"
+  },
+  {
+   "tipo": "lugar",
+   "a": 24.8,
+   "b": 28.3,
+   "nome": "Salvador Lyra",
+   "m": "MACEIÓ · AL"
+  },
+  {
+   "tipo": "lugar",
+   "a": 31.5,
+   "b": 35.0,
+   "nome": "Benedito Bentes",
+   "m": "MACEIÓ · AL"
+  },
+  {
+   "tipo": "carta",
+   "a": 43.0,
+   "b": 52.9,
+   "t": "CARTA AO PAPAI NOEL",
+   "p": "“a vida nos traz sonhos possíveis”"
+  },
+  {
+   "tipo": "leg",
+   "a": 42.54,
+   "b": 47.59,
+   "html": "“…mas a vida nos traz <em>sonhos possíveis</em>”"
+  },
+  {
+   "tipo": "leg",
+   "a": 47.64,
+   "b": 53.2,
+   "html": "o sonho de Natal de um <em>filho de 11 anos</em> me fez acreditar nisso"
+  },
+  {
+   "tipo": "momento",
+   "a": 53.6,
+   "b": 57.4,
+   "s": "sonho realizado",
+   "m": "SONHO DE NATAL 2026"
+  },
+  {
+   "tipo": "momento",
+   "a": 66.5,
+   "b": 71.0,
+   "s": "cada carta, um sonho",
+   "m": "ALMAVIVA"
+  },
+  {
+   "tipo": "leg",
+   "a": 77.11,
+   "b": 79.06,
+   "html": "o prêmio que eu acabei de ganhar"
+  },
+  {
+   "tipo": "leg",
+   "a": 79.06,
+   "b": 81.68,
+   "html": "foi a minha filha… era o <em>sonho da vida dela</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 81.71,
+   "b": 82.68,
+   "html": "um <em>patins</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 82.71,
+   "b": 86.66,
+   "html": "na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 86.9,
+   "b": 89.1,
+   "html": "e com todos esses <em>desejos</em>…"
+  },
+  {
+   "tipo": "leg",
+   "a": 89.15,
+   "b": 92.3,
+   "html": "que venha <em>2027</em>!"
+  }
  ],
- "zooms": [[2.2,9.5,1.0,1.05],[9.5,14.89,1.0,1.04],[42.49,47.6,1.0,1.05],[77.06,86.86,1.0,1.04]],
+ "zooms": [
+  [
+   2.2,
+   9.5,
+   1.0,
+   1.05
+  ],
+  [
+   9.5,
+   14.89,
+   1.0,
+   1.04
+  ],
+  [
+   42.49,
+   47.6,
+   1.0,
+   1.05
+  ],
+  [
+   77.06,
+   86.86,
+   1.0,
+   1.04
+  ]
+ ],
  "sons": [
-  ["pop",2.25,0.05],["whoosh-short",19.75,0.07],["whoosh-short",24.55,0.07],["whoosh-short",31.25,0.07],
-  ["pop",43.0,0.1],["whoosh-short",47.55,0.06],["whoosh-short",53.2,0.06],["riser",61.7,0.07],["impact-bass-1",63.65,0.07],
-  ["whoosh-short",66.35,0.06],["whoosh",77.0,0.07],["whoosh-short",86.8,0.06],["whoosh-cinematic",92.35,0.1]
- ]
+  [
+   "pop",
+   2.25,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   19.75,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   24.55,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   31.25,
+   0.07
+  ],
+  [
+   "pop",
+   43.0,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   47.55,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   53.2,
+   0.06
+  ],
+  [
+   "riser",
+   61.7,
+   0.07
+  ],
+  [
+   "impact-bass-1",
+   63.65,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   66.35,
+   0.06
+  ],
+  [
+   "whoosh",
+   77.0,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   86.8,
+   0.06
+  ],
+  [
+   "whoosh-cinematic",
+   92.35,
+   0.1
+  ]
+ ],
+ "semVinheta": true
 }

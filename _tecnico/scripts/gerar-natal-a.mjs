@@ -107,6 +107,7 @@ const html = `<!doctype html>
       .camada { position: absolute; inset: 0; }
       #quente { position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, rgba(255,170,80,.10), rgba(120,20,10,.12)); mix-blend-mode: soft-light; }
       ${R.corOriginal ? "#quente { display: none; }" : ""}
+      ${R.semVinheta ? "#vin, .fita { display: none !important; } .momento .s, .tit .s { text-shadow: 0 2px 4px rgba(0,0,0,.85), 0 4px 26px rgba(0,0,0,.85) !important; } .tit .m, .momento .m { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 2px 14px rgba(0,0,0,.9) !important; }" : ""}
       #vin { position: absolute; inset: 0; z-index: 4; background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(30,6,4,.5) 100%); }
       #neve { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
       #neve i { position: absolute; border-radius: 50%; background: #fff; }

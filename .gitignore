@@ -32,3 +32,5 @@ render.log
 .*.hf-transaction-*/
 _tecnico/musicas/*.mp3
 _tecnico/hyperframes/demo-*/
+_tecnico/natal-inst/agrupados.txt*
+_tecnico/natal-inst/grupo.txt

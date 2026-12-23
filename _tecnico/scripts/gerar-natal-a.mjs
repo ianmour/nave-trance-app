@@ -125,7 +125,8 @@ const html = `<!doctype html>
       .tit { bottom: 430px; } .tit .s { font-size: 150px; } .tit .m, .momento .m { font-size: 28px; letter-spacing: .38em; }
       .tag2x { left: 0; right: 0; top: 230px; text-align: center; font-size: 54px; }
       .local { left: 0; right: 0; bottom: 440px; justify-content: center; }
-      .leg { left: 70px; right: 70px; bottom: 470px; font-size: 56px; }
+      .leg { left: 70px; right: 70px; bottom: 470px; font-size: 56px; text-shadow: 0 2px 6px rgba(0,0,0,.9), 0 4px 28px rgba(0,0,0,.9); }
+      #vin { background: radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(30,6,4,.45) 100%), linear-gradient(180deg, transparent 52%, rgba(12,3,2,.5) 78%, rgba(12,3,2,.35) 100%); }
       .carta { right: 60px; top: 200px; width: 430px; }
       .momento { bottom: 430px; } .momento .s { font-size: 130px; }
       .fimtit .s { font-size: 190px; }` : ""}

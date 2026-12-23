@@ -1,0 +1,309 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "flocos": 26,
+ "dur": 98.5566,
+ "textos": [
+  {
+   "tipo": "leg",
+   "a": 2.25,
+   "b": 5.15,
+   "html": "Papai Noel, <em>acorda</em>, homem!"
+  },
+  {
+   "tipo": "leg",
+   "a": 5.2,
+   "b": 7.15,
+   "html": "tu acha que dezembro tem 60 dias?"
+  },
+  {
+   "tipo": "leg",
+   "a": 7.2,
+   "b": 9.4,
+   "html": "Oxe… e já é <em>Natal</em>?"
+  },
+  {
+   "tipo": "leg",
+   "a": 9.55,
+   "b": 12.0,
+   "html": "temos uma <em>missão especial</em> na Almaviva"
+  },
+  {
+   "tipo": "leg",
+   "a": 12.05,
+   "b": 14.8,
+   "html": "temos muita gente <em>esperando por nós</em>"
+  },
+  {
+   "tipo": "titulo",
+   "a": 20.3,
+   "b": 26.2,
+   "s": "Sonho de Natal",
+   "m": "QUANDO A GENTE REALIZA"
+  },
+  {
+   "tipo": "tag",
+   "a": 26.6,
+   "b": 32.4,
+   "html": "<b>a caminho</b> das operações"
+  },
+  {
+   "tipo": "velo",
+   "a": 29.6,
+   "b": 32.55
+  },
+  {
+   "tipo": "local",
+   "a": 35.8,
+   "b": 39.9,
+   "nome": "Maceió · AL",
+   "m": "SALVADOR LYRA · BENEDITO BENTES"
+  },
+  {
+   "tipo": "carta",
+   "a": 40.6,
+   "b": 50.5,
+   "t": "CARTA AO PAPAI NOEL",
+   "p": "“a vida nos traz sonhos possíveis”"
+  },
+  {
+   "tipo": "leg",
+   "a": 40.14,
+   "b": 45.19,
+   "html": "“…mas a vida nos traz <em>sonhos possíveis</em>”"
+  },
+  {
+   "tipo": "leg",
+   "a": 45.24,
+   "b": 50.76,
+   "html": "o sonho de Natal de um <em>filho de 11 anos</em> me fez acreditar nisso"
+  },
+  {
+   "tipo": "momento",
+   "a": 51.2,
+   "b": 55.9,
+   "s": "sonho realizado",
+   "m": "SONHO DE NATAL 2026"
+  },
+  {
+   "tipo": "momento",
+   "a": 69.6,
+   "b": 74.4,
+   "s": "cada carta, um sonho",
+   "m": "ALMAVIVA"
+  },
+  {
+   "tipo": "leg",
+   "a": 80.21,
+   "b": 82.16,
+   "html": "o prêmio que eu acabei de ganhar"
+  },
+  {
+   "tipo": "leg",
+   "a": 82.16,
+   "b": 84.78,
+   "html": "foi a minha filha… era o <em>sonho da vida dela</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 84.81,
+   "b": 85.78,
+   "html": "um <em>patins</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 85.81,
+   "b": 89.76,
+   "html": "na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 93.0,
+   "b": 95.2,
+   "html": "e com todos esses <em>desejos</em>…"
+  },
+  {
+   "tipo": "leg",
+   "a": 95.25,
+   "b": 98.4,
+   "html": "que venha <em>2027</em>!"
+  }
+ ],
+ "zooms": [
+  [
+   2.2,
+   9.5,
+   1.0,
+   1.06
+  ],
+  [
+   9.5,
+   14.89,
+   1.0,
+   1.05
+  ],
+  [
+   40.09,
+   50.85,
+   1.0,
+   1.06
+  ],
+  [
+   80.15,
+   89.95,
+   1.0,
+   1.05
+  ]
+ ],
+ "sons": [
+  [
+   "pop",
+   2.25,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   9.45,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   14.85,
+   0.07
+  ],
+  [
+   "sparkle",
+   20.19,
+   0.22
+  ],
+  [
+   "chime",
+   20.4,
+   0.16
+  ],
+  [
+   "whoosh-short",
+   23.15,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   26.35,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   29.55,
+   0.08
+  ],
+  [
+   "whoosh-short",
+   35.55,
+   0.07
+  ],
+  [
+   "pop",
+   35.8,
+   0.1
+  ],
+  [
+   "pop",
+   40.6,
+   0.12
+  ],
+  [
+   "riser",
+   48.3,
+   0.08
+  ],
+  [
+   "whoosh-cinematic",
+   50.7,
+   0.12
+  ],
+  [
+   "sparkle",
+   51.2,
+   0.12
+  ],
+  [
+   "whoosh-short",
+   56.3,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   60.5,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   63.7,
+   0.06
+  ],
+  [
+   "riser",
+   64.8,
+   0.08
+  ],
+  [
+   "impact-bass-1",
+   66.75,
+   0.08
+  ],
+  [
+   "whoosh-short",
+   69.4,
+   0.06
+  ],
+  [
+   "sparkle",
+   69.6,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   72.6,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   75.1,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   77.9,
+   0.06
+  ],
+  [
+   "whoosh",
+   80.05,
+   0.08
+  ],
+  [
+   "whoosh-short",
+   89.9,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   92.9,
+   0.06
+  ],
+  [
+   "whoosh-cinematic",
+   98.45,
+   0.12
+  ],
+  [
+   "chime",
+   98.95,
+   0.18
+  ]
+ ],
+ "fim": {
+  "s": "Feliz Natal",
+  "m": "ALMAVIVA · SONHO DE NATAL 2026"
+ }
+}

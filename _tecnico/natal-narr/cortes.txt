@@ -34,5 +34,6 @@ BB:IMG_1346.MOV 8.3 10.5 1 0 bikeabraco c 0.60 0.62
 SO:IMG_8831.mp4 7.0 10.0 1 0 cartinha v
 SO:IMG_3466.mp4 5.5 8.3 1 0 casa v
 BBN:IMG_6267.MOV 6.2 16.0 1 2.6 depoimento v
-SO:IMG_8790.mp4 3.0 10.0 1 0 festa v
+SO:IMG_8790.mp4 5.5 9.0 1 0 festa v
+SO:IMG_8828.mp4 7.3 10.75 1 0 menino v
 SL:IMG_8397.MOV 0.0 5.6 1 0.53 desejos v

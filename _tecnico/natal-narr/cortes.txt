@@ -1,4 +1,4 @@
-# Versão narrada: introdução com a fala deles, depois a narração conduz (cada take acompanha a frase)
+# Versão narrada: introdução com a fala deles, depois a narração conduz pelos três lugares
 SL:IMG_8289.MOV 4.4 6.6 1 0 abre v
 SL:IMG_8296.MOV 0 7.3 1 1.74 acorda v
 SL:IMG_8306.MOV 1.36 6.75 1 3.59 missao v
@@ -14,19 +14,18 @@ SL:IMG_8371.MOV 8.8 12.0 1 0 elevador v
 SL:IMG_8354.MOV 2.0 5.0 1 0 chegada v
 BB:IMG_1332.MOV 0.5 10.5 5 0 corredor c 0.58 0.58
 BB:IMG_1327.MOV 0.4 2.6 1 0 noeis c 0.53 0.53
-SL:IMG_8360.MOV 5.0 7.0 1 0 cesta v
-SL:IMG_8347.MOV 12.8 15.5 1 0 bikechega v
-SL:IMG_8376.MOV 12.8 14.8 1 0 abraco v
-BB:IMG_1370.MOV 0.0 3.0 1 0 emocao c 0.60 0.52
-SL:IMG_8347.MOV 17.3 19.5 1 0 vibra v
-SL:IMG_8367.MOV 10.3 12.3 1 0 presente v
+SO:IMG_9376.mov 4.0 6.2 1 0 arvore v
+SO:IMG_9409.mov 17.5 20.0 1 0 dourado v
+SO:IMG_8790.mp4 27.8 30.0 1 0 abracoso v
+ARQ:trio.mov 0 2.6 1 0 trio x
+SO:IMG_9409.mov 7.0 9.5 1 0 vibra v
+SL:IMG_8360.MOV 5.0 6.4 1 0 cesta v
 BB:IMG_1341.MOV 0.0 3.0 1 0 bike c 0.50 0.45
+SO:IMG_3466.mp4 5.5 9.0 1 0 casa v
+SO:IMG_8823.mp4 25.5 29.5 1 0 crianca v
+SL:IMG_8376.MOV 12.8 14.8 1 0 abraco v
 SL:IMG_8351.MOV 1.6 4.4 1 0 noelpedala v
 BB:IMG_1346.MOV 8.3 10.5 1 0 bikeabraco c 0.60 0.62
-BBN:IMG_6267.MOV 6.2 9.2 1 0 patins v
-BB:IMG_1346.MOV 0.0 2.5 1 0 bikehomem c 0.40 0.48
-BB:IMG_1331.MOV 0.6 3.6 1 0 com c 0.50 0.50
-BBN:IMG_6267.MOV 12.0 14.6 1 0 patins2 v
-BB:IMG_1370.MOV 6.0 8.6 1 0 emocao2 c 0.55 0.56
-SL:IMG_8376.MOV 15.0 16.8 1 0 abraco2 v
+SO:IMG_8831.mp4 7.0 10.0 1 0 cartinha v
+BBN:IMG_6267.MOV 6.2 9.65 1 0 patins v
 SL:IMG_8397.MOV 0.0 6.6 1 0 desejos v

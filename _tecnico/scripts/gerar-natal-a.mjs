@@ -39,13 +39,13 @@ for (const x of R.textos) {
     entra(`${s} .local div`, a + 0.15, 12); sai(`${s} .local`, b - 0.45);
   } else if (tipo === "lugar") {
     // nome do lugar: entra rápido com brilho de estrela, letras douradas subindo uma a uma, e sai subindo em brilho
-    const letras = [...x.nome].map((c) => `<span class="lt">${c === " " ? "&nbsp;" : c}</span>`).join("");
-    const s = el(a, b, `<div class="lugar"><div class="halo"></div><svg class="est2" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE9A8"/></svg><div class="nm">${letras}</div><i class="fio2"></i><div class="uf">${x.m}</div>${[[-330,-60],[300,-90],[-250,70],[340,50],[0,-150]].map(([l,t],i)=>`<span class="cint c${i}" style="margin-left:${l}px;margin-top:${t}px">✦</span>`).join("")}</div>`);
+    const letras = [...x.nome].map((c) => c === "|" ? "<br>" : `<span class="lt">${c === " " ? "&nbsp;" : c}</span>`).join("");
+    const s = el(a, b, `<div class="lugar"><div class="halo"></div><svg class="est2" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE9A8"/></svg><div class="nm"${x.tam ? ` style="font-size:${x.tam}px"` : ""}>${letras}</div><i class="fio2"></i>${x.m ? `<div class="uf">${x.m}</div>` : ""}${[[-330,-60],[300,-90],[-250,70],[340,50],[0,-150]].map(([l,t],i)=>`<span class="cint c${i}" style="margin-left:${l}px;margin-top:${t}px">✦</span>`).join("")}</div>`);
     tw(`tl.fromTo("${s} .halo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, ${f(a)});`);
     tw(`tl.fromTo("${s} .est2", { scale: 0, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: "back.out(2.2)", immediateRender: false }, ${f(a)});`);
     tw(`tl.fromTo("${s} .lt", { opacity: 0, y: 40, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, stagger: 0.035, ease: "power3.out", immediateRender: false }, ${f(a + 0.12)});`);
     tw(`tl.fromTo("${s} .fio2", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", immediateRender: false }, ${f(a + 0.45)});`);
-    tw(`tl.fromTo("${s} .uf", { opacity: 0, y: 14, scaleX: 1.25 }, { opacity: 1, y: 0, scaleX: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, ${f(a + 0.55)});`);
+    if (x.m) tw(`tl.fromTo("${s} .uf", { opacity: 0, y: 14, scaleX: 1.25 }, { opacity: 1, y: 0, scaleX: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, ${f(a + 0.55)});`);
     tw(`tl.fromTo("${s} .cint", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, stagger: 0.08, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, ${f(a + 0.3)});`);
     tw(`tl.to("${s} .est2", { rotation: 90, duration: ${f(b - a - 0.6)}, ease: "none" }, ${f(a + 0.45)});`);
     tw(`tl.to("${s} .lt", { opacity: 0, y: -30, filter: "blur(6px)", duration: 0.4, stagger: 0.025, ease: "power2.in" }, ${f(b - 0.75)});`);
@@ -78,8 +78,9 @@ if (R.fimLongo) {
   // final animado: abertura em círculo com anel dourado, estrela com raios, "Feliz Natal" escrito com uma luz guiando, brilho correndo na letra, luzes desfocadas subindo
   const luzes = Array.from({ length: 16 }, (_, i) => { const x = (i * 137) % 100, y = 20 + ((i * 53) % 70), z = 10 + ((i * 29) % 34); return `<i class="bk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px"></i>`; }).join("");
   const sub = [...R.fim.m].map((c) => `<span class="ch">${c === " " ? "&nbsp;" : c}</span>`).join("");
-  els.push(`<div id="fim" class="clip camada" data-start="${f(CF)}" data-duration="${f(FIM - CF)}" data-track-index="60"><div class="anel"></div><div class="fimcena"><div class="fimbg"></div><div class="raios"></div>${luzes}<svg class="estf" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE3A0"/></svg><div class="fimbox"><div class="fs">${R.fim.s}</div><i class="pena"></i><i class="fio2f"></i><div class="fm">${sub}</div></div></div></div>`);
+  els.push(`<div id="fim" class="clip camada" data-start="${f(CF)}" data-duration="${f(FIM - CF)}" data-track-index="60"><div class="anel"></div><div class="fimcena"><div class="fimbg"></div><div class="raios"></div>${luzes}<svg class="estf" viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFE3A0"/></svg><div class="fimbox"><div class="fs">${R.fim.s}</div><i class="pena"></i><i class="fio2f"></i><div class="fm">${sub}</div>${R.fim.logo ? `<img class="logo" src="${R.fim.logo}">` : ""}</div></div></div>`);
   const D = FIM - CF;
+  if (R.fim.logo) tw(`tl.fromTo("#fim .logo", { opacity: 0, y: 30, scale: 0.92, filter: "blur(8px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out", immediateRender: true }, ${f(CF + 3.3)});`);
   tw(`tl.fromTo("#fim .fimcena", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 1.0, ease: "power3.inOut", immediateRender: true }, ${f(CF)});`);
   tw(`tl.fromTo("#fim .anel", { scale: 0.05, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 1.2, ease: "power3.out", immediateRender: true }, ${f(CF + 0.05)});`);
   tw(`tl.fromTo("#fim .fimcena", { scale: 1.12 }, { scale: 1, duration: ${f(D)}, ease: "power2.out", immediateRender: true }, ${f(CF)});`);
@@ -149,7 +150,7 @@ const html = `<!doctype html>
       .local span { display: block; font-family: "Montserrat"; font-weight: 700; font-size: 24px; letter-spacing: .35em; color: #F4D58D; margin-top: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
       .leg { position: absolute; left: 160px; right: 160px; bottom: 110px; text-align: center; font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-size: 58px; line-height: 1.2; color: #FFF6E6; text-shadow: 0 3px 22px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.6); }
       .lugar { position: absolute; left: 0; right: 0; top: 66%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
-      .lugar .halo { position: absolute; left: 50%; top: 50%; width: 1300px; height: 560px; margin: -280px 0 0 -650px; background: radial-gradient(ellipse at center, rgba(14,3,2,.82) 0%, rgba(14,3,2,.55) 42%, transparent 72%); }
+      .lugar .halo { position: absolute; left: 50%; top: 50%; width: 1300px; height: 560px; margin: -280px 0 0 -650px; background: radial-gradient(ellipse at center, rgba(14,3,2,${R.lugarTop ? ".55" : ".82"}) 0%, rgba(14,3,2,${R.lugarTop ? ".32" : ".55"}) 42%, transparent 72%); }
       .lugar .est2 { position: relative; width: 54px; height: 54px; margin-bottom: 6px; filter: drop-shadow(0 0 14px #FFD36B); }
       .lugar .nm { position: relative; font-family: "Great Vibes"; font-size: 136px; line-height: 1.05; color: #F7DC97; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,.9), 0 4px 26px rgba(0,0,0,.9), 0 0 40px rgba(244,213,141,.3); }
       .lugar .lt { display: inline-block; }
@@ -175,6 +176,9 @@ const html = `<!doctype html>
       .fio2f { display: block; width: 520px; height: 2px; margin: 18px 0 26px; background: linear-gradient(90deg, transparent, #F4D58D, transparent); }
       .fm { font-family: "Montserrat"; font-weight: 700; font-size: 30px; letter-spacing: .4em; color: #FFF6E6; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
       .fm .ch { display: inline-block; }
+      .fimbox .logo { width: 620px; margin-top: 90px; filter: drop-shadow(0 4px 16px rgba(0,0,0,.45)); }
+      ${R.lugarTop ? `.lugar { top: ${R.lugarTop}% !important; }` : ""}
+      .lugar .nm { text-align: center; }
       .fimtit { bottom: auto; top: 50%; transform: translateY(-55%); }
       .fimtit .s { font-size: 220px; }
       ${H > W ? `/* vertical 9:16: textos acima da área da interface do Reels/TikTok */

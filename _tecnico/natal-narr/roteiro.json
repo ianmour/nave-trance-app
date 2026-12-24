@@ -3,10 +3,11 @@
  "altura": 1920,
  "flocos": 22,
  "corOriginal": true,
- "dur": 86.4566,
+ "dur": 86.4234,
  "fim": {
   "s": "Feliz Natal",
-  "m": "ALMAVIVA · SONHO DE NATAL 2026"
+  "m": "SONHO DE NATAL 2026",
+  "logo": "assets/logo-rh-na-alma.png"
  },
  "textos": [
   {
@@ -254,6 +255,28 @@
    "a": 83.35,
    "b": 86.59,
    "html": "o brilho no olhar de quem <em>alimenta os sonhos</em>"
+  },
+  {
+   "tipo": "lugar",
+   "a": 29.16,
+   "b": 32.46,
+   "nome": "Salvador Lyra",
+   "m": ""
+  },
+  {
+   "tipo": "lugar",
+   "a": 38.36,
+   "b": 41.66,
+   "nome": "Benedito Bentes",
+   "m": ""
+  },
+  {
+   "tipo": "lugar",
+   "a": 42.56,
+   "b": 46.06,
+   "nome": "Nossa Senhora|do Socorro",
+   "m": "",
+   "tam": 118
   }
  ],
  "zooms": [
@@ -271,25 +294,25 @@
   ],
   [
    19.79,
-   29.06,
+   29.0567,
    1,
    1.05
   ],
   [
-   49.16,
-   52.16,
+   62.357,
+   66.357,
    1,
    1.06
   ],
   [
-   64.36,
-   67.36,
+   73.357,
+   76.357,
    1,
    1.05
   ],
   [
-   79.86,
-   86.4566,
+   79.823,
+   86.423,
    1,
    1.05
   ]
@@ -307,65 +330,101 @@
   ],
   [
    "whoosh-short",
+   14.84,
+   0.06
+  ],
+  [
+   "whoosh-short",
    19.74,
    0.06
   ],
   [
-   "whoosh-short",
-   29.0,
-   0.06
+   "whoosh",
+   29.007,
+   0.07
   ],
   [
    "whoosh",
-   38.2,
+   38.207,
+   0.07
+  ],
+  [
+   "whoosh",
+   42.407,
+   0.07
+  ],
+  [
+   "pop",
+   49.377,
+   0.05
+  ],
+  [
+   "pop",
+   49.577,
+   0.045
+  ],
+  [
+   "pop",
+   49.777,
+   0.045
+  ],
+  [
+   "whoosh-short",
+   55.807,
    0.06
   ],
   [
    "impact-bass-1",
-   49.12,
-   0.06
+   62.357,
+   0.05
   ],
   [
    "whoosh-short",
-   56.3,
+   73.307,
    0.06
   ],
   [
    "riser",
-   76.8,
-   0.06
+   76.823,
+   0.05
   ],
   [
    "whoosh",
-   79.8,
+   79.773,
    0.07
   ],
   [
    "whoosh-cinematic",
-   86.3566,
+   86.323,
    0.1
   ],
   [
    "impact-bass-2",
-   86.4966,
+   86.463,
    0.08
   ],
   [
    "whoosh",
-   87.3566,
+   87.323,
    0.06
   ],
   [
    "chime",
-   88.9566,
+   88.923,
    0.05
   ],
   [
    "whoosh-short",
-   89.1566,
+   89.123,
+   0.05
+  ],
+  [
+   "pop",
+   89.723,
    0.05
   ]
  ],
  "semVinheta": true,
- "fimLongo": true
+ "fimLongo": true,
+ "lugarTop": 30
 }

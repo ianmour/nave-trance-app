@@ -89,3 +89,9 @@ O **cérebro é o Claude** nas abas: o app organiza, mostra e guarda. Nada pago 
 - Mapa: Riacho Doce (OpenStreetMap em `mundo/samsara/`, satélite Sentinel-2 junto em `mundo/sat/`). Local da festa = o da edição 2026, estimado pelo drone e satélite (A CONFIRMAR).
 - Espaço 3D próprio: `app/up/samsara3d.js` (palco reto com a arte, ferro, cabine, tendas, lona transparente perto, mastros, coqueiros, lasers do olho do sol, refletores, holofotes, fumaça). Ligado por `cena3d` nos dados. Arte do palco em `samsara/palco-*.webp`.
 - Pontos da festa (banheiro, bar, lojinha...) entram em `marcos` quando a organização divulgar a planta.
+
+## Line-up com horários e alarme (v139)
+- dados.js `djs`: 462 sets com `dia` (data em que o set começa), `ini` e `fim`, tirados da grade do app oficial (gravação de tela de 24/12). Chill Out = palco `paralello` com `sub: 'Chill Out'`. Mesmo DJ em vários sets: ids com `-2`, `-3`. Fim: largura do quadro na grade; quando não deu pra medir, o início do próximo set (até 3 h) ou 1h30.
+- Nomes que vinham cortados foram completados pela lista oficial. Ficou um sem nome completo: "Wi C…" (Palco Paralello, 28/12 19:30).
+- Marcar DJ (`marcarDJ`): entra no Meu dia e abre a agenda do celular com o evento e UM alarme 30 min antes ("toca daqui a 30 min. Bora pro <palco>"). UID fixo por DJ (`festoff-<festival>-<id>@festoff.com.br`). Tirar o DJ manda o cancelamento (METHOD:CANCEL) do mesmo UID; se a agenda não apagar sozinha, a pessoa apaga. `D.alarmes` guarda quem já foi pra agenda. Botão no Meu dia: "Pôr alarme nos N que faltam".
+- Na hora do set (5 min antes até 2 min depois), com o app aberto: só um aviso na tela + notificação silenciosa (se tiver permissão). Sem segundo alarme.

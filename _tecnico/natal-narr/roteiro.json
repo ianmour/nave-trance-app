@@ -1,0 +1,510 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "flocos": 22,
+ "corOriginal": true,
+ "dur": 125.8235,
+ "fim": {
+  "s": "Feliz Natal",
+  "m": "SONHO DE NATAL 2026",
+  "logo": "assets/logo-rh-na-alma.png"
+ },
+ "textos": [
+  {
+   "tipo": "leg",
+   "a": 2.25,
+   "b": 5.15,
+   "html": "Papai Noel, <em>acorda</em>, homem!"
+  },
+  {
+   "tipo": "leg",
+   "a": 5.2,
+   "b": 7.15,
+   "html": "tu acha que dezembro tem 60 dias?"
+  },
+  {
+   "tipo": "leg",
+   "a": 7.2,
+   "b": 9.4,
+   "html": "Oxe… e já é <em>Natal</em>?"
+  },
+  {
+   "tipo": "leg",
+   "a": 9.55,
+   "b": 12.0,
+   "html": "temos uma <em>missão especial</em> na Almaviva"
+  },
+  {
+   "tipo": "leg",
+   "a": 12.05,
+   "b": 14.8,
+   "html": "temos muita gente <em>esperando por nós</em>"
+  },
+  {
+   "tipo": "titulo",
+   "a": 19.9,
+   "b": 24.5,
+   "s": "Sonho de Natal",
+   "m": "QUANDO A GENTE REALIZA"
+  },
+  {
+   "tipo": "lugar",
+   "a": 24.8,
+   "b": 28.3,
+   "nome": "Salvador Lyra",
+   "m": "",
+   "top": 60
+  },
+  {
+   "tipo": "leg",
+   "a": 28.81,
+   "b": 30.15,
+   "html": "O <em>Natal</em> tem um jeito especial"
+  },
+  {
+   "tipo": "leg",
+   "a": 30.15,
+   "b": 31.76,
+   "html": "de lembrar a gente"
+  },
+  {
+   "tipo": "lugar",
+   "a": 31.5,
+   "b": 35.0,
+   "nome": "Benedito Bentes",
+   "m": "",
+   "top": 60
+  },
+  {
+   "tipo": "leg",
+   "a": 31.76,
+   "b": 33.2,
+   "html": "do que <em>realmente importa</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 34.13,
+   "b": 34.85,
+   "html": "E às vezes,"
+  },
+  {
+   "tipo": "leg",
+   "a": 34.85,
+   "b": 36.55,
+   "html": "tudo começa com <em>uma carta</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 36.66,
+   "b": 39.48,
+   "html": "algumas palavras escritas com <em>esperança</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 39.48,
+   "b": 40.73,
+   "html": "sonhos e o desejo"
+  },
+  {
+   "tipo": "leg",
+   "a": 40.73,
+   "b": 42.4,
+   "html": "de viver um <em>momento especial</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 42.54,
+   "b": 47.59,
+   "html": "“…mas a vida nos traz <em>sonhos possíveis</em>”"
+  },
+  {
+   "tipo": "carta",
+   "a": 43.0,
+   "b": 52.9,
+   "t": "CARTA AO PAPAI NOEL",
+   "p": "“a vida nos traz sonhos possíveis”"
+  },
+  {
+   "tipo": "leg",
+   "a": 47.64,
+   "b": 53.2,
+   "html": "o sonho de Natal de um <em>filho de 11 anos</em> me fez acreditar nisso"
+  },
+  {
+   "tipo": "leg",
+   "a": 53.4,
+   "b": 55.28,
+   "html": "Na campanha <em>Sonho de Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 55.41,
+   "b": 57.4,
+   "html": "cada carta trouxe uma história"
+  },
+  {
+   "tipo": "leg",
+   "a": 57.75,
+   "b": 60.2,
+   "html": "um pedido e, principalmente,"
+  },
+  {
+   "tipo": "leg",
+   "a": 60.28,
+   "b": 62.08,
+   "html": "a oportunidade de <em>fazer a diferença</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 62.19,
+   "b": 63.24,
+   "html": "na vida de alguém"
+  },
+  {
+   "tipo": "lugar",
+   "a": 63.16,
+   "b": 66.66,
+   "nome": "Nossa Senhora|do Socorro",
+   "m": "",
+   "tam": 118
+  },
+  {
+   "tipo": "leg",
+   "a": 63.24,
+   "b": 64.52,
+   "html": "e quando chegou a hora"
+  },
+  {
+   "tipo": "leg",
+   "a": 64.52,
+   "b": 67.86,
+   "html": "de transformar esses desejos <em>em realidade</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 68.04,
+   "b": 70.08,
+   "html": "não faltaram <em>sorrisos</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 70.08,
+   "b": 71.28,
+   "html": "<em>surpresas</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 71.38,
+   "b": 73.06,
+   "html": "<em>abraços</em> e muita emoção"
+  },
+  {
+   "tipo": "leg",
+   "a": 73.48,
+   "b": 75.48,
+   "html": "Teve quem se emocionasse ao receber"
+  },
+  {
+   "tipo": "leg",
+   "a": 75.48,
+   "b": 77.68,
+   "html": "quem vibrasse junto e descobrisse"
+  },
+  {
+   "tipo": "leg",
+   "a": 77.78,
+   "b": 80.31,
+   "html": "que fazer parte de um sonho <em>também é um presente</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 80.42,
+   "b": 82.48,
+   "html": "Mais do que entregar presentes"
+  },
+  {
+   "tipo": "leg",
+   "a": 82.48,
+   "b": 84.98,
+   "html": "vivemos momentos que ficam <em>na memória</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 84.98,
+   "b": 86.28,
+   "html": "e nos lembram da força"
+  },
+  {
+   "tipo": "leg",
+   "a": 86.28,
+   "b": 88.12,
+   "html": "que existe em um <em>gesto de carinho</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 88.28,
+   "b": 90.58,
+   "html": "porque o verdadeiro <em>espírito do Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 90.58,
+   "b": 91.98,
+   "html": "está em fazer o bem"
+  },
+  {
+   "tipo": "leg",
+   "a": 92.09,
+   "b": 94.53,
+   "html": "compartilhar alegria e perceber que"
+  },
+  {
+   "tipo": "leg",
+   "a": 94.53,
+   "b": 95.16,
+   "html": "<em>juntos</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 95.2,
+   "b": 97.68,
+   "html": "podemos tornar <em>sonhos em realidade</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 97.88,
+   "b": 100.52,
+   "html": "Escreva sua cartinha nas próximas campanhas"
+  },
+  {
+   "tipo": "leg",
+   "a": 100.52,
+   "b": 102.8,
+   "html": "e, quem sabe, o próximo sonho realizado"
+  },
+  {
+   "tipo": "leg",
+   "a": 102.8,
+   "b": 103.45,
+   "html": "<em>é o seu</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 103.51,
+   "b": 105.46,
+   "html": "o prêmio que eu acabei de ganhar"
+  },
+  {
+   "tipo": "leg",
+   "a": 105.46,
+   "b": 108.08,
+   "html": "foi a minha filha… era o <em>sonho da vida dela</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 108.11,
+   "b": 109.08,
+   "html": "um <em>patins</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 109.11,
+   "b": 113.06,
+   "html": "na correria do dia a dia, a gente nunca tinha acesso <em>a esse sonho</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 113.5,
+   "b": 115.09,
+   "html": "Desejamos um <em>Feliz Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 115.24,
+   "b": 116.86,
+   "html": "com o propósito de acender"
+  },
+  {
+   "tipo": "leg",
+   "a": 116.98,
+   "b": 120.22,
+   "html": "o brilho no olhar de quem <em>alimenta os sonhos</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 120.267,
+   "b": 122.467,
+   "html": "e com todos esses <em>desejos</em>…"
+  },
+  {
+   "tipo": "leg",
+   "a": 122.517,
+   "b": 125.667,
+   "html": "que venha <em>2027</em>!"
+  }
+ ],
+ "zooms": [
+  [
+   2.2,
+   9.5,
+   1.0,
+   1.05
+  ],
+  [
+   9.5,
+   14.89,
+   1.0,
+   1.04
+  ],
+  [
+   42.49,
+   47.6,
+   1.0,
+   1.05
+  ],
+  [
+   103.457,
+   113.257,
+   1,
+   1.04
+  ],
+  [
+   87.157,
+   90.157,
+   1,
+   1.06
+  ],
+  [
+   97.657,
+   100.657,
+   1,
+   1.05
+  ],
+  [
+   120.224,
+   125.824,
+   1,
+   1.04
+  ]
+ ],
+ "sons": [
+  [
+   "pop",
+   2.25,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   19.75,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   24.55,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   31.25,
+   0.07
+  ],
+  [
+   "pop",
+   43.0,
+   0.1
+  ],
+  [
+   "whoosh-short",
+   47.55,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   58.807,
+   0.06
+  ],
+  [
+   "whoosh",
+   63.007,
+   0.07
+  ],
+  [
+   "pop",
+   73.177,
+   0.05
+  ],
+  [
+   "pop",
+   73.377,
+   0.045
+  ],
+  [
+   "pop",
+   73.577,
+   0.045
+  ],
+  [
+   "riser",
+   79.657,
+   0.05
+  ],
+  [
+   "impact-bass-1",
+   81.257,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   97.607,
+   0.06
+  ],
+  [
+   "whoosh",
+   103.407,
+   0.07
+  ],
+  [
+   "whoosh-short",
+   113.207,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   120.174,
+   0.06
+  ],
+  [
+   "whoosh-cinematic",
+   125.724,
+   0.1
+  ],
+  [
+   "impact-bass-2",
+   125.864,
+   0.08
+  ],
+  [
+   "whoosh",
+   126.724,
+   0.06
+  ],
+  [
+   "chime",
+   128.324,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   128.524,
+   0.05
+  ],
+  [
+   "pop",
+   129.124,
+   0.05
+  ]
+ ],
+ "semVinheta": true,
+ "fimLongo": true,
+ "lugarTop": 30
+}

@@ -1,0 +1,20 @@
+# nome centro_inicio centro_fim (fração da largura onde fica o assunto)
+intro 0.66 0.50
+sem 0.53 0.53
+com 0.50 0.50
+caminho 0.58 0.58
+escada 0.55 0.55
+entrando 0.56 0.62
+bike 0.50 0.42
+ombro 0.45 0.45
+leitura 0.54 0.54
+e1 0.60 0.52
+e2 0.55 0.56
+e3 0.40 0.48
+e4 0.60 0.55
+e5 0.55 0.50
+e6 0.55 0.55
+e7 0.50 0.50
+e10 0.60 0.62
+e11 0.45 0.45
+e12 0.45 0.45

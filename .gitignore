@@ -24,3 +24,19 @@ departamentos/design/entregas/
 
 # fotos da UP tiradas do app (não publicar)
 departamentos/app-qg/fotos-up-tiradas-do-app/
+
+# temporários de renderização do HyperFrames
+.render.hf-transaction-*/
+work-*-*/
+render.log
+.*.hf-transaction-*/
+_tecnico/musicas/*.mp3
+_tecnico/hyperframes/demo-*/
+_tecnico/natal-inst/agrupados.txt*
+_tecnico/natal-inst/grupo.txt
+_tecnico/natal-inst/*.cube
+_tecnico/natal-inst/*.log
+_tecnico/natal-narr/*.wav
+_tecnico/natal-narr/seg/
+_tecnico/natal-narr/*.mp4
+_tecnico/natal-narr/*.log

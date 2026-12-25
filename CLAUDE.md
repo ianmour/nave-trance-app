@@ -39,7 +39,7 @@ Os vídeos são para a marca **ianmour** e para os clientes dela. (O nome da pas
 5. **Esperar a pessoa aprovar** (ou ajustar a lista).
 6. **Cortar** com o FFmpeg, sem tocar no original.
 7. **Prévia** em `previas/`, para a pessoa assistir.
-8. **Exportar** a versão final em `final/`.
+8. **Exportar** a versão final em `final/`. **Entregar só o arquivo de alta qualidade** (a pessoa não quer a versão leve junto).
 9. **Só se a pessoa pedir:** legenda e animação com o HyperFrames. O projeto fica em `_tecnico/hyperframes/` e o resultado vai para `final/`.
 
 Ferramenta pronta para os passos 2 a 8: `_tecnico/scripts/editor.mjs` (rode sem argumentos para ver o uso).
@@ -54,6 +54,7 @@ Quando ela disser "mandei", listar a pasta (`https://drive.google.com/embeddedfo
 
 - **Imagens:** `_tecnico/scripts/buscar-imagem.mjs "<busca em inglês>" <pasta> [qtd] [vertical|horizontal]`. Rodar com `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt NODE_NO_WARNINGS=1` (senão o Node não sai para a internet). Fotos reais de licença livre (Openverse/Flickr/Wikimedia). **Sempre abrir e olhar cada imagem antes de usar** — a busca às vezes traz coisa errada. Créditos ficam em `CREDITOS.md` na pasta; passar para a pessoa colocar no post.
 - **Músicas: NÃO colocar música de fundo** (a pessoa detestou todas as testadas — inclusive as "sérias" de piano/ambiente, que soaram como "sonho, paz, esperança"; o conteúdo pede seriedade/firmeza). Ela mesma põe música depois, se quiser.
+- **NUNCA usar o efeito "sparkle" (brilhinho)** — a pessoa detestou e pediu para nunca mais usar.
 - **Efeitos sonoros: ela AMA.** sempre colocar, caprichado — whoosh nas transições, pop quando algo aparece, cliques, digitação, impactos, subidas de tensão antes de momentos fortes, sons de interface. Sempre abaixo da voz.
 - **Efeitos sonoros:** os 21 que vêm no HyperFrames (`/root/.claude/skills/media-use/audio/assets/sfx/`). Freesound só com chave gratuita da pessoa.
 - **Voz escolhida para narrações: Onyx** (`am_onyx`, voz grave; a pessoa também gostou do Nicola `im_nicola`). Vozes com mistura/velocidade: `_tecnico/scripts/voz-mistura.py "<texto|arquivo>" "am_onyx:1.0" <velocidade> saida.wav` (rodar com `/root/tools/kokoro-venv/bin/python -I`). Rejeitadas: Alex, Santa, Dora não se aplica a homem, e versões com tom abaixado artificialmente.

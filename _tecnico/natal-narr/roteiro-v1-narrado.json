@@ -1,0 +1,430 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "flocos": 22,
+ "corOriginal": true,
+ "dur": 86.4234,
+ "fim": {
+  "s": "Feliz Natal",
+  "m": "SONHO DE NATAL 2026",
+  "logo": "assets/logo-rh-na-alma.png"
+ },
+ "textos": [
+  {
+   "tipo": "leg",
+   "a": 2.25,
+   "b": 5.15,
+   "html": "Papai Noel, <em>acorda</em>, homem!"
+  },
+  {
+   "tipo": "leg",
+   "a": 5.2,
+   "b": 7.15,
+   "html": "tu acha que dezembro tem 60 dias?"
+  },
+  {
+   "tipo": "leg",
+   "a": 7.2,
+   "b": 9.4,
+   "html": "Oxe… e já é <em>Natal</em>?"
+  },
+  {
+   "tipo": "leg",
+   "a": 9.55,
+   "b": 12.0,
+   "html": "temos uma <em>missão especial</em> na Almaviva"
+  },
+  {
+   "tipo": "leg",
+   "a": 12.05,
+   "b": 14.8,
+   "html": "temos muita gente <em>esperando por nós</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 15.3,
+   "b": 16.64,
+   "html": "O <em>Natal</em> tem um jeito especial"
+  },
+  {
+   "tipo": "leg",
+   "a": 16.64,
+   "b": 18.25,
+   "html": "de lembrar a gente"
+  },
+  {
+   "tipo": "leg",
+   "a": 18.25,
+   "b": 19.69,
+   "html": "do que <em>realmente importa</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 20.62,
+   "b": 21.34,
+   "html": "E às vezes,"
+  },
+  {
+   "tipo": "leg",
+   "a": 21.34,
+   "b": 23.04,
+   "html": "tudo começa com <em>uma carta</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 23.15,
+   "b": 25.97,
+   "html": "algumas palavras escritas com <em>esperança</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 25.97,
+   "b": 27.22,
+   "html": "sonhos e o desejo"
+  },
+  {
+   "tipo": "leg",
+   "a": 27.22,
+   "b": 28.89,
+   "html": "de viver um <em>momento especial</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 29.41,
+   "b": 31.29,
+   "html": "Na campanha <em>Sonho de Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 31.42,
+   "b": 33.41,
+   "html": "cada carta trouxe uma história"
+  },
+  {
+   "tipo": "leg",
+   "a": 33.76,
+   "b": 36.21,
+   "html": "um pedido e, principalmente,"
+  },
+  {
+   "tipo": "leg",
+   "a": 36.29,
+   "b": 38.09,
+   "html": "a oportunidade de <em>fazer a diferença</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 38.2,
+   "b": 39.25,
+   "html": "na vida de alguém"
+  },
+  {
+   "tipo": "leg",
+   "a": 39.25,
+   "b": 40.53,
+   "html": "e quando chegou a hora"
+  },
+  {
+   "tipo": "leg",
+   "a": 40.53,
+   "b": 43.87,
+   "html": "de transformar esses desejos <em>em realidade</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 44.05,
+   "b": 46.09,
+   "html": "não faltaram <em>sorrisos</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 46.09,
+   "b": 47.29,
+   "html": "<em>surpresas</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 47.39,
+   "b": 49.07,
+   "html": "<em>abraços</em> e muita emoção"
+  },
+  {
+   "tipo": "leg",
+   "a": 49.49,
+   "b": 51.49,
+   "html": "Teve quem se emocionasse ao receber"
+  },
+  {
+   "tipo": "leg",
+   "a": 51.49,
+   "b": 53.69,
+   "html": "quem vibrasse junto e descobrisse"
+  },
+  {
+   "tipo": "leg",
+   "a": 53.79,
+   "b": 56.32,
+   "html": "que fazer parte de um sonho <em>também é um presente</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 56.43,
+   "b": 58.49,
+   "html": "Mais do que entregar presentes"
+  },
+  {
+   "tipo": "leg",
+   "a": 58.49,
+   "b": 60.99,
+   "html": "vivemos momentos que ficam <em>na memória</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 60.99,
+   "b": 62.29,
+   "html": "e nos lembram da força"
+  },
+  {
+   "tipo": "leg",
+   "a": 62.29,
+   "b": 64.13,
+   "html": "que existe em um <em>gesto de carinho</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 64.29,
+   "b": 66.59,
+   "html": "porque o verdadeiro <em>espírito do Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 66.59,
+   "b": 67.99,
+   "html": "está em fazer o bem"
+  },
+  {
+   "tipo": "leg",
+   "a": 68.1,
+   "b": 70.54,
+   "html": "compartilhar alegria e perceber que"
+  },
+  {
+   "tipo": "leg",
+   "a": 70.54,
+   "b": 71.17,
+   "html": "<em>juntos</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 71.21,
+   "b": 73.69,
+   "html": "podemos tornar <em>sonhos em realidade</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 73.89,
+   "b": 76.53,
+   "html": "Escreva sua cartinha nas próximas campanhas"
+  },
+  {
+   "tipo": "leg",
+   "a": 76.53,
+   "b": 78.81,
+   "html": "e, quem sabe, o próximo sonho realizado"
+  },
+  {
+   "tipo": "leg",
+   "a": 78.81,
+   "b": 79.59,
+   "html": "<em>é o seu</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 79.87,
+   "b": 81.46,
+   "html": "Desejamos um <em>Feliz Natal</em>"
+  },
+  {
+   "tipo": "leg",
+   "a": 81.61,
+   "b": 83.23,
+   "html": "com o propósito de acender"
+  },
+  {
+   "tipo": "leg",
+   "a": 83.35,
+   "b": 86.59,
+   "html": "o brilho no olhar de quem <em>alimenta os sonhos</em>"
+  },
+  {
+   "tipo": "lugar",
+   "a": 29.16,
+   "b": 32.46,
+   "nome": "Salvador Lyra",
+   "m": ""
+  },
+  {
+   "tipo": "lugar",
+   "a": 38.36,
+   "b": 41.66,
+   "nome": "Benedito Bentes",
+   "m": ""
+  },
+  {
+   "tipo": "lugar",
+   "a": 42.56,
+   "b": 46.06,
+   "nome": "Nossa Senhora|do Socorro",
+   "m": "",
+   "tam": 118
+  }
+ ],
+ "zooms": [
+  [
+   2.2,
+   9.5,
+   1.0,
+   1.05
+  ],
+  [
+   9.5,
+   14.89,
+   1.0,
+   1.04
+  ],
+  [
+   19.79,
+   29.0567,
+   1,
+   1.05
+  ],
+  [
+   62.357,
+   66.357,
+   1,
+   1.06
+  ],
+  [
+   73.357,
+   76.357,
+   1,
+   1.05
+  ],
+  [
+   79.823,
+   86.423,
+   1,
+   1.05
+  ]
+ ],
+ "sons": [
+  [
+   "pop",
+   2.25,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   14.84,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   14.84,
+   0.06
+  ],
+  [
+   "whoosh-short",
+   19.74,
+   0.06
+  ],
+  [
+   "whoosh",
+   29.007,
+   0.07
+  ],
+  [
+   "whoosh",
+   38.207,
+   0.07
+  ],
+  [
+   "whoosh",
+   42.407,
+   0.07
+  ],
+  [
+   "pop",
+   49.377,
+   0.05
+  ],
+  [
+   "pop",
+   49.577,
+   0.045
+  ],
+  [
+   "pop",
+   49.777,
+   0.045
+  ],
+  [
+   "whoosh-short",
+   55.807,
+   0.06
+  ],
+  [
+   "impact-bass-1",
+   62.357,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   73.307,
+   0.06
+  ],
+  [
+   "riser",
+   76.823,
+   0.05
+  ],
+  [
+   "whoosh",
+   79.773,
+   0.07
+  ],
+  [
+   "whoosh-cinematic",
+   86.323,
+   0.1
+  ],
+  [
+   "impact-bass-2",
+   86.463,
+   0.08
+  ],
+  [
+   "whoosh",
+   87.323,
+   0.06
+  ],
+  [
+   "chime",
+   88.923,
+   0.05
+  ],
+  [
+   "whoosh-short",
+   89.123,
+   0.05
+  ],
+  [
+   "pop",
+   89.723,
+   0.05
+  ]
+ ],
+ "semVinheta": true,
+ "fimLongo": true,
+ "lugarTop": 30
+}

@@ -10,7 +10,7 @@
   if (U.tema) { var rs = document.documentElement.style; Object.keys(U.tema).forEach(function (k) { rs.setProperty('--' + k, U.tema[k]); }); }
   var D = ler(CHAVE), primeiraVez = !D;
   D = D || {};
-  D.meus = D.meus || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
+  D.meus = D.meus || {}; D.alarmes = D.alarmes || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
   D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.ajustes = D.ajustes || []; D.listas = D.listas || {}; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
   if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
@@ -806,8 +806,9 @@
     var sem = meus.filter(function (d) { return !d.comeco; });
     if (sem.length) h += '<div class="secao" style="margin-top:18px"><h2>Sem horário ainda</h2></div><div class="lista">' + sem.map(function (d) { return linhaDJ(d, c, true); }).join('') + '</div>';
     var futuros = meus.filter(function (d) { return d.comeco && d.comeco > new Date(); }).length;
-    h += '<div class="botoes"><button class="btn largo" data-acao="copiar-agenda"' + (futuros ? '' : ' disabled') + '>Mandar meus ' + futuros + ' set(s) pro Claude pôr na agenda</button></div>';
-    h += '<p class="dica">Lá não tem internet: os avisos vêm da sua <b>Agenda Google</b>, que toca mesmo offline. Quando os horários saírem, toque no botão acima e cole a mensagem na conversa com o Claude. Com o app aberto, ele também avisa 15 min antes.</p>';
+    var semAl = meus.filter(function (d) { return d.comeco && d.fimData > new Date() && !D.alarmes[d.id]; }).length;
+    h += '<div class="botoes"><button class="btn largo" data-acao="alarmes-todos"' + (futuros ? '' : ' disabled') + '>' + ic('sino') + (semAl ? 'Pôr alarme nos ' + semAl + ' que faltam' : 'Pôr de novo os ' + futuros + ' alarme(s) na agenda') + '</button></div>';
+    h += '<p class="dica">Toda vez que você marca um DJ, ele entra aqui e vai pra <b>agenda do celular com um alarme 30 min antes</b>, dizendo o palco: é só tocar em “Adicionar”. A agenda toca mesmo sem internet. Na hora de começar, o app só mostra um aviso, sem alarme. Tirou o DJ? O app manda tirar o alarme também.</p>';
     return h;
   };
   /* ---------- avatar do DJ (sem foto): cor do palco + desenho do estilo + iniciais ---------- */
@@ -830,6 +831,7 @@
     var p = palco(d.palco), on = !!D.meus[d.id], agora = new Date(), cls = 'item' + (c && c[d.id] ? ' conflito' : '') + (d.fimData && d.fimData < agora ? ' passou' : '');
     var info = (comFoto ? esc(p.nome) + ' · ' : '') + (d.sub ? esc(d.sub) + ' · ' : '') + horaTxt(d);
     var qm = quemMarcou(d.id); if (qm.length) info += '<br><span class="tag verde">👥 ' + (D.meus[d.id] ? 'junto com ' : '') + esc(qm.join(', ')) + '</span>';
+    if (on && D.alarmes[d.id] && d.comeco && d.fimData > agora) info += ' <span class="tag verde">⏰ alarme</span>';
     if (c && c[d.id]) info += '<br><span class="tag">choque com ' + esc(c[d.id].join(', ')) + '</span>';
     if (TEM_VOLTA && d.comeco && d.comeco >= VOLTA) info += '<br><span class="tag coral">depois da sua volta</span>';
     return '<div class="' + cls + '">' + avatarDJ(d) + '<button class="corpo" data-editar="' + d.id + '"><div class="nome">' + esc(d.nome) + '</div><div class="info">' + info + '</div></button>' +
@@ -1797,9 +1799,45 @@
       x.alarmes.forEach(function (a) { ics.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.titulo, 'TRIGGER:-PT' + a + 'M', 'END:VALARM'); });
       ics.push('END:VEVENT'); });
     ics.push('END:VCALENDAR');
-    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics.join('\r\n')), a = document.createElement('a');
-    a.href = url; a.download = 'festoff-viagem.ics'; document.body.appendChild(a); a.click(); a.remove();
+    baixarICS(ics, 'festoff-viagem.ics');
     aviso('Abrindo a agenda: toque em "Adicionar"');
+  }
+  function baixarICS(ics, arquivo) {
+    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics.join('\r\n')), a = document.createElement('a');
+    a.href = url; a.download = arquivo; document.body.appendChild(a); a.click(); a.remove();
+  }
+  /* ---------- alarme dos DJs: cada DJ marcado vira um evento na agenda do celular, com UM alarme 30 min antes (DJ + palco).
+     A agenda toca mesmo sem internet. Mesmo UID por DJ: tirar o DJ manda o cancelamento do mesmo evento. ---------- */
+  function icsUTC(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; }
+  function icsTxt(t) { return String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\n/g, ' '); }
+  function eventoDJ(d, cancelar) {
+    var p = palco(d.palco), nome = icsTxt(d.nome), l = ['BEGIN:VEVENT', 'UID:festoff-' + (U.id || 'fest') + '-' + d.id + '@festoff.com.br', 'DTSTAMP:' + icsUTC(new Date()),
+      'SEQUENCE:' + (cancelar ? 1 : 0), 'DTSTART:' + icsUTC(d.comeco), 'DTEND:' + icsUTC(d.fimData), 'SUMMARY:🎧 ' + nome + ' · ' + icsTxt(p.nome + (d.sub ? ' (' + d.sub + ')' : '')),
+      'LOCATION:' + icsTxt(p.nome + ' · ' + (U.nomeCurto || U.festival || 'Festival'))];
+    if (cancelar) l.push('STATUS:CANCELLED');
+    else l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + nome + ' toca daqui a 30 min. Bora pro ' + icsTxt(p.nome) + '!', 'TRIGGER:-PT30M', 'END:VALARM');
+    l.push('END:VEVENT'); return l;
+  }
+  function agendaDJs(lista, cancelar) {
+    if (!lista.length) return;
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FestOff//DJs//PT', 'METHOD:' + (cancelar ? 'CANCEL' : 'PUBLISH')];
+    lista.forEach(function (d) { ics = ics.concat(eventoDJ(d, cancelar)); });
+    ics.push('END:VCALENDAR');
+    baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics');
+  }
+  function djPorId(id) { return todosDJs().filter(function (x) { return x.id === id; })[0]; }
+  // Marcar/desmarcar um DJ: na lista e no alarme juntos
+  function marcarDJ(id) {
+    var d = djPorId(id), futuro = d && d.comeco && d.fimData > new Date();
+    if (D.meus[id]) {
+      delete D.meus[id];
+      var tinha = D.alarmes[id]; delete D.alarmes[id]; gravar();
+      if (tinha && futuro) { agendaDJs([d], true); return 'Saiu do Meu dia. Se o alarme continuar na agenda, apague ele lá'; }
+      return 'Saiu do Meu dia';
+    }
+    D.meus[id] = true;
+    if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
+    gravar(); return d && !d.comeco ? 'No Meu dia (o horário ainda não saiu)' : 'No Meu dia';
   }
   function folhaViagem() {
     var agora = new Date();
@@ -2027,7 +2065,7 @@
     if (ds.pchip) return focarPalco(ds.pchip);
     if (ds.palco) return abrirPalco(ds.palco);
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
-    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; if (D.meus[ds.marcar]) delete D.meus[ds.marcar]; else D.meus[ds.marcar] = true; gravar(); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } return aviso(D.meus[ds.marcar] ? 'Na sua lista' : 'Fora da sua lista'); }
+    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } return aviso(msg); }
     if (ds.editar) return folhaDJ(ds.editar);
     if (t.closest('.it-ck[data-arrastou]')) return;
     if (ds.itensGrupo) return abrirGrupoItens(ds.itensGrupo);
@@ -2136,8 +2174,9 @@
       case 'colar': return folhaColar(ds.palcoDj);
       case 'importar-lista': return importarLista(ds.palcoDj);
       case 'salvar-dj': return salvarDJ(ds.id);
-      case 'apagar-dj': if (confirm('Apagar este DJ?')) { D.apagados[ds.id] = true; delete D.meus[ds.id]; gravar(); fecharFolha(); redesenhar(); } return;
+      case 'apagar-dj': if (confirm('Apagar este DJ?')) { if (D.meus[ds.id]) marcarDJ(ds.id); D.apagados[ds.id] = true; gravar(); fecharFolha(); redesenhar(); } return;
       case 'copiar-agenda': return copiarAgenda();
+      case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz); redesenhar(); return aviso('Abrindo a agenda: toque em "Adicionar"'); }
       case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
       case 'seguir': D.seguir = !D.seguir; gravar(); if (D.seguir) { ligarBussola(); ligarGPS(function () { atualizarMapa(); var e1 = ondeEstou(); if (e1 && e1.gps) vis.centrar(e1.x, e1.y); }); var e2 = ondeEstou(); if (e2 && e2.gps) vis.centrar(e2.x, e2.y); } redesenhar(); return aviso(D.seguir ? 'O mapa vai acompanhar você' : 'Mapa livre');
       case 'calibrar': ligarGPS(); modo = mapaPadrao() ? { tipo: 'calib', texto: 'Toque no mapa <b>exatamente onde você está</b> agora' } : { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();
@@ -2174,13 +2213,16 @@
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.target.id === 'valor-gasto' || ev.target.id === 'desc-gasto')) { anotarGasto(); return; } if (ev.key === 'Enter' && ev.target.id === 'take-frase') { salvarTake(); return; } if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });
 
-  /* ---------- aviso 15 min antes (com o app aberto) ---------- */
+  /* ---------- aviso silencioso na hora do set (com o app aberto) ---------- */
   var avisados = {};
   function vigiarSets() {
     var agora = new Date();
     meusDJs().forEach(function (d) {
       if (!d.comeco || avisados[d.id]) return; var ms = d.comeco - agora;
-      if (ms > 0 && ms <= 15 * 60000) { avisados[d.id] = 1; aviso(d.nome + ' começa em ' + falta(ms) + ' · ' + palco(d.palco).nome); }
+      if (ms > -2 * 60000 && ms <= 5 * 60000) { avisados[d.id] = 1; var tt = d.nome + (ms > 60000 ? ' começa em ' + falta(ms) : ' vai começar'), cc = palco(d.palco).nome;
+        aviso(tt + ' · ' + cc);
+        // aviso silencioso (sem alarme), se o celular deixar
+        try { if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(function (r) { r.showNotification(tt, { body: cc, silent: true, tag: 'set-' + d.id, icon: 'icones/mandala-192.png' }); }); } catch (e) {} }
     });
   }
 

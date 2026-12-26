@@ -489,7 +489,7 @@
     if (cc && cc.lugares) cc.lugares.forEach(function (l) { mk('<span class="cidade' + (l.ruim ? ' ruim' : '') + '">' + esc(l.nome) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
     if (cc && cc.alertas) cc.alertas.forEach(function (l) { mk('<span class="alerta-estrada">' + esc(l.texto) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
     mk('<span class="festa-rot"><img src="icones/mandala-transparente-512.png" alt="">Local da festa</span>', 50, 50, 'center', 'festa-mk');
-    (U.marcos || []).forEach(function (m) { mk('<span class="marco fixo">' + esc(m.nome) + '</span>', m.x, m.y, 'center', m.principal ? 'perto' : 'pertinho'); });
+    (U.marcos || []).forEach(function (m) { mk('<span class="marco fixo">' + esc(m.nome) + '</span>', m.x, m.y, 'top', m.principal ? 'perto' : 'pertinho'); });
     U.palcos.forEach(function (p) { var q = posPalco(p), dj = tocandoEm(p.id, agora), meu = dj && D.meus[dj.id];
       mk('<button class="pin' + (p.id === D.sel ? ' sel' : '') + (p.confirmar && !D.pos[p.id] ? ' duvida' : '') + (meu ? ' ao-vivo' : '') + '" data-pin="' + p.id + '" style="--cor:' + p.cor + '"><span class="nome">' + esc(p.nome) + (dj ? ' · ' + esc(dj.nome) : '') + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', q.x, q.y, 'bottom', 'medio' + (p.id === D.sel ? ' frente' : '')); });
     var cp = campingPos(); if (cp) mk('<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', cp.x, cp.y, 'bottom', 'medio');

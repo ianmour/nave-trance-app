@@ -6,7 +6,7 @@ import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 
 const ARQ = { arv: ['tree_default', 'tree_detailed', 'tree_oak', 'tree_fat'], coq: ['tree_palmDetailedTall', 'tree_palmBend', 'tree_palmTall', 'palm-detailed-bend'], tenda: ['tent_detailedOpen', 'tent_smallClosed', 'tent_detailedClosed'], barco: ['ship-medium'] };
 
-let MODELOS = null, RENDER = null;
+let MODELOS = null, RENDER = null; const LUGARES3D = []; // placas que sempre olham pra câmera
 function carregar(nome) { return new Promise((ok, erro) => new GLTFLoader().load('modelos3d/' + nome + '.glb', (g) => ok(g.scene), undefined, erro)); }
 
 // junta as peças de um modelo (cada material vira uma peça) já na altura pedida, com a base no chão
@@ -84,6 +84,50 @@ export async function instalar(map, cfg) {
     const band = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, emissive: c, emissiveIntensity: NOITE ? .6 : .15 })); band.position.set(2, h0 + alto + 4.6, 0); g.add(band);
     g.traverse((o) => { o.castShadow = true; }); cena.add(g);
   });
+
+  // lugares do mapa oficial (Camping Artistas, Vila Mundo, Posto Médico...): um modelo simples que lembra cada espaço
+  if (!E3) {
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o, NOITE && !o.emissive ? { color: new THREE.Color(c).multiplyScalar(.7) } : {}));
+    const brilho = (c, k = .5) => M(c, { emissive: new THREE.Color(c), emissiveIntensity: NOITE ? k : .05 });
+    const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); g.add(me); return me; };
+    const placa = (txt, fundo, frente) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c2 = cv.getContext('2d');
+      c2.fillStyle = fundo; c2.beginPath(); c2.arc(64, 64, 62, 0, 7); c2.fill(); c2.fillStyle = frente; c2.font = 'bold 86px Poppins, Arial, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText(txt, 64, 70);
+      const tx = new THREE.CanvasTexture(cv); return new THREE.MeshStandardMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: NOITE ? .35 : .05, emissiveMap: tx }); };
+    // tenda redonda de lona (bell tent): parede baixa + cone
+    const tendaBola = (g, r, c, x = 0, z = 0) => { const pf = [new THREE.Vector2(r, 0), new THREE.Vector2(r, r * .35), new THREE.Vector2(r * .55, r * .8), new THREE.Vector2(.15, r * 1.35)];
+      add(g, new THREE.LatheGeometry(pf, 20), M(c, { side: THREE.DoubleSide }), x, 0, z); add(g, new THREE.CylinderGeometry(.08, .08, r * .5, 5), M(0x8a6a44), x, r * 1.45, z); };
+    const F = {
+      banheiro: (g) => { for (let k = 0; k < 4; k++) { add(g, new THREE.BoxGeometry(1.3, 2.3, 1.3), M(0x2f7fd8), k * 1.5 - 2.25, 1.15, 0); add(g, new THREE.BoxGeometry(1.4, .15, 1.4), M(0xf2f2f2), k * 1.5 - 2.25, 2.35, 0); } },
+      posto: (g) => { add(g, new THREE.BoxGeometry(9, 3.6, 7), M(0xf6f6f2), 0, 1.8, 0); const t = add(g, new THREE.CylinderGeometry(.01, 6.4, 2.4, 4), M(0xf6f6f2), 0, 4.8, 0); t.rotation.y = Math.PI / 4; t.scale.set(1, 1, .8);
+        const cruz = brilho(0xe5383b, .9); add(g, new THREE.BoxGeometry(3.2, .25, 1), cruz, 0, 6.2, 0); add(g, new THREE.BoxGeometry(1, .25, 3.2), cruz, 0, 6.2, 0);
+        const pl = add(g, new THREE.PlaneGeometry(2.4, 2.4), placa('+', '#ffffff', '#e5383b'), 0, 2.2, 3.55); },
+      bar: (g) => { add(g, new THREE.BoxGeometry(10, 1.2, 2.2), M(0x8a5a30), 0, .6, 0); add(g, new THREE.BoxGeometry(10.6, .2, 2.8), M(0xd9a066), 0, 1.3, 0);
+        for (let k = 0; k < 5; k++) { const tri = add(g, new THREE.ConeGeometry(1.8, 3.2, 3), brilho(k % 2 ? 0xff7a2f : 0xff5e3a, .5), k * 2.6 - 5.2, 4.6 + (k % 2) * .6, -1.6); tri.rotation.z = Math.PI; }
+        for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.12, .12, 5, 5), M(0x8a6a44), k * 5 - 5, 2.5, -1.6); },
+      info: (g) => { add(g, new THREE.CylinderGeometry(1.6, 1.8, 2.4, 8), M(0x2b2a4a), 0, 1.2, 0); add(g, new THREE.ConeGeometry(2.4, 1.4, 8), M(0xffb703), 0, 3.1, 0);
+        add(g, new THREE.CylinderGeometry(.1, .1, 2.6, 5), M(0xdddddd), 0, 4.6, 0); const pl = add(g, new THREE.PlaneGeometry(2.2, 2.2), placa('i', '#00c2a8', '#ffffff'), 0, 6.4, 0); pl.userData.vira = true; },
+      hidrata: (g) => { add(g, new THREE.CylinderGeometry(1.6, 1.6, 2.6, 16), M(0x5fb8f2), 0, 1.3, 0); add(g, new THREE.CylinderGeometry(1.7, 1.7, .3, 16), M(0xffffff), 0, 2.7, 0);
+        const gota = new THREE.Group(); add(gota, new THREE.SphereGeometry(1, 16, 12), brilho(0x1e90ff, .8)); const pt = add(gota, new THREE.ConeGeometry(.86, 1.5, 16), brilho(0x1e90ff, .8), 0, .95, 0); pt.scale.set(1, 1, 1); gota.position.y = 5; g.add(gota); },
+      mulher: (g) => { add(g, new THREE.SphereGeometry(5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9b3dd6, { side: THREE.DoubleSide })); add(g, new THREE.TorusGeometry(5, .25, 6, 32), M(0xf3e8ff), 0, .2, 0).rotation.x = Math.PI / 2;
+        const pl = add(g, new THREE.PlaneGeometry(2.6, 2.6), placa('♀', '#ffffff', '#9b3dd6'), 0, 7, 0); pl.userData.vira = true; },
+      cura: (g) => { const d = add(g, new THREE.IcosahedronGeometry(5.5, 1), M(0x5cbf6a, { flatShading: true, side: THREE.DoubleSide, transparent: true, opacity: .9 })); d.position.y = 0;
+        add(g, new THREE.IcosahedronGeometry(5.55, 1), new THREE.MeshBasicMaterial({ color: NOITE ? 0xb6ffb0 : 0x2f6b36, wireframe: true })); add(g, new THREE.CylinderGeometry(6, 6, .3, 24), M(0xd8c3a0), 0, -.15, 0); },
+      multi: (g) => { add(g, new THREE.CylinderGeometry(4.5, 4.5, 2.6, 20), M(0xc9773b), 0, 1.3, 0); add(g, new THREE.ConeGeometry(5.4, 3.6, 20), M(0x8f4a24), 0, 4.4, 0);
+        [.7, 1.6, 2.2].forEach((y, k) => add(g, new THREE.CylinderGeometry(4.55, 4.55, .22, 20, 1, true), M([0xffb703, 0x00a892, 0xc13cff][k], { side: THREE.DoubleSide }), 0, y, 0)); },
+      jardim: (g) => { add(g, new THREE.CylinderGeometry(5.5, 5.5, .4, 28), M(0x4c8a3a), 0, .2, 0); const cs = [0xff5e3a, 0xffb703, 0xc13cff, 0xff4f6d, 0xffffff, 0x7b5cff];
+        for (let k = 0; k < 26; k++) { const a = k * 2.4, rr = 1 + (k % 9) * .5, x = Math.cos(a) * rr, z = Math.sin(a) * rr; add(g, new THREE.CylinderGeometry(.06, .06, 1.2, 4), M(0x2f6b36), x, 1, z); add(g, new THREE.SphereGeometry(.38, 8, 6), brilho(cs[k % cs.length], .4), x, 1.7, z); } },
+      playground: (g) => { [[0, 0, 0xff5e3a], [2.6, 1.2, 0xffb703], [-2.4, 1.6, 0x00c2a8], [1, -2.4, 0xc13cff]].forEach((b) => add(g, new THREE.TorusGeometry(1, .38, 8, 20), brilho(b[2], .4), b[0], .4, b[1]).rotation.x = Math.PI / 2); },
+      comida: (g) => { [0xff5e3a, 0xffb703, 0x00a892].forEach((c, k) => { add(g, new THREE.BoxGeometry(3, 2, 2.4), M(0xe9dcc5), k * 3.6 - 3.6, 1, 0); const t = add(g, new THREE.BoxGeometry(3.4, .2, 3), brilho(c, .4), k * 3.6 - 3.6, 2.4, .3); t.rotation.x = -.18; }); },
+      artistas: (g) => { tendaBola(g, 4.2, 0x8e44d6); [[7, 2], [-6, 3], [4, -6], [-5, -5], [9, -3]].forEach((t) => tendaBola(g, 1.6, 0x7a4fd0, t[0], t[1])); },
+      vila: (g) => { tendaBola(g, 4.5, 0xf4efe4); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; tendaBola(g, 2, k % 2 ? 0x9fc3e6 : 0xf4efe4, Math.cos(a) * 9, Math.sin(a) * 9); } }
+    };
+    const qual = (n) => { n = n.toLowerCase(); if (/banheiro/.test(n)) return 'banheiro'; if (/posto m/.test(n)) return 'posto'; if (/bar/.test(n)) return 'bar'; if (/info/.test(n)) return 'info';
+      if (/hidrata/.test(n)) return 'hidrata'; if (/mulher/.test(n)) return 'mulher'; if (/cura/.test(n)) return 'cura'; if (/multi/.test(n)) return 'multi'; if (/jardim/.test(n)) return 'jardim';
+      if (/playground/.test(n)) return 'playground'; if (/comida/.test(n)) return 'comida'; if (/artista/.test(n)) return 'artistas'; if (/vila mundo/.test(n)) return 'vila'; return null; };
+    LUGARES3D.length = 0;
+    (cfg.U.marcos || []).forEach((m) => { const t = qual(m.nome); if (!t) return; const [x, z] = xz(...LL(m.x, m.y)), g = new THREE.Group(); g.position.set(x, 0, z);
+      try { F[t](g); } catch (e) { return; } g.rotation.y = -.5; g.scale.setScalar(t === 'banheiro' ? 1.6 : 1.9); g.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.userData.vira) LUGARES3D.push(o); } }); cena.add(g); });
+  }
 
   const normais = new THREE.TextureLoader().load('modelos3d/texturas/waternormals.jpg'); normais.wrapS = normais.wrapT = THREE.RepeatWrapping;
   // mar: usa o contorno real do oceano (OpenStreetMap), o mesmo do satélite

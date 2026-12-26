@@ -21,6 +21,7 @@ export class Relatorio extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS inscricoes (festival TEXT, endpoint TEXT, p256dh TEXT, auth TEXT, em INTEGER, PRIMARY KEY (festival, endpoint))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS fotos (festival TEXT, aparelho TEXT, id TEXT, t INTEGER, tag TEXT, palco TEXT, dj TEXT, mini BLOB, grande BLOB, em INTEGER, PRIMARY KEY (festival, aparelho, id))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS marcados (festival TEXT, aparelho TEXT, ids TEXT, em INTEGER, PRIMARY KEY (festival, aparelho))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS agendas (aparelho TEXT PRIMARY KEY, ics TEXT, em INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS pesquisa (festival TEXT, aparelho TEXT, dados TEXT, em INTEGER, PRIMARY KEY (festival, aparelho))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS envios (id INTEGER PRIMARY KEY AUTOINCREMENT, festival TEXT, payload TEXT, cursor INTEGER DEFAULT 0, total INTEGER, ok INTEGER DEFAULT 0, removidos INTEGER DEFAULT 0, falhas INTEGER DEFAULT 0, fim INTEGER, em INTEGER)`);
   }
@@ -56,6 +57,8 @@ export class Relatorio extends DurableObject {
         ON CONFLICT (festival, aparelho, dia) DO UPDATE SET dados = excluded.dados, em = excluded.em`, f, a, dia, JSON.stringify(d), Date.now());
     }
   }
+  guardarAgenda(a, ics) { this.sql.exec(`INSERT OR REPLACE INTO agendas VALUES (?, ?, ?)`, a, ics, Date.now()); }
+  agenda(a) { const r = this.sql.exec(`SELECT ics FROM agendas WHERE aparelho = ?`, a).toArray()[0]; return r ? r.ics : null; }
   guardarMarcados(f, a, ids) { this.sql.exec(`INSERT OR REPLACE INTO marcados VALUES (?, ?, ?, ?)`, f, a, JSON.stringify(ids), Date.now()); }
   marcados(f) { return this.sql.exec(`SELECT ids FROM marcados WHERE festival = ?`, f).toArray(); }
   guardarPesquisa(f, a, d) { this.sql.exec(`INSERT OR REPLACE INTO pesquisa VALUES (?, ?, ?, ?)`, f, a, JSON.stringify(d), Date.now()); }
@@ -201,6 +204,18 @@ export default {
       return new Response(t, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="festoff-djs.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
     const relat = env.RELATORIO.get(env.RELATORIO.idFromName('festoff'));
+    // Agenda assinada (iPhone): o app guarda aqui a lista de DJs do aparelho; o Calendário assina este endereço e se atualiza sozinho.
+    if (req.method === 'POST' && url.pathname === '/agenda') {
+      const txt = await req.text(); if (txt.length > 300000) return ok('grande demais', 413);
+      let j; try { j = JSON.parse(txt); } catch (e) { return ok('json', 400); }
+      if (!limpo(j.a, 40) || typeof j.ics !== 'string' || !j.ics.startsWith('BEGIN:VCALENDAR') || !j.ics.trimEnd().endsWith('END:VCALENDAR') || /<|>/.test(j.ics)) return ok('campos', 400);
+      await relat.guardarAgenda(j.a, j.ics); return ok('ok');
+    }
+    const mAg = url.pathname.match(/^\/agenda\/([\w-]{1,40})\.ics$/);
+    if (req.method === 'GET' && mAg) {
+      const t = (await relat.agenda(mAg[1])) || 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FestOff//DJs//PT\r\nX-WR-CALNAME:FestOff · meus DJs\r\nEND:VCALENDAR';
+      return new Response(t, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    }
     if (req.method === 'POST' && url.pathname === '/u') {
       const txt = await req.text(); if (txt.length > 20000) return ok('grande demais', 413);
       let j; try { j = JSON.parse(txt); } catch (e) { return ok('json', 400); }

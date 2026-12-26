@@ -76,6 +76,7 @@
   }
   /* ---------- notificações no celular (Web Push): a pessoa ativa num toque ---------- */
   var VAPID_PUB = 'BHmkso_S_uQ2RGDzQAsxrG59LfcaVw0yz6osUcxnQs91Op0MASsUFE6zxdvutdam5T5ZV9uTBC-Oa36ZN-thMn0';
+  var ehAndroid = /Android/i.test(navigator.userAgent);
   var ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var instalado = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   function pushPossivel() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -1826,17 +1827,24 @@
       ics.push('END:VEVENT'); });
     ics.push('END:VCALENDAR');
     baixarICS(ics, 'festoff-viagem.ics');
-    aviso('Abrindo a agenda: toque em "Adicionar"');
+    if (!ehIOS) aviso('Abrindo a agenda: toque em "Adicionar"');
   }
   function baixarICS(ics, arquivo) {
-    var txt = ics.join('\r\n');
-    // iPhone com internet: abre o link https do servidor (a tela "Adicionar" da agenda aparece com mais garantia)
-    if (ehIOS && navigator.onLine) {
+    var txt = ics.join('\r\n'), dados = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt);
+    // iPhone: o sistema só abre a agenda com um toque de verdade num link. Mostra um botão-link (https do servidor
+    // quando tem internet, que é o caminho mais garantido; sem internet, o arquivo gerado no celular).
+    if (ehIOS) {
       var b64 = btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      if (b64.length < 12000) { var l = document.createElement('a'); l.href = RELATORIO + '/agenda.ics?c=' + b64; l.target = '_blank'; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove(); return; }
+      var web = navigator.onLine && b64.length < 12000, tirar = /tirar/.test(arquivo), n = (txt.match(/BEGIN:VEVENT/g) || []).length;
+      var hf = ('<h2>' + (tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone') + '</h2>' +
+        '<p>Toque no botão abaixo. Vai abrir a agenda do iPhone: toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
+        '<a class="btn largo" id="abrir-agenda" href="' + (web ? RELATORIO + '/agenda.ics?c=' + b64 : dados) + '"' + (web ? ' target="_blank" rel="noopener"' : ' download="' + arquivo + '"') + ' style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+        '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>');
+      setTimeout(function () { abrirFolha(hf); }, 0);
+      return;
     }
-    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt), a = document.createElement('a');
-    a.href = url; a.download = arquivo; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a');
+    a.href = dados; a.download = arquivo; document.body.appendChild(a); a.click(); a.remove();
   }
   /* ---------- alarme dos DJs: cada DJ marcado vira um evento na agenda do celular, com UM alarme 30 min antes (DJ + palco).
      A agenda toca mesmo sem internet. Mesmo UID por DJ: tirar o DJ manda o cancelamento do mesmo evento. ---------- */
@@ -1852,19 +1860,39 @@
   }
   function agendaDJs(lista, cancelar) {
     if (!lista.length) return;
+    if (ehAndroid) { if (cancelar) return aviso('Abra a agenda do celular e apague o evento do DJ'); return folhaAgendaAndroid(lista); }
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FestOff//DJs//PT', 'METHOD:' + (cancelar ? 'CANCEL' : 'PUBLISH')];
     lista.forEach(function (d) { ics = ics.concat(eventoDJ(d, cancelar)); });
     ics.push('END:VCALENDAR');
     baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics');
+  }
+  // Android: a agenda do Google não abre arquivo de agenda. Abre a tela "Novo evento" da agenda do próprio celular,
+  // já preenchida (um DJ por toque). O Android não deixa o site escolher o lembrete: vale o padrão da agenda da pessoa.
+  function intentAgenda(d) {
+    var p = palco(d.palco), tit = '🎧 ' + d.nome + ' · ' + p.nome + (d.sub ? ' (' + d.sub + ')' : ''), loc = p.nome + ' · ' + (U.nomeCurto || U.festival || 'Festival');
+    var desc = d.nome + ' toca no ' + p.nome + '. Deixe um lembrete 30 min antes.';
+    var g = function (x) { return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var web = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(tit) + '&dates=' + g(d.comeco) + '/' + g(d.fimData) + '&location=' + encodeURIComponent(loc) + '&details=' + encodeURIComponent(desc);
+    return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;l.beginTime=' + d.comeco.getTime() + ';l.endTime=' + d.fimData.getTime() +
+      ';S.title=' + encodeURIComponent(tit) + ';S.eventLocation=' + encodeURIComponent(loc) + ';S.description=' + encodeURIComponent(desc) + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  }
+  function folhaAgendaAndroid(lista) {
+    var h = '<h2>Pôr na agenda do celular</h2><p>' + (lista.length > 1 ? 'Toque em <b>cada DJ</b>.' : 'Toque no botão abaixo.') + ' Abre a agenda já preenchida: confira o <b>lembrete (30 min antes)</b> e toque em <b>Salvar</b>.</p>';
+    h += lista.map(function (d) { return '<a class="btn largo' + (lista.length > 1 ? ' contorno' : '') + ' ag-and" href="' + esc(intentAgenda(d)) + '" style="margin:0 0 8px;text-decoration:none">' + ic('sino') + '<span>' + esc(d.nome) + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '</span></a>'; }).join('');
+    h += '<p class="dica">A agenda toca o lembrete mesmo sem internet.</p>';
+    setTimeout(function () {
+      abrirFolha(h);
+      Array.prototype.forEach.call(document.querySelectorAll('#folha .ag-and'), function (el) { el.addEventListener('click', function () { setTimeout(function () { el.style.opacity = '.55'; var s = el.querySelector('span'); if (s && s.textContent.indexOf('✓') !== 0) s.textContent = '✓ ' + s.textContent; }, 400); }); });
+    }, 0);
   }
   // Tirar o alarme da agenda: o celular não deixa o site apagar sozinho, então explica antes qual botão tocar
   function folhaTirarAlarme(d) {
     var seg = Math.floor(d.comeco.getTime() / 1000) - 978307200; // calshow: segundos desde 2001 (iPhone)
     abrirFolha('<h2>Tirar o alarme do ' + esc(d.nome) + '</h2>' +
       '<p>O DJ saiu do seu Meu dia. Falta tirar o alarme da agenda do celular.</p>' +
-      '<p><b>Na próxima tela, toque em “Desmarcar evento”.</b> Se tocar em outro botão, o alarme continua lá.</p>' +
-      '<button class="btn largo" data-acao="tirar-agenda" data-id="' + d.id + '" style="margin:6px 0 10px">' + ic('sino') + 'Tirar o alarme da agenda</button>' +
-      (ehIOS ? '<a class="btn largo contorno" href="calshow:' + seg + '" style="margin-bottom:10px;text-decoration:none">Ainda ficou? Abrir o Calendário no dia</a><p class="dica" style="margin-top:0">No Calendário, toque no evento do DJ e em “Apagar evento”.</p>' : '<p class="dica">Se ficou na agenda, abra o app de agenda no dia ' + diaCurto(isoDia(d.comeco)) + ' e apague o evento do DJ.</p>') +
+      (ehAndroid ? '<p><b>Abra o app de agenda do celular no dia ' + diaCurto(isoDia(d.comeco)) + ', toque no evento do DJ e apague.</b></p>' : '<p><b>Na próxima tela, toque em “Desmarcar evento”.</b> Se tocar em outro botão, o alarme continua lá.</p>') +
+      (ehAndroid ? '' : '<button class="btn largo" data-acao="tirar-agenda" data-id="' + d.id + '" style="margin:6px 0 10px">' + ic('sino') + 'Tirar o alarme da agenda</button>') +
+      (ehIOS ? '<a class="btn largo contorno" href="calshow:' + seg + '" style="margin-bottom:10px;text-decoration:none">Ainda ficou? Abrir o Calendário no dia</a><p class="dica" style="margin-top:0">No Calendário, toque no evento do DJ e em “Apagar evento”.</p>' : (ehAndroid ? '' : '<p class="dica">Se ficou na agenda, abra o app de agenda no dia ' + diaCurto(isoDia(d.comeco)) + ' e apague o evento do DJ.</p>')) +
       '<button class="btn largo contorno" data-acao="fechar">Deixar o alarme lá</button>');
   }
   function djPorId(id) { return todosDJs().filter(function (x) { return x.id === id; })[0]; }
@@ -1878,7 +1906,7 @@
       return 'Saiu do Meu dia';
     }
     D.meus[id] = true;
-    if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
+    if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return ehIOS ? 'No Meu dia' : 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
     gravar(); return d && !d.comeco ? 'No Meu dia (o horário ainda não saiu)' : 'No Meu dia';
   }
   function folhaViagem() {
@@ -2222,8 +2250,8 @@
       case 'salvar-dj': return salvarDJ(ds.id);
       case 'apagar-dj': if (confirm('Apagar este DJ?')) { if (D.meus[ds.id]) marcarDJ(ds.id); D.apagados[ds.id] = true; gravar(); fecharFolha(); redesenhar(); } return;
       case 'copiar-agenda': return copiarAgenda();
-      case 'tirar-agenda': { var dt = djPorId(ds.id); if (dt && dt.comeco) agendaDJs([dt], true); return aviso('Toque em “Desmarcar evento”'); }
-      case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz); redesenhar(); return aviso('Abrindo a agenda: toque em "Adicionar"'); }
+      case 'tirar-agenda': { var dt = djPorId(ds.id); if (dt && dt.comeco) agendaDJs([dt], true); return ehIOS ? null : aviso('Toque em “Desmarcar evento”'); }
+      case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz); redesenhar(); return ehIOS ? null : aviso('Abrindo a agenda: toque em "Adicionar"'); }
       case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
       case 'seguir': D.seguir = !D.seguir; gravar(); if (D.seguir) { ligarBussola(); ligarGPS(function () { atualizarMapa(); var e1 = ondeEstou(); if (e1 && e1.gps) vis.centrar(e1.x, e1.y); }); var e2 = ondeEstou(); if (e2 && e2.gps) vis.centrar(e2.x, e2.y); } redesenhar(); return aviso(D.seguir ? 'O mapa vai acompanhar você' : 'Mapa livre');
       case 'calibrar': ligarGPS(); modo = mapaPadrao() ? { tipo: 'calib', texto: 'Toque no mapa <b>exatamente onde você está</b> agora' } : { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();

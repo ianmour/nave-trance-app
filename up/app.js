@@ -777,6 +777,9 @@
     var meus = meusDJs(), c = conflitos(meus), hoje = diaDeFesta(new Date()), nc = Object.keys(c).length;
     if (!D.dia) D.dia = U.dias.indexOf(hoje) >= 0 ? hoje : U.dias[0];
     var h = '<div class="topo"><div><h1 class="ola" style="font-size:26px">Minha programação</h1><p class="sub" style="margin:0">' + meus.length + ' DJ(s) na lista' + (nc ? ' · <b style="color:#B86A00">' + nc + ' com choque</b>' : '') + '</p></div></div>';
+    var futuros = meus.filter(function (d) { return d.comeco && d.comeco > new Date(); }).length;
+    var semAl = meus.filter(function (d) { return d.comeco && d.fimData > new Date() && !D.alarmes[d.id]; }).length;
+    if (futuros) h += '<div class="botoes" style="margin:4px 0 14px"><button class="btn largo" data-acao="alarmes-todos"' + (futuros ? '' : ' disabled') + '>' + ic('sino') + (semAl ? 'Pôr alarme nos ' + semAl + ' que faltam' : 'Pôr de novo os ' + futuros + ' alarme(s) na agenda') + '</button></div>';
     h += cartaoProximo(proximo());
     h += '<div class="busca"><input type="text" id="busca" placeholder="Buscar DJ no line-up (' + todosDJs().length + ' artistas)…" autocomplete="off" enterkeyhint="search"></div><div id="resultado"></div>';
     h += '<div class="chips">' + U.dias.map(function (x) {
@@ -810,9 +813,6 @@
     }
     var sem = meus.filter(function (d) { return !d.comeco; });
     if (sem.length) h += '<div class="secao" style="margin-top:18px"><h2>Sem horário ainda</h2></div><div class="lista">' + sem.map(function (d) { return linhaDJ(d, c, true); }).join('') + '</div>';
-    var futuros = meus.filter(function (d) { return d.comeco && d.comeco > new Date(); }).length;
-    var semAl = meus.filter(function (d) { return d.comeco && d.fimData > new Date() && !D.alarmes[d.id]; }).length;
-    h += '<div class="botoes"><button class="btn largo" data-acao="alarmes-todos"' + (futuros ? '' : ' disabled') + '>' + ic('sino') + (semAl ? 'Pôr alarme nos ' + semAl + ' que faltam' : 'Pôr de novo os ' + futuros + ' alarme(s) na agenda') + '</button></div>';
     h += '<p class="dica">Toda vez que você marca um DJ, ele entra aqui e vai pra <b>agenda do celular com um alarme 30 min antes</b>, dizendo o palco: é só tocar em “Adicionar”. A agenda toca mesmo sem internet. Na hora de começar, o app só mostra um aviso, sem alarme. Tirou o DJ? O app manda tirar o alarme também.</p>';
     return h;
   };
@@ -1829,7 +1829,13 @@
     aviso('Abrindo a agenda: toque em "Adicionar"');
   }
   function baixarICS(ics, arquivo) {
-    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics.join('\r\n')), a = document.createElement('a');
+    var txt = ics.join('\r\n');
+    // iPhone com internet: abre o link https do servidor (a tela "Adicionar" da agenda aparece com mais garantia)
+    if (ehIOS && navigator.onLine) {
+      var b64 = btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      if (b64.length < 12000) { var l = document.createElement('a'); l.href = RELATORIO + '/agenda.ics?c=' + b64; l.target = '_blank'; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove(); return; }
+    }
+    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt), a = document.createElement('a');
     a.href = url; a.download = arquivo; document.body.appendChild(a); a.click(); a.remove();
   }
   /* ---------- alarme dos DJs: cada DJ marcado vira um evento na agenda do celular, com UM alarme 30 min antes (DJ + palco).
@@ -1838,7 +1844,7 @@
   function icsTxt(t) { return String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\n/g, ' '); }
   function eventoDJ(d, cancelar) {
     var p = palco(d.palco), nome = icsTxt(d.nome), l = ['BEGIN:VEVENT', 'UID:festoff-' + (U.id || 'fest') + '-' + d.id + '@festoff.com.br', 'DTSTAMP:' + icsUTC(new Date()),
-      'SEQUENCE:' + (cancelar ? 1 : 0), 'DTSTART:' + icsUTC(d.comeco), 'DTEND:' + icsUTC(d.fimData), 'SUMMARY:🎧 ' + nome + ' · ' + icsTxt(p.nome + (d.sub ? ' (' + d.sub + ')' : '')),
+      'SEQUENCE:' + Math.max(1, Math.floor((Date.now() - 1764547200000) / 1000)), 'DTSTART:' + icsUTC(d.comeco), 'DTEND:' + icsUTC(d.fimData), 'SUMMARY:🎧 ' + nome + ' · ' + icsTxt(p.nome + (d.sub ? ' (' + d.sub + ')' : '')),
       'LOCATION:' + icsTxt(p.nome + ' · ' + (U.nomeCurto || U.festival || 'Festival'))];
     if (cancelar) l.push('STATUS:CANCELLED');
     else l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + nome + ' toca daqui a 30 min. Bora pro ' + icsTxt(p.nome) + '!', 'TRIGGER:-PT30M', 'END:VALARM');

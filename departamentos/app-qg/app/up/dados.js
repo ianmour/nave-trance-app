@@ -81,7 +81,7 @@ window.UP = {
     { nome: 'Espaço Cura', x: 50.0, y: 29.4 },
     { nome: 'Multiétnico', x: 54.0, y: 28.6 },
     { nome: 'Playground aquático', x: 63.0, y: 31.0 },
-    { nome: 'Jardim Sensorial', x: 51.0, y: 20.6 },
+    { nome: 'Jardim Sensorial', x: 49.0, y: 20.8 },
     { nome: 'Comida (oeste)', x: 66.0, y: 51.0 },
     { nome: 'Ponto de interação', x: 71.0, y: 51.5 },
     { nome: 'Banheiros Chill Out', x: 64.5, y: 51.3 },

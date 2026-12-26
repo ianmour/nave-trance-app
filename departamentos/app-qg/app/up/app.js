@@ -2052,13 +2052,16 @@
   if (window.visualViewport) { visualViewport.addEventListener('resize', function () { acertarBarra(); setTimeout(acertarBarra, 300); }); visualViewport.addEventListener('scroll', acertarBarra); }
   window.addEventListener('resize', function () { setTimeout(acertarBarra, 100); });
   function redesenhar() {
+    // guarda onde a pessoa estava na lista (marcar um DJ redesenha a tela e não pode jogar pro topo)
+    var rolY = window.scrollY, pgEl = $('#pagina'), rolPg = pgEl && !pgEl.hidden ? pgEl.scrollTop : 0, abaAntes = D.aba, palcoAntes = pgEl && !pgEl.hidden ? D.paginaPalco : null;
     if (!mapaCheio) travarRolagem(false); // segurança: a página nunca fica travada fora da tela cheia do mapa
     document.body.classList.toggle('escuro-fundo', D.aba === 'mapa');
     document.body.dataset.aba = D.aba || 'inicio'; lateral(); corBarra();
     estacionarMapa();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
-    if (D.paginaPalco && !$('#pagina').hidden) abrirPalco(D.paginaPalco);
+    if (D.paginaPalco && !$('#pagina').hidden) { abrirPalco(D.paginaPalco); if (palcoAntes === D.paginaPalco) $('#pagina').scrollTop = rolPg; }
+    if (D.aba === abaAntes && rolY) window.scrollTo(0, rolY);
     var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
     var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
     ligarCarrossel();
@@ -2095,7 +2098,7 @@
     if (ds.pchip) return focarPalco(ds.pchip);
     if (ds.palco) return abrirPalco(ds.palco);
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
-    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } if (msg) aviso(msg); return; }
+    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var yAntes = window.scrollY, msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } if (yAntes) window.scrollTo(0, yAntes); if (msg) aviso(msg); return; }
     if (ds.editar) return folhaDJ(ds.editar);
     if (t.closest('.it-ck[data-arrastou]')) return;
     if (ds.itensGrupo) return abrirGrupoItens(ds.itensGrupo);

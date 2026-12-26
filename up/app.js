@@ -1191,6 +1191,24 @@
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .03);
   }
+  // som de aviso do FestOff (na hora do DJ começar): sino suave em 4 notas subindo (mi, sol, si, mi), com um grave de fundo e um eco leve
+  function somAviso(c, t0, saida) {
+    var eco = c.createDelay(); eco.delayTime.value = .19; var fb = c.createGain(); fb.gain.value = .28; var ef = c.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 2200;
+    eco.connect(fb); fb.connect(ef); ef.connect(eco); var ev = c.createGain(); ev.gain.value = .35; ef.connect(ev); ev.connect(saida);
+    function sino(f, t, dur, vol) {
+      [[1, 1], [2.01, .32], [3.02, .12]].forEach(function (p) {
+        var o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
+        var d = dur / (p[0] * .9);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * p[1], t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(saida); g.connect(eco); o.start(t); o.stop(t + d + .05);
+      });
+    }
+    // grave suave de fundo
+    var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; o.type = 'triangle'; o.frequency.value = 164.8;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + .08); g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.3);
+    o.connect(lp); lp.connect(g); g.connect(saida); o.start(t0); o.stop(t0 + 1.4);
+    sino(659.3, t0, .55, .07); sino(784, t0 + .11, .55, .07); sino(987.8, t0 + .22, .6, .07); sino(1318.5, t0 + .36, 1.1, .08);
+  }
   function som(tipo) {
     if (D.semSom) return;
     try {
@@ -1198,8 +1216,10 @@
       else if (tipo === 'passo') nota(523, .26, .06);
       else if (tipo === 'fim') { nota(523, .18, .055); nota(784, .45, .055, .16); }
       else if (tipo === 'estrela') { nota(659, .09, .045); nota(880, .2, .045, .08); }
+      else if (tipo === 'aviso') { var c = somCtx(); if (c) somAviso(c, c.currentTime + .02, c.destination); }
     } catch (e) {}
   }
+  document.addEventListener('touchstart', function liga() { try { somCtx(); } catch (e) {} document.removeEventListener('touchstart', liga); }, { passive: true });
   // só no clique de verdade (arrastar a tela não conta como clique, então não faz som)
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest('button, a, .slide[data-acao]'); if (!t || ev.target.closest('#tour')) return;
@@ -2220,7 +2240,7 @@
     meusDJs().forEach(function (d) {
       if (!d.comeco || avisados[d.id]) return; var ms = d.comeco - agora;
       if (ms > -2 * 60000 && ms <= 5 * 60000) { avisados[d.id] = 1; var tt = d.nome + (ms > 60000 ? ' começa em ' + falta(ms) : ' vai começar'), cc = palco(d.palco).nome;
-        aviso(tt + ' · ' + cc);
+        aviso(tt + ' · ' + cc); som('aviso');
         // aviso silencioso (sem alarme), se o celular deixar
         try { if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(function (r) { r.showNotification(tt, { body: cc, silent: true, tag: 'set-' + d.id, icon: 'icones/mandala-192.png' }); }); } catch (e) {} }
     });

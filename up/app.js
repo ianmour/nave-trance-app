@@ -68,7 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
-  var VERSAO_APP = 'v158'; // subir junto com o sw.js
+  var VERSAO_APP = 'v159'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1832,23 +1832,28 @@
   }
   function baixarICS(ics, arquivo, comFolha) {
     var txt = ics.join('\r\n'), dados = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt);
-    if (ehIOS && !comFolha && !safariDeVerdade() && navigator.onLine) { location.href = 'x-safari-' + RELATORIO + '/agenda.ics?c=' + btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return; } // outro navegador (Chrome, Instagram...): manda pro Safari
-    if (ehIOS && !comFolha) { var a0 = document.createElement('a'); a0.href = dados; a0.download = arquivo; document.body.appendChild(a0); a0.click(); a0.remove(); return; } // um toque: abre a agenda direto
-    // iPhone: o sistema só abre a agenda com um toque de verdade num link. Mostra um botão-link (https do servidor
-    // quando tem internet, que é o caminho mais garantido; sem internet, o arquivo gerado no celular).
     if (ehIOS) {
       var b64 = btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       var web = navigator.onLine && b64.length < 12000, tirar = /tirar/.test(arquivo), n = (txt.match(/BEGIN:VEVENT/g) || []).length;
-      var hf = ('<h2>' + (tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone') + '</h2>' +
-        '<p>Toque no botão abaixo. Vai abrir a agenda do iPhone: toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
-        '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
-        (web ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Não abriu? Abrir pelo Safari</a>' +
-          '<p class="dica" style="margin:0 0 8px">Se o iPhone perguntar se pode abrir o Safari, toque em <b>Abrir</b>.</p>' : '') +
-        '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>' +
-        '<div id="ajuda-agenda" hidden style="margin:10px 0;padding:14px;background:var(--card);border-radius:18px;box-shadow:var(--sombra)"><b>Não apareceu nada?</b><p style="margin:6px 0 10px">O iPhone precisa do app <b>Calendário</b> da Apple para guardar o alarme. Se ele foi apagado, baixe de novo (é grátis) e depois toque em <b>Abrir a agenda</b> outra vez.</p>' +
-          '<a class="btn largo" href="https://apps.apple.com/br/app/id1108185179" target="_blank" rel="noopener" style="text-decoration:none">Baixar o Calendário</a></div>' +
-        '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">' + infoCelular() + '</p>');
-      setTimeout(function () { abrirFolha(hf); ajudaAgenda('#abrir-agenda, #abrir-agenda-2'); }, 0);
+      var iosV = +((navigator.userAgent.match(/OS (\d+)[_.]/) || [])[1] || 0), safariOk = web && iosV >= 17;
+      var folha = function (titulo) {
+        var hf = '<h2>' + titulo + '</h2><p>Toque numa das opções. Quando a agenda abrir, toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
+          '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 8px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+          (safariOk ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Abrir pelo Safari</a>' : '') +
+          (web && !tirar ? '<a class="btn largo contorno" id="abrir-agenda-3" href="webcal://' + RELATORIO.replace(/^https:\/\//, '') + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Abrir no app Calendário</a>' +
+            '<p class="dica" style="margin:0 0 8px">Pelo app Calendário: toque em <b>Assinar</b> e deixe <b>“Remover alertas”</b> desligado, para o alarme tocar.</p>' : '') +
+          (tirar ? '' : '<p class="dica">O alarme toca 30 min antes, dizendo o palco, mesmo sem internet.</p>') +
+          '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">' + infoCelular() + '</p>';
+        abrirFolha(hf);
+      };
+      if (comFolha) { setTimeout(function () { folha(tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone'); }, 0); return; }
+      // um toque: tenta abrir a agenda direto. Se em 3 s nada aparecer na frente do app, mostra as outras opções.
+      if (!safariDeVerdade() && safariOk) { location.href = 'x-safari-' + RELATORIO + '/agenda.ics?c=' + b64; return; }
+      var foi = false, saiu = function () { foi = true; };
+      window.addEventListener('blur', saiu); window.addEventListener('pagehide', saiu);
+      document.addEventListener('visibilitychange', function vc() { if (document.hidden) foi = true; document.removeEventListener('visibilitychange', vc); });
+      var a0 = document.createElement('a'); a0.href = dados; a0.download = arquivo; document.body.appendChild(a0); a0.click(); a0.remove();
+      setTimeout(function () { window.removeEventListener('blur', saiu); window.removeEventListener('pagehide', saiu); if (!foi) folha('A agenda não abriu?'); }, 3000);
       return;
     }
     var a = document.createElement('a');

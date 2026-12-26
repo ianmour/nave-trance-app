@@ -192,6 +192,14 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return ok(null, 204);
+    // Agenda: o app manda o arquivo de agenda (já pronto) no link e o servidor devolve como arquivo de agenda.
+    // No iPhone, abrir um link https de agenda mostra a tela "Adicionar" com mais garantia que o arquivo gerado no celular.
+    if (req.method === 'GET' && url.pathname === '/agenda.ics') {
+      let t = '';
+      try { t = new TextDecoder().decode(Uint8Array.from(atob((url.searchParams.get('c') || '').replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0))); } catch (e) { return ok('codigo', 400); }
+      if (t.length > 40000 || !t.startsWith('BEGIN:VCALENDAR') || !t.trimEnd().endsWith('END:VCALENDAR') || /<|>/.test(t)) return ok('agenda', 400);
+      return new Response(t, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="festoff-djs.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    }
     const relat = env.RELATORIO.get(env.RELATORIO.idFromName('festoff'));
     if (req.method === 'POST' && url.pathname === '/u') {
       const txt = await req.text(); if (txt.length > 20000) return ok('grande demais', 413);

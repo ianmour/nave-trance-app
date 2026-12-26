@@ -68,7 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
-  var VERSAO_APP = 'v157'; // subir junto com o sw.js
+  var VERSAO_APP = 'v158'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1832,6 +1832,7 @@
   }
   function baixarICS(ics, arquivo, comFolha) {
     var txt = ics.join('\r\n'), dados = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt);
+    if (ehIOS && !comFolha && !safariDeVerdade() && navigator.onLine) { location.href = 'x-safari-' + RELATORIO + '/agenda.ics?c=' + btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return; } // outro navegador (Chrome, Instagram...): manda pro Safari
     if (ehIOS && !comFolha) { var a0 = document.createElement('a'); a0.href = dados; a0.download = arquivo; document.body.appendChild(a0); a0.click(); a0.remove(); return; } // um toque: abre a agenda direto
     // iPhone: o sistema só abre a agenda com um toque de verdade num link. Mostra um botão-link (https do servidor
     // quando tem internet, que é o caminho mais garantido; sem internet, o arquivo gerado no celular).
@@ -1846,7 +1847,7 @@
         '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>' +
         '<div id="ajuda-agenda" hidden style="margin:10px 0;padding:14px;background:var(--card);border-radius:18px;box-shadow:var(--sombra)"><b>Não apareceu nada?</b><p style="margin:6px 0 10px">O iPhone precisa do app <b>Calendário</b> da Apple para guardar o alarme. Se ele foi apagado, baixe de novo (é grátis) e depois toque em <b>Abrir a agenda</b> outra vez.</p>' +
           '<a class="btn largo" href="https://apps.apple.com/br/app/id1108185179" target="_blank" rel="noopener" style="text-decoration:none">Baixar o Calendário</a></div>' +
-        '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">app ' + VERSAO_APP + '</p>');
+        '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">' + infoCelular() + '</p>');
       setTimeout(function () { abrirFolha(hf); ajudaAgenda('#abrir-agenda, #abrir-agenda-2'); }, 0);
       return;
     }
@@ -1877,6 +1878,16 @@
     ics.push('END:VCALENDAR');
     baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics', comFolha);
   }
+  // iPhone: o app instalado e o Safari abrem a agenda; Chrome, Instagram, Facebook etc. não
+  function safariDeVerdade() {
+    var u = navigator.userAgent;
+    if (navigator.standalone) return true;
+    return /Version\/[\d.]+.*Safari\//.test(u) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\/|Snapchat|DuckDuckGo/.test(u);
+  }
+  function infoCelular() {
+    var u = navigator.userAgent, v = (u.match(/OS (\d+)[_.](\d+)/) || []), nav = navigator.standalone ? 'app instalado' : /CriOS/.test(u) ? 'Chrome' : /Instagram/.test(u) ? 'Instagram' : /FBAN|FBAV/.test(u) ? 'Facebook' : /FxiOS/.test(u) ? 'Firefox' : /EdgiOS/.test(u) ? 'Edge' : /Version\/[\d.]+.*Safari\//.test(u) ? 'Safari' : (ehAndroid ? (window.matchMedia('(display-mode: standalone)').matches ? 'app instalado' : 'navegador') : 'outro');
+    return 'app ' + VERSAO_APP + ' · ' + (ehIOS ? 'iOS ' + (v[1] ? v[1] + '.' + v[2] : '?') : ehAndroid ? 'Android ' + ((u.match(/Android (\d+)/) || [])[1] || '?') : 'computador') + ' · ' + nav;
+  }
   // Depois do toque, se a agenda não abriu (a página continua na frente), mostra como instalar o app de agenda
   function ajudaAgenda(sel) {
     Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
@@ -1902,7 +1913,7 @@
     h += lista.map(function (d) { return '<a class="btn largo' + (lista.length > 1 ? ' contorno' : '') + ' ag-and" href="' + esc(intentAgenda(d)) + '" style="margin:0 0 8px;text-decoration:none">' + ic('sino') + '<span>' + esc(d.nome) + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '</span></a>'; }).join('');
     h += '<p class="dica">A agenda toca o lembrete mesmo sem internet. Não abriu? Use o Google Agenda: ' + lista.map(function (d) { var u = decodeURIComponent(intentAgenda(d).split('S.browser_fallback_url=')[1].replace(/;end$/, '')); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(d.nome) + '</a>'; }).join(' · ') + '</p>';
     h += '<div id="ajuda-agenda" hidden style="margin:10px 0;padding:14px;background:var(--card);border-radius:18px;box-shadow:var(--sombra)"><b>Não abriu a agenda?</b><p style="margin:6px 0 10px">Instale o <b>Google Agenda</b> (grátis) e toque no DJ de novo.</p><a class="btn largo" href="https://play.google.com/store/apps/details?id=com.google.android.calendar" target="_blank" rel="noopener" style="text-decoration:none">Baixar o Google Agenda</a></div>';
-    h += '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">app ' + VERSAO_APP + '</p>';
+    h += '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">' + infoCelular() + '</p>';
     setTimeout(function () {
       abrirFolha(h); ajudaAgenda('#folha .ag-and');
       Array.prototype.forEach.call(document.querySelectorAll('#folha .ag-and'), function (el) { el.addEventListener('click', function () { setTimeout(function () { el.style.opacity = '.55'; var s = el.querySelector('span'); if (s && s.textContent.indexOf('✓') !== 0) s.textContent = '✓ ' + s.textContent; }, 400); }); });

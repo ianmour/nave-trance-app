@@ -154,6 +154,7 @@
     carro: '<path d="M3 16v-3.5l2.2-4.6A2 2 0 0 1 7 6.8h10a2 2 0 0 1 1.8 1.1L21 12.5V16"/><path d="M3 12.5h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
     aviao: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z"/><path d="M10 13.5 21 4"/>',
     onibus: '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 17.5V20M16 17.5V20"/><circle cx="8" cy="14.3" r=".9" fill="currentColor"/><circle cx="16" cy="14.3" r=".9" fill="currentColor"/>',
+    lupa: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
     estrela: '<path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="currentColor"/>',
     voltar: '<path d="M15 5l-7 7 7 7"/>',
     olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -562,7 +563,7 @@
   T.inicio = function () {
     var agora = new Date(), pr = proximo(), meus = meusDJs(), h = '';
     h += '<div class="topo"><div class="marca"><button class="marca-btn" data-acao="festivais" aria-label="Meus festivais"><img class="logo-up" src="icones/mandala-192.png" alt="FestOff"><span><b class="marca-nome">FestOff</b><small>' + esc(U.naoOficial ? (U.nomeCurto || 'Festival') + ' · guia não oficial' : (U.nomeCompleto || U.festival || 'Festival')) + ' · trocar ▾</small></span></button></div>' +
-      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="tema" aria-label="Modo claro ou noturno">' + ic('lua') + '</button></div></div>';
+      '<div style="display:flex;gap:8px"><button class="redondo" data-acao="buscar-dj" aria-label="Buscar DJ">' + ic('lupa') + '</button><button class="redondo" data-acao="tema" aria-label="Modo claro ou noturno">' + ic('lua') + '</button></div></div>';
     var sub = agora < INICIO ? (U.periodo || '27/12 a 04/01') + ' · faltam ' + conta(INICIO) : agora < VOLTA ? (TEM_VOLTA ? 'Você está no festival · ' + MODOS[D.viagem.modo].volta.toLowerCase() + ' em ' + conta(VOLTA) : 'Você está no festival · aproveita!') : 'Até a próxima!';
     h += '<h1 class="ola">Bora pro <span class="arco-txt">rolê!</span></h1><p class="sub">' + sub + '</p>';
     var hojeF = diaDeFesta(agora), sh = solDe(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]), sa = solDe(diaSeguinte(U.dias.indexOf(hojeF) >= 0 ? hojeF : U.dias[0]));
@@ -1766,7 +1767,8 @@
     pg.innerHTML = '<div class="capa"><img src="' + p.foto + '" alt=""><button class="redondo voltar" data-acao="fechar-pagina" aria-label="Voltar">' + ic('voltar') + '</button></div><div class="corpo-pag">' +
       '<h1>' + esc(p.nome) + '</h1><div class="estilo"><i style="background:' + p.cor + '"></i>' + esc(p.estilo) + ' · ' + djs.length + ' DJ(s)</div><p class="sobre">' + esc(p.sobre || '') + '</p>' + (p.confirmar && !D.pos[p.id] && U.mapa && U.mapa.geo ? '<p class="dica">Este palco não aparece no mapa da edição passada: o lugar no mapa é um palpite. Quando souber onde fica: Mapa → Marcar ponto → Mudar posição do palco.</p>' : '') +
       '<div class="botoes"><button class="btn largo" data-rota="' + p.id + '">' + ic('pin') + 'Como chegar</button>' + (mapaParaGeo(posPalco(p).x, posPalco(p).y) ? '<button class="btn largo laranja" data-acao="bussola" data-destino="p:' + p.id + '">' + ic('seta') + 'Bússola até aqui</button>' : '') + '<button class="btn contorno" data-acao="novo-dj" data-palco-dj="' + p.id + '">+ DJ</button><button class="btn contorno" data-acao="colar" data-palco-dj="' + p.id + '">Colar lista</button></div>' +
-      (djs.length ? '<div class="lista">' + djs.map(function (d) { return linhaDJ(d, c, false); }).join('') + '</div>' : '<div class="vazio"><b>Line-up deste palco ainda não entrou</b>Quando sair, o Claude coloca aqui. Ou adicione você mesmo.</div>') +
+      (djs.length > 8 ? '<div class="busca" style="margin-top:14px"><input type="text" id="busca-palco" placeholder="Buscar neste palco (' + djs.length + ')…" autocomplete="off" enterkeyhint="search"></div>' : '') +
+      (djs.length ? '<div class="lista" id="lista-palco">' + djs.map(function (d) { return '<div class="dj-filtro" data-nome="' + esc(semAcento(d.nome + ' ' + (d.sub || ''))) + '">' + linhaDJ(d, c, false) + '</div>'; }).join('') + '</div>' : '<div class="vazio"><b>Line-up deste palco ainda não entrou</b>Quando sair, o Claude coloca aqui. Ou adicione você mesmo.</div>') +
       '<p class="dica">Toque no nome do DJ para colocar dia e horário. Set de madrugada (ex.: 2h da noite do dia 28) → escolha o dia 29.</p></div>';
     pg.hidden = false; pg.scrollTop = 0; D.paginaPalco = id;
   }
@@ -2060,7 +2062,7 @@
     estacionarMapa();
     $('#tela').innerHTML = (T[D.aba] || T.inicio)();
     [].forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('on', b.dataset.aba === D.aba); });
-    if (D.paginaPalco && !$('#pagina').hidden) { abrirPalco(D.paginaPalco); if (palcoAntes === D.paginaPalco) $('#pagina').scrollTop = rolPg; }
+    if (D.paginaPalco && !$('#pagina').hidden) { var bpv = $('#busca-palco') ? $('#busca-palco').value : ''; abrirPalco(D.paginaPalco); if (bpv && $('#busca-palco')) { $('#busca-palco').value = bpv; $('#busca-palco').dispatchEvent(new Event('input', { bubbles: true })); } if (palcoAntes === D.paginaPalco) $('#pagina').scrollTop = rolPg; }
     if (D.aba === abaAntes && rolY) window.scrollTo(0, rolY);
     var chip = $('#tela .chip.on'); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
     var heroi = $('#heroi'); if (heroi) heroi.addEventListener('scroll', function () { var i = Math.round(heroi.scrollLeft / heroi.clientWidth); [].forEach.call(document.querySelectorAll('#pontos i'), function (p, j) { p.classList.toggle('on', i === j); }); }, { passive: true });
@@ -2218,6 +2220,7 @@
       case 'ajuda-gps': return folhaAjudaGPS();
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'tema': return folhaTema();
+      case 'buscar-dj': { irAba('prog'); var bx = $('#busca'); if (bx) { bx.scrollIntoView({ block: 'center' }); bx.focus(); } return; }
       case 'ver-eu': return verOndeEstou();
       case 'marcar': return folhaMarcar();
       case 'mover-palco': return folhaMoverPalco();
@@ -2243,6 +2246,7 @@
     if (t.id === 'combinado') { D.combinado = t.value; gravar(); }
     if (t.id === 'meu-nome') { D.meuNome = t.value; gravar(); }
     if (t.id === 'busca') buscar(t.value);
+    if (t.id === 'busca-palco') { var q = semAcento(t.value.trim()); [].forEach.call(document.querySelectorAll('#lista-palco .dj-filtro'), function (e) { e.hidden = !!q && e.dataset.nome.indexOf(q) < 0; }); }
     if (t.dataset && t.dataset.amigo) { var a = t.dataset.amigo.split(':'); D.amigos[+a[0]][a[1]] = t.value; gravar(); }
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.target.id === 'valor-gasto' || ev.target.id === 'desc-gasto')) { anotarGasto(); return; } if (ev.key === 'Enter' && ev.target.id === 'take-frase') { salvarTake(); return; } if (ev.key === 'Enter' && ev.target.id && ev.target.id.indexOf('novo-') === 0) { var b = $('[data-add="' + ev.target.id.slice(5) + '"]'); if (b) b.click(); } });

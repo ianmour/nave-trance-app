@@ -3,6 +3,9 @@ import json, sys
 
 V = sys.argv[1] if len(sys.argv) > 1 else 'ios'
 IOS = V == 'ios'
+VOZ = sys.argv[2] if len(sys.argv) > 2 else 'onyx'
+VDIR = 'assets/voz/' if VOZ == 'onyx' else 'assets/voz-%s/' % VOZ
+CDIR = 'assets/clip/' if VOZ == 'onyx' else 'assets/clip-%s/' % VOZ
 
 DUR = {"gancho": 6.19, "inst_ios": 8.98, "inst_and": 7.66, "abrir": 4.33, "mapa": 7.15,
        "bussola": 5.08, "meudia": 6.7, "amigos": 5.44, "gastos": 4.78, "itens": 3.93, "fim": 3.65}
@@ -46,6 +49,40 @@ LEG = {
 }
 LEG['gancho'][4] = (3.10, 'o FestOff', 1)
 
+import unicodedata, re as _re
+def _n(w):
+    w = unicodedata.normalize('NFD', w.lower())
+    return _re.sub(r'[^a-z0-9]', '', ''.join(ch for ch in w if unicodedata.category(ch) != 'Mn'))
+PAL = {}
+DUR0 = dict(DUR)
+if VOZ != 'onyx':
+    LEG['meudia'][1] = (0.74, 'procure seu DJ', 1)
+    DUR = json.load(open(VDIR + 'duracoes.json'))
+    PAL = {c: [(_n(w), t) for w, t in L] for c, L in json.load(open(VDIR + 'palavras.json')).items()}
+    # reposiciona cada legenda na palavra falada correspondente
+    for c, L in LEG.items():
+        if c not in PAL: continue
+        ws = PAL[c]; p = 0; novo = []
+        for k, (tt, txt, big) in enumerate(L):
+            alvo = _n(txt.split()[0]); achou = None
+            for j in range(p, min(p + 8, len(ws))):
+                if ws[j][0][:4] == alvo[:4] or (len(alvo) <= 3 and ws[j][0] == alvo):
+                    achou = j; break
+            if achou is None:
+                t0 = novo[-1][0] + 0.5 if novo else 0.05
+            else:
+                t0 = ws[achou][1]; p = achou + 1
+            novo.append((round(max(t0, novo[-1][0] + 0.35 if novo else 0), 2), txt, big))
+        LEG[c] = novo
+
+def ANC(cena, pref, n=1, padrao=0.0):
+    k = 0
+    for w, t in PAL.get(cena, []):
+        if w.startswith(pref):
+            k += 1
+            if k == n: return t
+    return padrao
+
 # zoom nas gravações: (tempo na cena, escala, fx, fy, duração do movimento)
 ZOOM = {
  'gancho': [(0.0, 1.0, .5, .5, 0), (0.6, 1.06, .5, .5, 6.0)],
@@ -57,8 +94,14 @@ ZOOM = {
  'gastos': [(0.0, 1.0, .5, .5, 0), (0.5, 1.25, .5, .62, .45), (3.0, 1.2, .5, .25, .45)],
  'itens': [(0.0, 1.0, .5, .5, 0), (0.4, 1.25, .5, .42, .6)],
 }
+if VOZ != 'onyx':
+    for c in list(ZOOM):
+        r = (DUR[c] + .7) / (DUR0[c] + .7)
+        ZOOM[c] = [(round(t * r, 3), sc, fx, fy, d * r if d > 1.5 else d) for (t, sc, fx, fy, d) in ZOOM[c]]
 # cliques nas gravações (tempo na cena)
 CLIQ = {'bussola': [0.75, 2.3], 'meudia': [0.9, 2.6], 'amigos': [0.6, 1.1], 'gastos': [0.9, 2.6], 'itens': [0.8]}
+if VOZ != 'onyx':
+    CLIQ = {c: [round(t * (DUR[c] + .7) / (DUR0[c] + .7), 3) for t in ts] for c, ts in CLIQ.items()}
 
 # geometria do celular
 SW, SH = 545, 1180
@@ -92,14 +135,14 @@ def sfx(n, t0, vol=.4):
 
 # ---------- vozes ----------
 for c in ORDEM:
-    aud('assets/voz/%s.wav' % c, ini[c] + VOFF, 1.0, DUR[c])
+    aud(VDIR + '%s.wav' % c, ini[c] + VOFF, 1.0, DUR[c])
 
 # ---------- vídeos ----------
 VID = ['gancho', 'abrir', 'mapa', 'bussola', 'meudia', 'amigos', 'gastos', 'itens']
 vids = []
 for c in VID:
-    vids.append('<video id="v-%s" class="clip tela-v" src="assets/clip/%s.mp4" muted playsinline width="%d" height="%d" data-start="%.3f" data-duration="%.3f" data-track-index="2"></video>'
-                % (c, c, SW, SH - SBH, ini[c], LEN[c]))
+    vids.append('<video id="v-%s" class="clip tela-v" src="%s%s.mp4" muted playsinline width="%d" height="%d" data-start="%.3f" data-duration="%.3f" data-track-index="2"></video>'
+                % (c, CDIR, c, SW, SH - SBH, ini[c], LEN[c]))
 
 # ---------- câmera (zoom) ----------
 tw.append('tl.set("#cam",{x:0,y:0,scale:1},0);')
@@ -163,7 +206,7 @@ for c, L in LEG.items():
             tw.append('tl.fromTo("#%s .lg-in",{scale:.86},{scale:1,duration:.3,ease:"back.out(2)"},%.3f);' % (i, t0))
 
 # ---------- notificação (Meu dia) ----------
-tn = ini['meudia'] + VOFF + 2.95
+tn = ini['meudia'] + VOFF + (ANC('meudia', 'celul', 1, 3.05) - .1 if PAL else 2.95)
 tw.append('tl.fromTo("#notif",{y:-190,opacity:0},{y:0,opacity:1,duration:.45,ease:"back.out(1.4)"},%.3f);' % tn)
 tw.append('tl.to("#notif",{y:-190,opacity:0,duration:.35,ease:"power2.in"},%.3f);' % (ini['amigos'] - .45))
 sfx('notification', tn + .03, .45)
@@ -188,6 +231,14 @@ letras = ''.join('<span class="ch">%s</span>' % ch for ch in URL)
 if IOS:
     T_BAR, T_TYPE0, T_TYPE1, T_LOAD = 1.1, 1.95, 2.95, 3.55
     T_SHARE, T_ROW, T_ADD, T_HOME = 5.2, 6.95, 8.25, 8.65
+    if PAL:
+        D = DUR[INST]
+        T_BAR = ANC(INST, 'copie', 1, 1.0) + .05
+        T_TYPE0 = ANC(INST, 'festo', 1, T_BAR + .8); T_TYPE1 = T_TYPE0 + 1.0
+        T_LOAD = max(T_TYPE1 + .3, ANC(INST, 'safari', 1, T_TYPE1 + .5))
+        T_SHARE = ANC(INST, 'compart', 1, T_LOAD + 1.2)
+        T_ROW = ANC(INST, 'adicio', 1, T_SHARE + 1.5) + .2
+        T_ADD = min(max(T_ROW + 1.0, D - .4), D + .1); T_HOME = T_ADD + .4
     tap(195, 765, at(T_BAR))
     tw.append('tl.fromTo("#kb",{y:300},{y:0,duration:.3,ease:"power3.out"},%.3f);' % at(T_BAR + .1))
     tw.append('tl.fromTo("#pill",{y:0},{y:-296,duration:.3,ease:"power3.out"},%.3f);' % at(T_BAR + .1))
@@ -217,6 +268,14 @@ if IOS:
 else:
     T_BAR, T_TYPE0, T_TYPE1, T_LOAD = 1.1, 1.9, 2.85, 3.4
     T_DOTS, T_INST, T_OK, T_HOME = 4.85, 6.4, 7.15, 7.5
+    if PAL:
+        D = DUR[INST]
+        T_BAR = ANC(INST, 'abra', 1, 1.0) + .05
+        T_TYPE0 = ANC(INST, 'festo', 1, T_BAR + .8); T_TYPE1 = T_TYPE0 + 1.0
+        T_LOAD = max(T_TYPE1 + .3, ANC(INST, 'chrom', 1, T_TYPE1 + .4))
+        T_DOTS = ANC(INST, 'ponti', 1, T_LOAD + 1.3) + .1
+        T_INST = max(T_DOTS + .9, ANC(INST, 'instal', 2, T_DOTS + 1.4) + .05)
+        T_OK = T_INST + .75; T_HOME = T_OK + .35
     tap(185, 72, at(T_BAR))
     tw.append('tl.fromTo("#kb",{y:300},{y:0,duration:.3,ease:"power3.out"},%.3f);' % at(T_BAR + .1))
     tw.append('tl.set("#ph-txt",{opacity:0},%.3f);' % at(T_BAR + .1))

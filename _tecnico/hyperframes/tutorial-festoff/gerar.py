@@ -15,13 +15,6 @@ ORDEM = ['gancho', INST, 'abrir', 'mapa', 'bussola', 'meudia', 'amigos', 'gastos
 TIT = {'gancho': '', INST: 'Instalar', 'abrir': 'Primeira vez', 'mapa': 'Mapa', 'bussola': 'Bússola',
        'meudia': 'Meu dia', 'amigos': 'Amigos', 'gastos': 'Gastos', 'itens': 'Itens', 'fim': ''}
 
-ini = {}
-t = 0.0
-for c in ORDEM:
-    ini[c] = round(t, 3)
-    t += DUR[c] + (1.0 if c == 'fim' else 0.7)
-TOTAL = round(t, 3)
-LEN = {c: round(DUR[c] + (1.0 if c == 'fim' else 0.7), 3) for c in ORDEM}
 
 # legendas: (tempo na fala, texto, destaque)
 LEG = {
@@ -62,18 +55,39 @@ if VOZ != 'onyx':
     # reposiciona cada legenda na palavra falada correspondente
     for c, L in LEG.items():
         if c not in PAL: continue
-        ws = PAL[c]; p = 0; novo = []
+        ws = PAL[c]; p = 0; novo = []; r = DUR[c] / DUR0[c]
         for k, (tt, txt, big) in enumerate(L):
-            alvo = _n(txt.split()[0]); achou = None
-            for j in range(p, min(p + 8, len(ws))):
-                if ws[j][0][:4] == alvo[:4] or (len(alvo) <= 3 and ws[j][0] == alvo):
-                    achou = j; break
+            pal_ = [_n(w) for w in txt.split()]
+            ki = next((q for q, w in enumerate(pal_) if len(w) > 3), 0)
+            alvo = pal_[ki]; esp = tt * r + ki * .25; achou = None
+            for jj in range(p, len(ws)):
+                if abs(ws[jj][1] - esp) > 1.3: continue
+                if ws[jj][0][:4] == alvo[:4] or (len(alvo) > 4 and alvo[:5] in ws[jj][0]):
+                    achou = jj; break
             if achou is None:
-                t0 = novo[-1][0] + 0.5 if novo else 0.05
+                t0 = None
             else:
-                t0 = ws[achou][1]; p = achou + 1
-            novo.append((round(max(t0, novo[-1][0] + 0.35 if novo else 0), 2), txt, big))
+                t0 = ws[achou][1] - ki * .22; p = achou + 1
+            novo.append([t0, txt, big, tt * r])
+        for k in range(len(novo)):
+            if novo[k][0] is None:
+                a = next(((novo[q][0], novo[q][3]) for q in range(k - 1, -1, -1) if novo[q][0] is not None), (0, 0))
+                b = next(((novo[q][0], novo[q][3]) for q in range(k + 1, len(novo)) if novo[q][0] is not None), (DUR[c], DUR[c]))
+                f = (novo[k][3] - a[1]) / max(b[1] - a[1], .01)
+                novo[k][0] = a[0] + f * (b[0] - a[0])
+        out = []
+        for t0, txt, big, _ in novo:
+            out.append((round(min(max(t0, out[-1][0] + 0.3 if out else 0), DUR[c] - .45), 2), txt, big))
+        novo = out
         LEG[c] = novo
+
+ini = {}
+t = 0.0
+for c in ORDEM:
+    ini[c] = round(t, 3)
+    t += DUR[c] + (1.0 if c == 'fim' else 0.7)
+TOTAL = round(t, 3)
+LEN = {c: round(DUR[c] + (1.0 if c == 'fim' else 0.7), 3) for c in ORDEM}
 
 def ANC(cena, pref, n=1, padrao=0.0):
     k = 0
@@ -291,7 +305,7 @@ else:
     tw.append('tl.fromTo("#menu",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.25,ease:"power3.out"},%.3f);' % at(T_DOTS + .12))
     sfx('pop', at(T_DOTS + .12), .3)
     tw.append('tl.fromTo("#row-add",{backgroundColor:"#ffffff"},{backgroundColor:"#e3e3e8",duration:.1},%.3f);' % at(T_INST))
-    tap(260, 452, at(T_INST))
+    tap(260, 430, at(T_INST))
     tw.append('tl.to("#menu",{opacity:0,duration:.15},%.3f);' % at(T_INST + .2))
     tw.append('tl.fromTo("#veu",{opacity:0},{opacity:1,duration:.25},%.3f);' % at(T_INST + .2))
     tw.append('tl.fromTo("#dlg",{opacity:0,scale:.85},{opacity:1,scale:1,duration:.3,ease:"back.out(1.6)"},%.3f);' % at(T_INST + .2))

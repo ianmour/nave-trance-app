@@ -68,7 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
-  var VERSAO_APP = 'v156'; // subir junto com o sw.js
+  var VERSAO_APP = 'v157'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1830,8 +1830,9 @@
     baixarICS(ics, 'festoff-viagem.ics');
     if (!ehIOS && !ehAndroid) aviso('Abrindo a agenda: toque em "Adicionar"');
   }
-  function baixarICS(ics, arquivo) {
+  function baixarICS(ics, arquivo, comFolha) {
     var txt = ics.join('\r\n'), dados = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt);
+    if (ehIOS && !comFolha) { var a0 = document.createElement('a'); a0.href = dados; a0.download = arquivo; document.body.appendChild(a0); a0.click(); a0.remove(); return; } // um toque: abre a agenda direto
     // iPhone: o sistema só abre a agenda com um toque de verdade num link. Mostra um botão-link (https do servidor
     // quando tem internet, que é o caminho mais garantido; sem internet, o arquivo gerado no celular).
     if (ehIOS) {
@@ -1864,13 +1865,17 @@
     else l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + nome + ' toca daqui a 30 min. Bora pro ' + icsTxt(p.nome) + '!', 'TRIGGER:-PT30M', 'END:VALARM');
     l.push('END:VEVENT'); return l;
   }
-  function agendaDJs(lista, cancelar) {
+  function agendaDJs(lista, cancelar, comFolha) {
     if (!lista.length) return;
-    if (ehAndroid) { if (cancelar) return aviso('Abra a agenda do celular e apague o evento do DJ'); return folhaAgendaAndroid(lista); }
+    if (ehAndroid) {
+      if (cancelar) return aviso('Abra a agenda do celular e apague o evento do DJ');
+      if (lista.length === 1 && !comFolha) { location.href = intentAgenda(lista[0]); return; } // um toque: abre a agenda já preenchida
+      return folhaAgendaAndroid(lista);
+    }
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FestOff//DJs//PT', 'METHOD:' + (cancelar ? 'CANCEL' : 'PUBLISH')];
     lista.forEach(function (d) { ics = ics.concat(eventoDJ(d, cancelar)); });
     ics.push('END:VCALENDAR');
-    baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics');
+    baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics', comFolha);
   }
   // Depois do toque, se a agenda não abriu (a página continua na frente), mostra como instalar o app de agenda
   function ajudaAgenda(sel) {
@@ -1924,7 +1929,7 @@
       return 'Saiu do Meu dia';
     }
     D.meus[id] = true;
-    if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return (ehIOS || ehAndroid) ? 'No Meu dia' : 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
+    if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return ehIOS ? 'No Meu dia: na agenda, toque em “Adicionar”' : ehAndroid ? 'No Meu dia: na agenda, toque em “Salvar”' : 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
     gravar(); return d && !d.comeco ? 'No Meu dia (o horário ainda não saiu)' : 'No Meu dia';
   }
   function folhaViagem() {
@@ -2268,8 +2273,8 @@
       case 'salvar-dj': return salvarDJ(ds.id);
       case 'apagar-dj': if (confirm('Apagar este DJ?')) { if (D.meus[ds.id]) marcarDJ(ds.id); D.apagados[ds.id] = true; gravar(); fecharFolha(); redesenhar(); } return;
       case 'copiar-agenda': return copiarAgenda();
-      case 'tirar-agenda': { var dt = djPorId(ds.id); if (dt && dt.comeco) agendaDJs([dt], true); return (ehIOS || ehAndroid) ? null : aviso('Toque em “Desmarcar evento”'); }
-      case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz); redesenhar(); return (ehIOS || ehAndroid) ? null : aviso('Abrindo a agenda: toque em "Adicionar"'); }
+      case 'tirar-agenda': { var dt = djPorId(ds.id); if (dt && dt.comeco) agendaDJs([dt], true); return ehAndroid ? null : aviso('Toque em “Desmarcar evento”'); }
+      case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz, false, true); redesenhar(); return (ehIOS || ehAndroid) ? null : aviso('Abrindo a agenda: toque em "Adicionar"'); }
       case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
       case 'seguir': D.seguir = !D.seguir; gravar(); if (D.seguir) { ligarBussola(); ligarGPS(function () { atualizarMapa(); var e1 = ondeEstou(); if (e1 && e1.gps) vis.centrar(e1.x, e1.y); }); var e2 = ondeEstou(); if (e2 && e2.gps) vis.centrar(e2.x, e2.y); } redesenhar(); return aviso(D.seguir ? 'O mapa vai acompanhar você' : 'Mapa livre');
       case 'calibrar': ligarGPS(); modo = mapaPadrao() ? { tipo: 'calib', texto: 'Toque no mapa <b>exatamente onde você está</b> agora' } : { tipo: 'calib', texto: (D.calib.length === 1 ? '2º ponto: ' : '1º ponto: ') + 'toque no mapa exatamente onde você está agora' }; return redesenhar();

@@ -143,7 +143,6 @@ window.UP = {
   fotoCamping: 'artes/arte-4.jpg',
 
   // Line-up OFICIAL com horários (grade do app oficial, gravada em 24/12). dia = data em que o set começa.
-  // favorito = já vem marcado na primeira vez que o app abre.
   djs: [
     {"id": "beach-neoclassic", "nome": "NEOCLASSIC", "palco": "beach", "dia": "2026-12-27", "ini": "12:00", "fim": "13:30"},
     {"id": "main-swarup", "nome": "SWARUP", "palco": "main", "dia": "2026-12-27", "ini": "13:00", "fim": "14:30"},
@@ -205,7 +204,7 @@ window.UP = {
     {"id": "paralello-georgia", "nome": "Geórgia", "palco": "paralello", "dia": "2026-12-28", "ini": "15:00", "fim": "16:00"},
     {"id": "tropik-junka-vs-antibs", "nome": "JUNKA VS ANTIBS", "palco": "tropik", "dia": "2026-12-28", "ini": "15:00", "fim": "17:00"},
     {"id": "303-zahar", "nome": "Zahar", "palco": "303", "dia": "2026-12-28", "ini": "15:30", "fim": "17:00"},
-    {"id": "charlotte", "nome": "CHARLOTTE DE WITTE", "palco": "main", "dia": "2026-12-28", "ini": "16:00", "fim": "18:00", "favorito": true},
+    {"id": "charlotte", "nome": "CHARLOTTE DE WITTE", "palco": "main", "dia": "2026-12-28", "ini": "16:00", "fim": "18:00"},
     {"id": "paralello-marina-peralta", "nome": "Marina Peralta", "palco": "paralello", "dia": "2026-12-28", "ini": "16:00", "fim": "17:30"},
     {"id": "beach-copini", "nome": "COPINI", "palco": "beach", "dia": "2026-12-28", "ini": "16:30", "fim": "18:00"},
     {"id": "303-miss-jade", "nome": "Miss Jade", "palco": "303", "dia": "2026-12-28", "ini": "17:00", "fim": "18:30"},
@@ -225,7 +224,7 @@ window.UP = {
     {"id": "artboat-zac", "nome": "ZAC", "palco": "artboat", "dia": "2026-12-28", "ini": "21:00", "fim": "23:00"},
     {"id": "tropik-microdose", "nome": "MICRODOSE", "palco": "tropik", "dia": "2026-12-28", "ini": "21:30", "fim": "23:00"},
     {"id": "paralello-freelion-live", "nome": "FREELION (live)", "palco": "paralello", "sub": "Chill Out", "dia": "2026-12-28", "ini": "22:00", "fim": "23:30"},
-    {"id": "ajja", "nome": "AJJA", "palco": "main", "dia": "2026-12-28", "ini": "22:00", "fim": "01:00", "favorito": true},
+    {"id": "ajja", "nome": "AJJA", "palco": "main", "dia": "2026-12-28", "ini": "22:00", "fim": "01:00"},
     {"id": "artboat-bhaskar", "nome": "BHASKAR", "palco": "artboat", "dia": "2026-12-28", "ini": "23:00", "fim": "01:00"},
     {"id": "tropik-khaline", "nome": "KHALINE", "palco": "tropik", "dia": "2026-12-28", "ini": "23:00", "fim": "00:30"},
     {"id": "paralello-dj-bela", "nome": "DJ BELA", "palco": "paralello", "sub": "Chill Out", "dia": "2026-12-28", "ini": "23:30", "fim": "01:00"},
@@ -459,7 +458,7 @@ window.UP = {
     {"id": "303-fm-go-vs-sonic-soul", "nome": "FM.GO vs Sonic Soul", "palco": "303", "dia": "2027-01-01", "ini": "11:00", "fim": "12:30"},
     {"id": "beach-antony", "nome": "ANTONY", "palco": "beach", "dia": "2027-01-01", "ini": "11:30", "fim": "13:00"},
     {"id": "paralello-dj-lia-macedo", "nome": "DJ LIA MACEDO", "palco": "paralello", "sub": "Chill Out", "dia": "2027-01-01", "ini": "11:30", "fim": "13:00"},
-    {"id": "pandora", "nome": "PANDORA", "palco": "main", "dia": "2027-01-01", "ini": "12:00", "fim": "13:30", "favorito": true},
+    {"id": "pandora", "nome": "PANDORA", "palco": "main", "dia": "2027-01-01", "ini": "12:00", "fim": "13:30"},
     {"id": "tropik-traxon", "nome": "TRAXON", "palco": "tropik", "dia": "2027-01-01", "ini": "12:00", "fim": "13:30"},
     {"id": "303-rowdy", "nome": "Rowdy", "palco": "303", "dia": "2027-01-01", "ini": "12:30", "fim": "14:00"},
     {"id": "beach-sonnero", "nome": "SONNERO", "palco": "beach", "dia": "2027-01-01", "ini": "13:00", "fim": "14:30"},
@@ -549,7 +548,7 @@ window.UP = {
     {"id": "tropik-dyarunaya", "nome": "DYARUNAYA", "palco": "tropik", "dia": "2027-01-02", "ini": "18:00", "fim": "19:30"},
     {"id": "artboat-viot", "nome": "VIOT", "palco": "artboat", "dia": "2027-01-02", "ini": "19:00", "fim": "21:00"},
     {"id": "paralello-dj-luanda", "nome": "DJ LUANDA", "palco": "paralello", "sub": "Chill Out", "dia": "2027-01-02", "ini": "19:00", "fim": "20:30"},
-    {"id": "indira", "nome": "INDIRA PAGANOTTO", "palco": "main", "dia": "2027-01-02", "ini": "19:00", "fim": "21:00", "favorito": true},
+    {"id": "indira", "nome": "INDIRA PAGANOTTO", "palco": "main", "dia": "2027-01-02", "ini": "19:00", "fim": "21:00"},
     {"id": "303-stringhetta", "nome": "Stringhetta", "palco": "303", "dia": "2027-01-02", "ini": "19:30", "fim": "21:00"},
     {"id": "tropik-zanella", "nome": "ZANELLA", "palco": "tropik", "dia": "2027-01-02", "ini": "19:30", "fim": "21:00"},
     {"id": "paralello-dj-nirso", "nome": "DJ Nirso", "palco": "paralello", "sub": "Chill Out", "dia": "2027-01-02", "ini": "20:30", "fim": "22:00"},
@@ -594,7 +593,7 @@ window.UP = {
     {"id": "beach-mavie", "nome": "MAVIE", "palco": "beach", "dia": "2027-01-03", "ini": "14:00", "fim": "15:30"},
     {"id": "paralello-diego-arawaks", "nome": "Diego Arawaks", "palco": "paralello", "dia": "2027-01-03", "ini": "14:00", "fim": "15:00"},
     {"id": "303-ekanta-vs-swarup", "nome": "Ekanta vs Swarup", "palco": "303", "dia": "2027-01-03", "ini": "15:00", "fim": "16:30"},
-    {"id": "clayton", "nome": "Cleiton Rasta", "palco": "paralello", "dia": "2027-01-03", "ini": "15:00", "fim": "16:30", "favorito": true},
+    {"id": "clayton", "nome": "Cleiton Rasta", "palco": "paralello", "dia": "2027-01-03", "ini": "15:00", "fim": "16:30"},
     {"id": "beach-clari-ann", "nome": "CLARI ANN", "palco": "beach", "dia": "2027-01-03", "ini": "15:30", "fim": "17:00"},
     {"id": "artboat-donaes", "nome": "DONAES", "palco": "artboat", "dia": "2027-01-03", "ini": "16:00", "fim": "18:00"},
     {"id": "303-simone-sun", "nome": "Simone Sun", "palco": "303", "dia": "2027-01-03", "ini": "16:30", "fim": "18:00"},

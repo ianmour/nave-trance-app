@@ -68,6 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
+  var VERSAO_APP = 'v155'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1838,11 +1839,11 @@
       var web = navigator.onLine && b64.length < 12000, tirar = /tirar/.test(arquivo), n = (txt.match(/BEGIN:VEVENT/g) || []).length;
       var hf = ('<h2>' + (tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone') + '</h2>' +
         '<p>Toque no botão abaixo. Vai abrir a agenda do iPhone: toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
-        (web ? '<a class="btn largo" id="abrir-agenda" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:6px 0 8px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
-          '<p class="dica" style="margin:0 0 8px">Abre no Safari e mostra a agenda. Se o Safari pedir para abrir, toque em <b>Abrir</b>.</p>' +
-          '<a class="btn largo contorno" id="abrir-agenda-2" href="' + RELATORIO + '/agenda.ics?c=' + b64 + '" target="_blank" rel="noopener" style="margin:0 0 10px;text-decoration:none">Não abriu? Tentar de outro jeito</a>'
-        : '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>') +
-        '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>');
+        '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+        (web ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Não abriu? Abrir pelo Safari</a>' +
+          '<p class="dica" style="margin:0 0 8px">Se o iPhone perguntar se pode abrir o Safari, toque em <b>Abrir</b>.</p>' : '') +
+        '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>' +
+        '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">app ' + VERSAO_APP + '</p>');
       setTimeout(function () { abrirFolha(hf); }, 0);
       return;
     }

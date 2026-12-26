@@ -16,7 +16,7 @@ window.UP = {
   drive: 'https://drive.google.com/drive/folders/18edG5UgfCqTGkmD_R4SkpFAsml74uQ7j',
 
   // Mapa: vista aérea de cima (drone a ~500 m) do tour 360° da UP 18 (Real Vision), ~0,95 m por pixel numa imagem de 1000×1500.
-  // Até sair o mapa oficial da 19, as posições são as da edição passada.
+  // Posições dos palcos e lugares: mapa oficial da UP 19 (26/12), encaixado nesta foto.
   mapa: { img: 'fotos/mapa-up18.jpg', imgSuave: 'fotos/mapa-up18-suave.webp', credito: 'Foto aérea de edição anterior (Real Vision)',
     // Encaixe no mundo real (feito comparando com foto de satélite e OpenStreetMap; erro estimado 20–40 m).
     // Dois pontos do mapa (em %) com latitude/longitude. Norte fica ~29° à direita do "pra cima" da foto. ~1,04 m por pixel (1000×1500).
@@ -56,24 +56,43 @@ window.UP = {
   palcos: [
     { id: 'main', nome: 'Main Floor', estilo: 'Psytrance', cor: '#FF5E3A', foto: 'artes/palco-main.jpg', x: 59.2, y: 37.1,
       sobre: 'O coração do festival: a maior pista, direto na praia, debaixo da tenda gigante colorida.' },
-    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#C13CFF', foto: 'artes/palco-303.jpg', x: 72.0, y: 62.3,
+    { id: '303', nome: '303 Stage', estilo: 'Psytrance', cor: '#C13CFF', foto: 'artes/palco-303.jpg', x: 52.6, y: 22.7,
       sobre: 'A pista à beira-mar mais acolhedora do festival, inteira de psytrance.' },
-    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance · floresta', cor: '#E64C9E', foto: 'artes/palco-tropik.jpg', x: 55.0, y: 29.0, confirmar: true,
-      sobre: 'Na floresta à beira do oceano, o dark psytrance reina. A música vira ritual.' },
-    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#FFB703', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9, confirmar: true,
+    { id: 'tropik', nome: 'Tropikalien', estilo: 'Dark psytrance', cor: '#E64C9E', foto: 'artes/palco-tropik.jpg', x: 50.2, y: 17.0,
+      sobre: 'Na ponta da praia, depois do 303: o dark psytrance reina. A música vira ritual.' },
+    { id: 'paralello', nome: 'Palco Paralello · Chillout', estilo: 'Shows ao vivo · reggae, MPB, rap', cor: '#FFB703', foto: 'artes/palco-paralello.jpg', x: 67.7, y: 53.9,
       sobre: 'Pé na areia: shows ao vivo, acústicos e projetos experimentais ao pôr do sol. Tem também o Chill Out.' },
-    { id: 'beach', nome: 'Beach Club', estilo: 'House · techno', cor: '#00C2A8', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2, confirmar: true,
+    { id: 'beach', nome: 'Beach Club', estilo: 'House · techno', cor: '#00C2A8', foto: 'artes/palco-beach.jpg', x: 63.7, y: 46.2,
       sobre: 'Ponto de encontro de dia, à beira-mar: lounges, drinks, house e techno, com surpresa no pôr do sol.' },
     { id: 'artboat', nome: 'Artboat', estilo: 'House · techno', cor: '#3D8FD5', foto: 'artes/palco-artboat.jpg', x: 75.2, y: 69.1,
       sobre: 'Um barco antigo recuperado, instalado na areia, virou pista de house e techno.' },
-    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#7B5CFF', foto: 'artes/palco-circulou.jpg', x: 51.3, y: 22.7,
+    { id: 'circulou', nome: 'Circulou', estilo: 'Arte e cultura', cor: '#7B5CFF', foto: 'artes/palco-circulou.jpg', x: 57.0, y: 29.8,
       sobre: 'Arte, música, dança, circo, cinema e o famoso cocar gigante.' }
   ],
-  // Outros lugares da edição passada (aparecem como etiquetas no mapa)
+  // Lugares do MAPA OFICIAL da UP 19 (ilustração do app oficial, 26/12), encaixados na foto aérea da edição passada.
+  // A ilustração não é em escala: posições aproximadas (erro de algumas dezenas de metros).
   marcos: [
-    { nome: 'Área de camping', x: 43.7, y: 54.0 },
-    { nome: 'Praça', x: 36.7, y: 41.0 },
-    { nome: 'Camping Artistas', x: 43.8, y: 81.0 }
+    { nome: 'Camping', principal: true, x: 42.5, y: 52.0 },
+    { nome: 'Bar Praça', principal: true, x: 35.5, y: 33.9 },
+    { nome: 'Posto Médico', principal: true, x: 31.6, y: 41.9 },
+    { nome: 'Info Point', principal: true, x: 40.7, y: 34.4 },
+    { nome: 'Ponto de hidratação', x: 39.2, y: 37.3 },
+    { nome: 'Espaço das Mulheres', x: 46.5, y: 31.9 },
+    { nome: 'Espaço Cura', x: 50.0, y: 29.4 },
+    { nome: 'Multiétnico', x: 54.0, y: 28.6 },
+    { nome: 'Playground aquático', x: 63.0, y: 31.0 },
+    { nome: 'Jardim Sensorial', x: 51.0, y: 20.6 },
+    { nome: 'Comida (oeste)', x: 66.0, y: 51.0 },
+    { nome: 'Ponto de interação', x: 71.0, y: 51.5 },
+    { nome: 'Banheiros Chill Out', x: 64.5, y: 51.3 },
+    { nome: 'Banheiros Art Boat', x: 76.0, y: 74.0 },
+    { nome: 'Banheiros camping 1', x: 46.3, y: 74.0 },
+    { nome: 'Banheiros camping 4', x: 52.0, y: 78.0 },
+    { nome: 'Banheiros camping 5', x: 49.1, y: 52.4 },
+    { nome: 'Banheiros camping 6', x: 39.3, y: 41.3 },
+    { nome: 'Banheiros camping', x: 44.0, y: 45.0 },
+    { nome: 'Camping Artistas', principal: true, x: 40.0, y: -11.0 },
+    { nome: 'Vila Mundo', principal: true, x: 33.0, y: -15.0 }
   ],
 
 

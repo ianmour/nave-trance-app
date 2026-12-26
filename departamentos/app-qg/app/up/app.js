@@ -489,7 +489,7 @@
     if (cc && cc.lugares) cc.lugares.forEach(function (l) { mk('<span class="cidade' + (l.ruim ? ' ruim' : '') + '">' + esc(l.nome) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
     if (cc && cc.alertas) cc.alertas.forEach(function (l) { mk('<span class="alerta-estrada">' + esc(l.texto) + '</span>', [l.lon, l.lat], 'center', 'longe'); });
     mk('<span class="festa-rot"><img src="icones/mandala-transparente-512.png" alt="">Local da festa</span>', 50, 50, 'center', 'festa-mk');
-    (U.marcos || []).forEach(function (m) { mk('<span class="marco fixo">' + esc(m.nome) + '</span>', m.x, m.y, 'center', 'perto'); });
+    (U.marcos || []).forEach(function (m) { mk('<span class="marco fixo">' + esc(m.nome) + '</span>', m.x, m.y, 'center', m.principal ? 'perto' : 'pertinho'); });
     U.palcos.forEach(function (p) { var q = posPalco(p), dj = tocandoEm(p.id, agora), meu = dj && D.meus[dj.id];
       mk('<button class="pin' + (p.id === D.sel ? ' sel' : '') + (p.confirmar && !D.pos[p.id] ? ' duvida' : '') + (meu ? ' ao-vivo' : '') + '" data-pin="' + p.id + '" style="--cor:' + p.cor + '"><span class="nome">' + esc(p.nome) + (dj ? ' · ' + esc(dj.nome) : '') + '</span><span class="bolha"><img src="' + p.foto + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', q.x, q.y, 'bottom', 'medio' + (p.id === D.sel ? ' frente' : '')); });
     var cp = campingPos(); if (cp) mk('<button class="pin camping' + (D.sel === 'camping' ? ' sel' : '') + '" data-pin="camping"><span class="nome">Nosso camping</span><span class="bolha"><img src="' + U.fotoCamping + '" alt=""></span><span class="haste"></span><span class="ponta"></span></button>', cp.x, cp.y, 'bottom', 'medio');
@@ -512,7 +512,7 @@
   function marcarGiro() { var v = $('#visor'); if (v && mundo.map) v.classList.toggle('girado', Math.abs(mundo.map.getBearing()) > 2); }
   function ajustarCone() { var e = mundo.eu && mundo.eu.querySelector('.cone'); if (e && bus.rumoCel !== null) e.style.setProperty('--h', (bus.rumoCel - mundo.map.getBearing()) + 'deg'); }
   function zoomMundo() {
-    var z = mundo.map.getZoom(), v = $('#visor'); if (v) { v.classList.toggle('z-longe', z < 13); v.classList.toggle('z-perto', z >= 15.3); v.classList.toggle('z-palco', !!U.cena3d && z >= 19.2); }
+    var z = mundo.map.getZoom(), v = $('#visor'); if (v) { v.classList.toggle('z-longe', z < 13); v.classList.toggle('z-perto', z >= 15.3); v.classList.toggle('z-perto2', z >= 17.2); v.classList.toggle('z-palco', !!U.cena3d && z >= 19.2); }
     if (mundo.eu && gps) { var mpp = 156543.03 * Math.cos(gps.lat * Math.PI / 180) / Math.pow(2, z), r = Math.min(200, Math.max(0, (gps.prec || 0) / mpp)); var c = mundo.eu.querySelector('.precisao-mundo'); if (c) { c.style.width = c.style.height = (2 * r) + 'px'; } }
   }
   function centrarMundo(x, y, zoom) { if (!mundo.map) return; var o = { center: LL(x, y), duration: 600 }; if (zoom) o.zoom = zoom; mundo.map.easeTo(o); }

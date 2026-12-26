@@ -380,6 +380,7 @@ body.com-hub{overflow:hidden}
 @keyframes ao-vivo{0%{box-shadow:0 0 0 0 var(--cor,#FFB703)}100%{box-shadow:0 0 0 22px rgba(0,0,0,0)}}
 .mk .pin.ao-vivo .nome{opacity:1;background:var(--cor,#FFB703)}
 .visor.mundo.z-longe .mk.medio,.visor.mundo.z-longe .mk.perto,.visor.mundo:not(.z-perto) .mk.perto{display:none}
+.visor.mundo:not(.z-perto2) .mk.pertinho{display:none}
 .visor.mundo:not(.z-longe) .mk.longe{display:none}
 .mk .cidade{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#14112B;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;white-space:nowrap;text-transform:uppercase}
 .noite .mk .cidade{color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}

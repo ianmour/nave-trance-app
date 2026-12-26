@@ -68,7 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
-  var VERSAO_APP = 'v155'; // subir junto com o sw.js
+  var VERSAO_APP = 'v156'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1843,8 +1843,10 @@
         (web ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Não abriu? Abrir pelo Safari</a>' +
           '<p class="dica" style="margin:0 0 8px">Se o iPhone perguntar se pode abrir o Safari, toque em <b>Abrir</b>.</p>' : '') +
         '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>' +
+        '<div id="ajuda-agenda" hidden style="margin:10px 0;padding:14px;background:var(--card);border-radius:18px;box-shadow:var(--sombra)"><b>Não apareceu nada?</b><p style="margin:6px 0 10px">O iPhone precisa do app <b>Calendário</b> da Apple para guardar o alarme. Se ele foi apagado, baixe de novo (é grátis) e depois toque em <b>Abrir a agenda</b> outra vez.</p>' +
+          '<a class="btn largo" href="https://apps.apple.com/br/app/id1108185179" target="_blank" rel="noopener" style="text-decoration:none">Baixar o Calendário</a></div>' +
         '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">app ' + VERSAO_APP + '</p>');
-      setTimeout(function () { abrirFolha(hf); }, 0);
+      setTimeout(function () { abrirFolha(hf); ajudaAgenda('#abrir-agenda, #abrir-agenda-2'); }, 0);
       return;
     }
     var a = document.createElement('a');
@@ -1870,6 +1872,16 @@
     ics.push('END:VCALENDAR');
     baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics');
   }
+  // Depois do toque, se a agenda não abriu (a página continua na frente), mostra como instalar o app de agenda
+  function ajudaAgenda(sel) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+      el.addEventListener('click', function () {
+        var saiu = false, marca = function () { if (document.hidden) saiu = true; };
+        document.addEventListener('visibilitychange', marca);
+        setTimeout(function () { document.removeEventListener('visibilitychange', marca); var aj = $('#ajuda-agenda'); if (aj && (!saiu || ehIOS)) aj.hidden = false; }, 2500);
+      });
+    });
+  }
   // Android: a agenda do Google não abre arquivo de agenda. Abre a tela "Novo evento" da agenda do próprio celular,
   // já preenchida (um DJ por toque). O Android não deixa o site escolher o lembrete: vale o padrão da agenda da pessoa.
   function intentAgenda(d) {
@@ -1884,8 +1896,10 @@
     var h = '<h2>Pôr na agenda do celular</h2><p>' + (lista.length > 1 ? 'Toque em <b>cada DJ</b>.' : 'Toque no botão abaixo.') + ' Abre a agenda já preenchida: confira o <b>lembrete (30 min antes)</b> e toque em <b>Salvar</b>.</p>';
     h += lista.map(function (d) { return '<a class="btn largo' + (lista.length > 1 ? ' contorno' : '') + ' ag-and" href="' + esc(intentAgenda(d)) + '" style="margin:0 0 8px;text-decoration:none">' + ic('sino') + '<span>' + esc(d.nome) + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '</span></a>'; }).join('');
     h += '<p class="dica">A agenda toca o lembrete mesmo sem internet. Não abriu? Use o Google Agenda: ' + lista.map(function (d) { var u = decodeURIComponent(intentAgenda(d).split('S.browser_fallback_url=')[1].replace(/;end$/, '')); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(d.nome) + '</a>'; }).join(' · ') + '</p>';
+    h += '<div id="ajuda-agenda" hidden style="margin:10px 0;padding:14px;background:var(--card);border-radius:18px;box-shadow:var(--sombra)"><b>Não abriu a agenda?</b><p style="margin:6px 0 10px">Instale o <b>Google Agenda</b> (grátis) e toque no DJ de novo.</p><a class="btn largo" href="https://play.google.com/store/apps/details?id=com.google.android.calendar" target="_blank" rel="noopener" style="text-decoration:none">Baixar o Google Agenda</a></div>';
+    h += '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">app ' + VERSAO_APP + '</p>';
     setTimeout(function () {
-      abrirFolha(h);
+      abrirFolha(h); ajudaAgenda('#folha .ag-and');
       Array.prototype.forEach.call(document.querySelectorAll('#folha .ag-and'), function (el) { el.addEventListener('click', function () { setTimeout(function () { el.style.opacity = '.55'; var s = el.querySelector('span'); if (s && s.textContent.indexOf('✓') !== 0) s.textContent = '✓ ' + s.textContent; }, 400); }); });
     }, 0);
   }

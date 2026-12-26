@@ -1838,7 +1838,10 @@
       var web = navigator.onLine && b64.length < 12000, tirar = /tirar/.test(arquivo), n = (txt.match(/BEGIN:VEVENT/g) || []).length;
       var hf = ('<h2>' + (tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone') + '</h2>' +
         '<p>Toque no botão abaixo. Vai abrir a agenda do iPhone: toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
-        '<a class="btn largo" id="abrir-agenda" href="' + (web ? RELATORIO + '/agenda.ics?c=' + b64 : dados) + '"' + (web ? ' target="_blank" rel="noopener"' : ' download="' + arquivo + '"') + ' style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+        (web ? '<a class="btn largo" id="abrir-agenda" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:6px 0 8px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+          '<p class="dica" style="margin:0 0 8px">Abre no Safari e mostra a agenda. Se o Safari pedir para abrir, toque em <b>Abrir</b>.</p>' +
+          '<a class="btn largo contorno" id="abrir-agenda-2" href="' + RELATORIO + '/agenda.ics?c=' + b64 + '" target="_blank" rel="noopener" style="margin:0 0 10px;text-decoration:none">Não abriu? Tentar de outro jeito</a>'
+        : '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 10px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>') +
         '<p class="dica">' + (tirar ? '' : 'O alarme toca 30 min antes, dizendo o palco, mesmo sem internet. ') + 'Se aparecer “Baixar”, toque em Baixar e depois no arquivo.</p>');
       setTimeout(function () { abrirFolha(hf); }, 0);
       return;
@@ -1879,7 +1882,7 @@
   function folhaAgendaAndroid(lista) {
     var h = '<h2>Pôr na agenda do celular</h2><p>' + (lista.length > 1 ? 'Toque em <b>cada DJ</b>.' : 'Toque no botão abaixo.') + ' Abre a agenda já preenchida: confira o <b>lembrete (30 min antes)</b> e toque em <b>Salvar</b>.</p>';
     h += lista.map(function (d) { return '<a class="btn largo' + (lista.length > 1 ? ' contorno' : '') + ' ag-and" href="' + esc(intentAgenda(d)) + '" style="margin:0 0 8px;text-decoration:none">' + ic('sino') + '<span>' + esc(d.nome) + ' · ' + diaCurto(isoDia(d.comeco)) + ' ' + hhmm(d.comeco) + '</span></a>'; }).join('');
-    h += '<p class="dica">A agenda toca o lembrete mesmo sem internet.</p>';
+    h += '<p class="dica">A agenda toca o lembrete mesmo sem internet. Não abriu? Use o Google Agenda: ' + lista.map(function (d) { var u = decodeURIComponent(intentAgenda(d).split('S.browser_fallback_url=')[1].replace(/;end$/, '')); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(d.nome) + '</a>'; }).join(' · ') + '</p>';
     setTimeout(function () {
       abrirFolha(h);
       Array.prototype.forEach.call(document.querySelectorAll('#folha .ag-and'), function (el) { el.addEventListener('click', function () { setTimeout(function () { el.style.opacity = '.55'; var s = el.querySelector('span'); if (s && s.textContent.indexOf('✓') !== 0) s.textContent = '✓ ' + s.textContent; }, 400); }); });

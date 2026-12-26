@@ -13,7 +13,10 @@
   D.meus = D.meus || {}; D.alarmes = D.alarmes || {}; D.edicoes = D.edicoes || {}; D.extras = D.extras || []; D.apagados = D.apagados || {};
   D.itens = D.itens || ITENS(); D.videos = D.videos || VIDEOS(); D.pinos = D.pinos || []; D.combinado = D.combinado || '';
   D.pos = D.pos || {}; D.calib = D.calib || []; D.amigos = D.amigos || [{ nome: '', tel: '' }, { nome: '', tel: '' }]; D.meuNome = D.meuNome || ''; D.posAmigos = D.posAmigos || {}; D.campingGeo = D.campingGeo || null; D.encontroGeo = D.encontroGeo || null; D.gastos = D.gastos || []; D.cargas = D.cargas || []; D.ajustes = D.ajustes || []; D.listas = D.listas || {}; D.takes = D.takes || []; D.aba = D.aba || 'inicio'; D.sel = D.sel || 'main';
-  if (primeiraVez) U.djs.forEach(function (d) { if (d.favorito) D.meus[d.id] = true; });
+  // Antes, 5 DJs vinham marcados de fábrica (escolha da dona do app). Quem ficou só com eles, sem mexer, começa com a lista vazia.
+  if (!D.semFabrica) { var fab = ['ajja', 'charlotte', 'clayton', 'indira', 'pandora'], ks = Object.keys(D.meus).sort();
+    if (ks.length && ks.length <= 5 && ks.every(function (k) { return fab.indexOf(k) >= 0; }) && !Object.keys(D.alarmes || {}).length) D.meus = {};
+    D.semFabrica = true; }
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
   gravar();
 

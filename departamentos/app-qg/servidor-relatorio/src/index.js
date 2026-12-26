@@ -2,6 +2,8 @@
 // Recebe a contagem ANÔNIMA de cada celular (sem nome, telefone ou localização) e mostra o relatório.
 // POST /u           → um celular manda o resumo dos dias dele
 // GET  /relatorio?f=up19&k=CHAVE → página do relatório (só com a chave secreta)
+// POST /pesquisa    → respostas do formulário pós-festival
+// GET  /respostas?f=up19&k=CHAVE → respostas do formulário
 import { DurableObject } from 'cloudflare:workers';
 import { mandar, HOSTS_PUSH } from './push.js';
 const CONTATO = 'https://ianmour.github.io/nave-trance-app/up/'; // quem manda as notificações (exigido pela Apple)
@@ -18,6 +20,8 @@ export class Relatorio extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS uso (festival TEXT, aparelho TEXT, dia TEXT, dados TEXT, em INTEGER, PRIMARY KEY (festival, aparelho, dia))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS inscricoes (festival TEXT, endpoint TEXT, p256dh TEXT, auth TEXT, em INTEGER, PRIMARY KEY (festival, endpoint))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS fotos (festival TEXT, aparelho TEXT, id TEXT, t INTEGER, tag TEXT, palco TEXT, dj TEXT, mini BLOB, grande BLOB, em INTEGER, PRIMARY KEY (festival, aparelho, id))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS marcados (festival TEXT, aparelho TEXT, ids TEXT, em INTEGER, PRIMARY KEY (festival, aparelho))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS pesquisa (festival TEXT, aparelho TEXT, dados TEXT, em INTEGER, PRIMARY KEY (festival, aparelho))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS envios (id INTEGER PRIMARY KEY AUTOINCREMENT, festival TEXT, payload TEXT, cursor INTEGER DEFAULT 0, total INTEGER, ok INTEGER DEFAULT 0, removidos INTEGER DEFAULT 0, falhas INTEGER DEFAULT 0, fim INTEGER, em INTEGER)`);
   }
   inscrever(f, s) { this.sql.exec(`INSERT OR REPLACE INTO inscricoes VALUES (?, ?, ?, ?, ?)`, f, s.endpoint, s.p256dh, s.auth, Date.now()); return this.sql.exec(`SELECT COUNT(*) AS n FROM inscricoes WHERE festival = ?`, f).one().n; }
@@ -52,6 +56,10 @@ export class Relatorio extends DurableObject {
         ON CONFLICT (festival, aparelho, dia) DO UPDATE SET dados = excluded.dados, em = excluded.em`, f, a, dia, JSON.stringify(d), Date.now());
     }
   }
+  guardarMarcados(f, a, ids) { this.sql.exec(`INSERT OR REPLACE INTO marcados VALUES (?, ?, ?, ?)`, f, a, JSON.stringify(ids), Date.now()); }
+  marcados(f) { return this.sql.exec(`SELECT ids FROM marcados WHERE festival = ?`, f).toArray(); }
+  guardarPesquisa(f, a, d) { this.sql.exec(`INSERT OR REPLACE INTO pesquisa VALUES (?, ?, ?, ?)`, f, a, JSON.stringify(d), Date.now()); }
+  pesquisas(f) { return this.sql.exec(`SELECT aparelho, dados, em FROM pesquisa WHERE festival = ? ORDER BY em DESC`, f).toArray(); }
   // fotos do Meu rolê (só de quem autorizou no app)
   fotoGuardar(f, a, m, mini, grande) {
     const tot = this.sql.exec(`SELECT COUNT(*) AS n FROM fotos WHERE festival = ?`, f).one().n;
@@ -79,7 +87,7 @@ function validar(d) {
   return out;
 }
 
-function pagina(f, rows, inscritos) {
+function pagina(f, rows, inscritos, marc, chave, nResp) {
   const dias = {}, aparelhos = new Set(), soma = {};
   for (const r of rows) {
     const d = JSON.parse(r.dados); aparelhos.add(r.aparelho);
@@ -103,7 +111,36 @@ function pagina(f, rows, inscritos) {
 <h1>Relatório de uso · ${esc(f)}</h1><p class="sub">Contagem anônima: cada celular conta 1 vez por dia, sem nome, telefone ou localização.</p>
 <div class="cards"><div class="c"><b>${aparelhos.size}</b><span>celulares diferentes no total</span></div><div class="c"><b>${tot((D) => D.aberturas)}</b><span>vezes que o app foi aberto</span></div><div class="c"><b>${inscritos}</b><span>celulares recebendo notificações</span></div><div class="c"><b>${tot((D) => D.bussola)}</b><span>pessoas-dia que usaram a bússola</span></div><div class="c"><b>${tot((D) => Object.values(D.patroUso).reduce((a, b) => a + b, 0))}</b><span>pessoas-dia que usaram o botão do patrocinador</span></div></div>
 <div class="tab"><table><tr><th>Dia</th><th>Pessoas</th><th>Aberturas</th><th>Bússola</th><th>Abas usadas (pessoas)</th><th>Patrocinador</th></tr>${linhasDia || '<tr><td colspan="6">Nenhum dado ainda.</td></tr>'}</table></div>
+${blocoMarcados(marc, esc)}
+<h2 style="margin:26px 0 8px">Formulário pós-festival</h2><p class="sub" style="margin-bottom:8px">${nResp} resposta(s). <a href="/respostas?f=${encodeURIComponent(f)}&k=${encodeURIComponent(chave || '')}">Ver respostas</a></p>
 <p class="nota">"Viram" = pessoas que abriram a tela com o botão do patrocinador. "Usaram" = pessoas que tocaram no botão (tocar várias vezes conta 1). Vendas de verdade vêm do sistema cashless do festival.</p></main></body></html>`;
+}
+
+// DJs mais marcados (cada celular conta 1 por DJ)
+const PALCOS = { main: 'Main Floor', '303': '303', paralello: 'Paralello/Chill Out', tropik: 'Tropikalien', artboat: 'Art Boat', beach: 'Beach Club', circulou: 'Circulou' };
+function nomeDJ(id) { const p = id.split('-'), pal = PALCOS[p[0]] ? p.shift() : ''; if (/^\d+$/.test(p[p.length - 1]) && p.length > 1) p.pop(); return { nome: p.join(' ').toUpperCase(), palco: PALCOS[pal] || '' }; }
+function blocoMarcados(marc, esc) {
+  const c = {}; let pessoas = 0;
+  for (const r of marc) { let l; try { l = JSON.parse(r.ids); } catch (e) { continue; } if (l.length) pessoas++; for (const id of new Set(l)) c[id] = (c[id] || 0) + 1; }
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 60);
+  return `<h2 style="margin:26px 0 8px">DJs mais marcados</h2><p class="sub" style="margin-bottom:8px">${pessoas} celular(es) com algum DJ marcado. Cada celular conta 1 vez por DJ.</p>
+<div class="tab"><table><tr><th>#</th><th>DJ</th><th>Palco</th><th>Pessoas</th></tr>${top.map(([id, n], i) => { const d = nomeDJ(id); return `<tr><td>${i + 1}</td><td><b>${esc(d.nome)}</b></td><td>${esc(d.palco)}</td><td>${n}</td></tr>`; }).join('') || '<tr><td colspan="4">Nenhum dado ainda.</td></tr>'}</table></div>`;
+}
+function respostas(f, lista) {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const L = lista.map((r) => { try { return { ...JSON.parse(r.dados), em: r.em }; } catch (e) { return null; } }).filter(Boolean);
+  const notas = L.filter((r) => r.nota), media = notas.length ? (notas.reduce((a, r) => a + r.nota, 0) / notas.length).toFixed(1) : '—';
+  const USO = { mapa: 'Mapa', lineup: 'Line-up', alarme: 'Alarme', amigos: 'Amigos', gastos: 'Gastos', itens: 'Itens', guia: 'Guia', bussola: 'Bússola', fotos: 'Meu rolê' };
+  const cu = {}; L.forEach((r) => (r.usou || []).forEach((k) => { cu[k] = (cu[k] || 0) + 1; }));
+  const co = { sim: 0, talvez: 0, nao: 0 }; L.forEach((r) => { if (r.outro) co[r.outro]++; });
+  const dist = [5, 4, 3, 2, 1].map((n) => `${n}★ ${notas.filter((r) => r.nota === n).length}`).join(' · ');
+  const quando = (t) => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Bahia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respostas FestOff · ${esc(f)}</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#F4F3FA;color:#14112B}main{max-width:900px;margin:0 auto;padding:24px 16px}.sub{color:#6E6892}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.c{background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 20px rgba(40,30,90,.06)}.c b{display:block;font-size:28px}.c span{color:#6E6892;font-size:13px}.r{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 20px rgba(40,30,90,.06);font-size:14px;line-height:1.5}.r small{color:#6E6892}</style></head><body><main>
+<h1>Formulário pós-festival · ${esc(f)}</h1><p class="sub">${L.length} resposta(s). Contato só aparece quando a pessoa quis deixar.</p>
+<div class="cards"><div class="c"><b>${media}</b><span>nota média do app (${dist})</span></div><div class="c"><b>${co.sim}</b><span>usariam em outro festival (talvez ${co.talvez}, não ${co.nao})</span></div><div class="c"><b>${Object.entries(cu).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => esc(USO[k] || k) + ' ' + n).join('<br>') || '—'}</b><span>o que mais usaram</span></div></div>
+${L.map((r) => `<div class="r"><small>${quando(r.em)}${r.nota ? ' · ' + '★'.repeat(r.nota) : ''}${r.outro ? ' · outro festival: ' + ({ sim: 'sim', talvez: 'talvez', nao: 'não' }[r.outro]) : ''}${(r.usou || []).length ? ' · usou: ' + r.usou.map((k) => esc(USO[k] || k)).join(', ') : ''}</small>${r.faltou ? `<div><b>Faltou:</b> ${esc(r.faltou)}</div>` : ''}${r.comentario ? `<div><b>Comentário:</b> ${esc(r.comentario)}</div>` : ''}${r.contato ? `<div><b>Contato:</b> ${esc(r.contato)}</div>` : ''}</div>`).join('') || '<p>Nenhuma resposta ainda.</p>'}
+</main></body></html>`;
 }
 
 function galeria(f, lista, k) {
@@ -163,6 +200,19 @@ export default {
       const dias = {}; let n = 0;
       for (const [dia, d] of Object.entries(j.dias)) { if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || ++n > 40) continue; const v = validar(d); if (v) dias[dia] = v; }
       await relat.guardar(j.f, j.a, dias);
+      if (Array.isArray(j.m)) await relat.guardarMarcados(j.f, j.a, j.m.filter((x) => limpo(x, 90)).slice(0, 400));
+      return ok('ok');
+    }
+    if (req.method === 'POST' && url.pathname === '/pesquisa') {
+      const txt = await req.text(); if (txt.length > 6000) return ok('grande demais', 413);
+      let j; try { j = JSON.parse(txt); } catch (e) { return ok('json', 400); }
+      if (!limpo(j.f, 30) || !limpo(j.a, 40) || !j.r || typeof j.r !== 'object') return ok('campos', 400);
+      const r = j.r, t = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) : '';
+      const d = { nota: Number.isInteger(r.nota) && r.nota >= 1 && r.nota <= 5 ? r.nota : null,
+        usou: Array.isArray(r.usou) ? r.usou.filter((x) => limpo(x, 20)).slice(0, 12) : [],
+        outro: ['sim', 'talvez', 'nao'].includes(r.outro) ? r.outro : null,
+        faltou: t(r.faltou, 800), comentario: t(r.comentario, 800), contato: t(r.contato, 120) };
+      await relat.guardarPesquisa(j.f, j.a, d);
       return ok('ok');
     }
     // notificações: o celular se inscreve / sai
@@ -217,7 +267,12 @@ export default {
     if (req.method === 'GET' && url.pathname === '/relatorio') {
       if (!env.CHAVE || url.searchParams.get('k') !== env.CHAVE) return ok('Sem acesso', 403);
       const f = url.searchParams.get('f') || 'up19'; if (!limpo(f, 30)) return ok('festival', 400);
-      return new Response(pagina(f, await relat.linhas(f), await relat.inscritos(f)), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      return new Response(pagina(f, await relat.linhas(f), await relat.inscritos(f), await relat.marcados(f), url.searchParams.get('k'), (await relat.pesquisas(f)).length), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (req.method === 'GET' && url.pathname === '/respostas') {
+      if (!env.CHAVE || url.searchParams.get('k') !== env.CHAVE) return ok('Sem acesso', 403);
+      const f = url.searchParams.get('f') || 'up19'; if (!limpo(f, 30)) return ok('festival', 400);
+      return new Response(respostas(f, await relat.pesquisas(f)), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }
     return ok('FestOff', 200);
   },

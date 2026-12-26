@@ -115,10 +115,11 @@
   function aparelho() { try { var a = localStorage.getItem('festoff-aparelho'); if (!a) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('festoff-aparelho', a); } return a; } catch (e) { return ''; } }
   function enviarUso(forcar) {
     if (DEMO || !U.id || !D.uso || !window.fetch || navigator.onLine === false) return;
+    enviarPesquisa();
     if (!forcar && D.usoEnviado && Date.now() - D.usoEnviado < 10 * 60000) return;
     var a = aparelho(); if (!a) return;
     var dias = {}; Object.keys(D.uso).sort().slice(-40).forEach(function (k) { dias[k] = D.uso[k]; });
-    try { fetch(RELATORIO + '/u', { method: 'POST', body: JSON.stringify({ f: U.id, a: a, dias: dias }), headers: { 'Content-Type': 'text/plain' }, keepalive: true }).then(function (r) { if (r.ok) { D.usoEnviado = Date.now(); gravar(); } }).catch(function () {}); } catch (e) {}
+    try { fetch(RELATORIO + '/u', { method: 'POST', body: JSON.stringify({ f: U.id, a: a, dias: dias, m: Object.keys(D.meus).filter(function (id) { return D.meus[id] && /^[\w.:\-]{1,90}$/.test(id) && !/^x/.test(id); }) }), headers: { 'Content-Type': 'text/plain' }, keepalive: true }).then(function (r) { if (r.ok) { D.usoEnviado = Date.now(); gravar(); } }).catch(function () {}); } catch (e) {}
   }
   function posPalco(p) { if (p.id === 'camping') return campingPos() || { x: 50, y: 50 }; return (D.org && D.pos[p.id]) || { x: p.x, y: p.y }; }
   var CAMPING = { id: 'camping', nome: 'Nosso camping', estilo: 'Ponto de volta', cor: '#21A697', sobre: 'Onde a gente se encontra e volta.' };
@@ -1034,7 +1035,7 @@
     setTimeout(function () {
       if (!$('#pagina').hidden) return;
       if (perguntarTudo()) return;
-      if (!D.tourVisto) perguntarTour(); else if (avisosNovos().length) mostrarAvisos();
+      if (/[?&]pesquisa=1/.test(location.search)) { mostrarPesquisa(true); } else if (!D.tourVisto) perguntarTour(); else if (avisosNovos().length) mostrarAvisos(); else if (pesquisaHora()) mostrarPesquisa();
     }, espera || 300);
   }
   function perguntarEnvio(boasVindas) {
@@ -2100,6 +2101,7 @@
     if (ds.pchip) return focarPalco(ds.pchip);
     if (ds.palco) return abrirPalco(ds.palco);
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
+    if (ds.pqNota || ds.pqUsou || ds.pqOutro) return pesquisaToque(ds);
     if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var yAntes = window.scrollY, msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } if (yAntes) window.scrollTo(0, yAntes); if (msg) aviso(msg); return; }
     if (ds.editar) return folhaDJ(ds.editar);
     if (t.closest('.it-ck[data-arrastou]')) return;
@@ -2220,6 +2222,8 @@
       case 'ajuda-gps': return folhaAjudaGPS();
       case 'zerar-gps': D.calib = []; D.ajusteGPS = null; gravar(); fecharFolha(); redesenhar(); return aviso('Encaixe apagado');
       case 'tema': return folhaTema();
+      case 'pq-enviar': return pesquisaEnviar();
+      case 'pq-fechar': fecharEspecial(); return redesenhar();
       case 'buscar-dj': { irAba('prog'); var bx = $('#busca'); if (bx) { bx.scrollIntoView({ block: 'center' }); bx.focus(); } return; }
       case 'ver-eu': return verOndeEstou();
       case 'marcar': return folhaMarcar();
@@ -2297,6 +2301,40 @@
       '<button class="btn largo" data-acao="aviso-ok" data-av="' + esc(a.id) + '">' + (resto ? 'Próximo aviso (' + resto + ')' : 'Entendi') + '</button>' +
       '<p class="cinza" style="font-size:12px;text-align:center;margin-top:10px">Fica guardado no carrossel do início, mesmo sem internet.</p></div>';
     pg.hidden = false; pg.scrollTop = 0;
+  }
+  /* ---------- formulário pós-festival: aparece a partir do último dia (U.pesquisaDe), no máximo 2 vezes ---------- */
+  var USO_OPC = [['mapa', 'Mapa'], ['lineup', 'Line-up'], ['alarme', 'Alarme do DJ'], ['amigos', 'Amigos'], ['gastos', 'Gastos'], ['itens', 'Itens'], ['guia', 'Guia'], ['bussola', 'Bússola'], ['fotos', 'Meu rolê']];
+  var pesq = { nota: 0, usou: {}, outro: '' };
+  function pesquisaHora() { var de = U.pesquisaDe || (U.dias && U.dias[U.dias.length - 1]); return !!(de && U.id && isoDia(new Date()) >= de && !D.pesquisaFeita && (D.pesquisaVezes || 0) < 2); }
+  function mostrarPesquisa(forcar) {
+    if (!forcar && (!pesquisaHora() || !$('#pagina').hidden || !$('#folha').hidden)) return;
+    if (!forcar) { D.pesquisaVezes = (D.pesquisaVezes || 0) + 1; gravar(); }
+    var pg = $('#pagina'); pg.className = 'pagina tela-aviso';
+    pg.innerHTML = '<div class="aviso-tela pesquisa"><img class="aviso-marca" src="icones/mandala-192.png" alt=""><p class="aviso-rot">1 minutinho · ' + esc(U.nomeCurto || U.festival || 'festival') + '</p><h1>Como foi o festival com o FestOff?</h1>' +
+      '<p class="aviso-txt">Sua resposta ajuda a melhorar o app pro próximo rolê. É anônima, a não ser que você deixe seu contato.</p>' +
+      '<p class="pq-t">Que nota você dá pro app?</p><div class="pq-notas">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-pq-nota="' + n + '"' + (pesq.nota >= n ? ' class="on"' : '') + ' aria-label="Nota ' + n + '">★</button>'; }).join('') + '</div>' +
+      '<p class="pq-t">O que você mais usou?</p><div class="pq-chips">' + USO_OPC.map(function (o) { return '<button data-pq-usou="' + o[0] + '"' + (pesq.usou[o[0]] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="pq-t">Usaria o FestOff em outro festival?</p><div class="pq-chips">' + [['sim', 'Sim'], ['talvez', 'Talvez'], ['nao', 'Não']].map(function (o) { return '<button data-pq-outro="' + o[0] + '"' + (pesq.outro === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="pq-t">O que faltou no app?</p><textarea id="pq-faltou" maxlength="800" rows="3" placeholder="Opcional"></textarea>' +
+      '<p class="pq-t">Quer deixar um comentário?</p><textarea id="pq-coment" maxlength="800" rows="3" placeholder="Opcional"></textarea>' +
+      '<p class="pq-t">Seu Instagram ou WhatsApp, se quiser que a gente fale com você</p><input id="pq-contato" type="text" maxlength="120" placeholder="Opcional">' +
+      '<button class="btn largo" data-acao="pq-enviar" style="margin-top:8px">Enviar</button><button class="btn largo contorno-escuro" data-acao="pq-fechar">Agora não</button></div>';
+    pg.hidden = false; pg.scrollTop = 0;
+  }
+  function pesquisaToque(ds) {
+    var pg = $('#pagina'), y = pg.scrollTop, f = $('#pq-faltou') ? $('#pq-faltou').value : '', co = $('#pq-coment') ? $('#pq-coment').value : '', ct = $('#pq-contato') ? $('#pq-contato').value : '';
+    if (ds.pqNota) pesq.nota = +ds.pqNota; if (ds.pqUsou) pesq.usou[ds.pqUsou] = !pesq.usou[ds.pqUsou]; if (ds.pqOutro) pesq.outro = ds.pqOutro;
+    mostrarPesquisa(true); $('#pq-faltou').value = f; $('#pq-coment').value = co; $('#pq-contato').value = ct; pg.scrollTop = y;
+  }
+  function pesquisaEnviar() {
+    var r = { nota: pesq.nota || null, usou: Object.keys(pesq.usou).filter(function (k) { return pesq.usou[k]; }), outro: pesq.outro || null,
+      faltou: ($('#pq-faltou') || {}).value || '', comentario: ($('#pq-coment') || {}).value || '', contato: ($('#pq-contato') || {}).value || '' };
+    D.pesquisaPend = r; D.pesquisaFeita = true; gravar(); fecharEspecial(); redesenhar();
+    aviso(navigator.onLine === false ? 'Valeu! Sua resposta vai quando tiver internet' : 'Valeu pela resposta!'); enviarPesquisa();
+  }
+  function enviarPesquisa() {
+    if (!D.pesquisaPend || DEMO || !U.id || !window.fetch || navigator.onLine === false) return; var a = aparelho(); if (!a) return;
+    try { fetch(RELATORIO + '/pesquisa', { method: 'POST', body: JSON.stringify({ f: U.id, a: a, r: D.pesquisaPend }), headers: { 'Content-Type': 'text/plain' }, keepalive: true }).then(function (x) { if (x.ok) { D.pesquisaPend = null; gravar(); } }).catch(function () {}); } catch (e) {}
   }
   function avisoOk(id) { contar('avisoLido'); D.avVistos[id] = true; gravar(); fecharEspecial(); if (avisosNovos().length) mostrarAvisos(); else redesenhar(); }
 

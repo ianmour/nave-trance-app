@@ -2439,11 +2439,12 @@
   window.addEventListener('hashchange', abrirLinkAmigo); setTimeout(abrirLinkAmigo, 300);
   // o que o celular diz da localização: 'granted' (liberada), 'prompt' (ia perguntar de novo), 'denied' ou null (não sabe dizer)
   var permGeo = null;
-  function gpsSemPerguntar() { return permGeo !== 'prompt' && permGeo !== 'denied'; }
+  // o iPhone (app na Tela de Início) responde "prompt" mesmo já tendo deixado: aí, se a pessoa já ligou o GPS antes, liga sozinho
+  function gpsSemPerguntar() { return permGeo !== 'denied' && (permGeo !== 'prompt' || (ehIOS && !!D.gpsLigado)); }
   try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { permGeo = r.state; r.onchange = function () { permGeo = r.state; }; }).catch(function () {}); } catch (e) {}
   function gpsAoAbrir() { if (D.aba === 'mapa' && D.gpsLigado && navigator.geolocation) ligarGPS(function () { atualizarMapa(); }); }
   // só liga sozinho se o celular já deixa SEM perguntar ("granted"); se fosse perguntar de novo, espera a pessoa tocar no GPS
-  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { permGeo = r.state; if (r.state === 'granted') { if (!D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); } }).catch(function () {}); } catch (e) {}
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { permGeo = r.state; if (r.state === 'granted') { if (!D.gpsLigado) { D.gpsLigado = true; gravar(); } gpsAoAbrir(); } else if (gpsSemPerguntar()) gpsAoAbrir(); }).catch(function () {}); } catch (e) {}
   document.addEventListener('visibilitychange', function () { if (document.hidden) { desligarGPS(); enviarUso(true); } else { contouAbrir(); vigiarSets(); redesenhar(); buscarAvisos(); enviarUso(); enviarFotosLogo(); if (D.gpsLigado && gpsSemPerguntar() && (D.aba === 'mapa' || $('#pagina').classList.contains('tela-bussola'))) ligarGPS(function () { atualizarMapa(); desenharBussola(); }); } });
   // Atualização automática: ao abrir (ou voltar para) o app, procura versão nova; quando ela chega, recarrega sozinho.
   if ('serviceWorker' in navigator) {

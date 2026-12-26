@@ -1845,6 +1845,16 @@
     ics.push('END:VCALENDAR');
     baixarICS(ics, 'festoff-' + (cancelar ? 'tirar-' : '') + (lista.length === 1 ? lista[0].id : 'meus-djs') + '.ics');
   }
+  // Tirar o alarme da agenda: o celular não deixa o site apagar sozinho, então explica antes qual botão tocar
+  function folhaTirarAlarme(d) {
+    var seg = Math.floor(d.comeco.getTime() / 1000) - 978307200; // calshow: segundos desde 2001 (iPhone)
+    abrirFolha('<h2>Tirar o alarme do ' + esc(d.nome) + '</h2>' +
+      '<p>O DJ saiu do seu Meu dia. Falta tirar o alarme da agenda do celular.</p>' +
+      '<p><b>Na próxima tela, toque em “Desmarcar evento”.</b> Se tocar em outro botão, o alarme continua lá.</p>' +
+      '<button class="btn largo" data-acao="tirar-agenda" data-id="' + d.id + '" style="margin:6px 0 10px">' + ic('sino') + 'Tirar o alarme da agenda</button>' +
+      (ehIOS ? '<a class="btn largo contorno" href="calshow:' + seg + '" style="margin-bottom:10px;text-decoration:none">Ainda ficou? Abrir o Calendário no dia</a><p class="dica" style="margin-top:0">No Calendário, toque no evento do DJ e em “Apagar evento”.</p>' : '<p class="dica">Se ficou na agenda, abra o app de agenda no dia ' + diaCurto(isoDia(d.comeco)) + ' e apague o evento do DJ.</p>') +
+      '<button class="btn largo contorno" data-acao="fechar">Deixar o alarme lá</button>');
+  }
   function djPorId(id) { return todosDJs().filter(function (x) { return x.id === id; })[0]; }
   // Marcar/desmarcar um DJ: na lista e no alarme juntos
   function marcarDJ(id) {
@@ -1852,7 +1862,7 @@
     if (D.meus[id]) {
       delete D.meus[id];
       var tinha = D.alarmes[id]; delete D.alarmes[id]; gravar();
-      if (tinha && futuro) { agendaDJs([d], true); return 'Saiu do Meu dia. Se o alarme continuar na agenda, apague ele lá'; }
+      if (tinha && futuro) { setTimeout(function () { folhaTirarAlarme(d); }, 0); return ''; }
       return 'Saiu do Meu dia';
     }
     D.meus[id] = true;
@@ -2085,7 +2095,7 @@
     if (ds.pchip) return focarPalco(ds.pchip);
     if (ds.palco) return abrirPalco(ds.palco);
     if (ds.dia) { D.dia = ds.dia; gravar(); return redesenhar(); }
-    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } return aviso(msg); }
+    if (ds.marcar) { var bq = $('#busca') ? $('#busca').value : ''; var msg = marcarDJ(ds.marcar); redesenhar(); if (bq && $('#busca')) { $('#busca').value = bq; buscar(bq); } if (msg) aviso(msg); return; }
     if (ds.editar) return folhaDJ(ds.editar);
     if (t.closest('.it-ck[data-arrastou]')) return;
     if (ds.itensGrupo) return abrirGrupoItens(ds.itensGrupo);
@@ -2196,6 +2206,7 @@
       case 'salvar-dj': return salvarDJ(ds.id);
       case 'apagar-dj': if (confirm('Apagar este DJ?')) { if (D.meus[ds.id]) marcarDJ(ds.id); D.apagados[ds.id] = true; gravar(); fecharFolha(); redesenhar(); } return;
       case 'copiar-agenda': return copiarAgenda();
+      case 'tirar-agenda': { var dt = djPorId(ds.id); if (dt && dt.comeco) agendaDJs([dt], true); return aviso('Toque em “Desmarcar evento”'); }
       case 'alarmes-todos': { var fl = meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }), fz = fl.filter(function (d) { return !D.alarmes[d.id]; }); if (!fz.length) fz = fl; fz.forEach(function (d) { D.alarmes[d.id] = 1; }); gravar(); agendaDJs(fz); redesenhar(); return aviso('Abrindo a agenda: toque em "Adicionar"'); }
       case 'gps': ligarGPS(function () { atualizarMapa(); aviso(transf() ? 'GPS ligado' : 'GPS ligado. Falta encaixar no mapa (veja "Como funciona").'); }); return aviso('Procurando o GPS…');
       case 'seguir': D.seguir = !D.seguir; gravar(); if (D.seguir) { ligarBussola(); ligarGPS(function () { atualizarMapa(); var e1 = ondeEstou(); if (e1 && e1.gps) vis.centrar(e1.x, e1.y); }); var e2 = ondeEstou(); if (e2 && e2.gps) vis.centrar(e2.x, e2.y); } redesenhar(); return aviso(D.seguir ? 'O mapa vai acompanhar você' : 'Mapa livre');

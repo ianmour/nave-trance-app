@@ -68,7 +68,7 @@
   function patroPin(p, solto) { return '<button class="patro-pin" data-acao="bussola" data-destino="s:' + esc(p.id) + '"' + (solto ? ' style="left:' + p.x + '%;top:' + p.y + '%;position:absolute"' : '') + '><span class="patro-cx"><span class="patro-logo" style="--cor:' + (p.cor || '#C13CFF') + '">' + patroSelo(p) + '</span><span class="patro-txt"><b>' + esc(p.nome) + '</b><small>' + ic('seta') + 'Bússola até aqui</small></span></span><i class="patro-ponta"></i></button>'; }
   /* ---------- relatório de uso: contagem ANÔNIMA (sem nome, telefone ou localização), 1 por celular por dia ---------- */
   var RELATORIO = 'https://festoff-relatorio.festoff.workers.dev';
-  var VERSAO_APP = 'v159'; // subir junto com o sw.js
+  var VERSAO_APP = 'v160'; // subir junto com o sw.js
   function usoHoje() { D.uso = D.uso || {}; var dia = isoDia(new Date()); return D.uso[dia] = D.uso[dia] || {}; }
   function contar(tipo, chave) { // tocar 50 vezes conta 1
     var u = usoHoje();
@@ -1836,17 +1836,24 @@
       var b64 = btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       var web = navigator.onLine && b64.length < 12000, tirar = /tirar/.test(arquivo), n = (txt.match(/BEGIN:VEVENT/g) || []).length;
       var iosV = +((navigator.userAgent.match(/OS (\d+)[_.]/) || [])[1] || 0), safariOk = web && iosV >= 17;
+      var iosVelho = iosV && iosV < 17 && navigator.standalone; // app instalado no iOS 16 ou antes: não abre arquivo de agenda
+      var podeAssinar = navigator.onLine && !tirar;
       var folha = function (titulo) {
-        var hf = '<h2>' + titulo + '</h2><p>Toque numa das opções. Quando a agenda abrir, toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
-          '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 8px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
-          (safariOk ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Abrir pelo Safari</a>' : '') +
-          (web && !tirar ? '<a class="btn largo contorno" id="abrir-agenda-3" href="webcal://' + RELATORIO.replace(/^https:\/\//, '') + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Abrir no app Calendário</a>' +
-            '<p class="dica" style="margin:0 0 8px">Pelo app Calendário: toque em <b>Assinar</b> e deixe <b>“Remover alertas”</b> desligado, para o alarme tocar.</p>' : '') +
+        feedAgenda();
+        var assinar = podeAssinar ? '<a class="btn largo' + (iosVelho ? '' : ' contorno') + '" id="abrir-agenda-3" href="' + linkAssinar() + '" style="margin:0 0 8px;text-decoration:none">' + (iosVelho ? ic('sino') + 'Pôr na agenda' : 'Abrir no app Calendário') + '</a>' +
+          '<p class="dica" style="margin:0 0 8px">Vai abrir o app Calendário: toque em <b>Assinar</b> e deixe <b>“Remover alertas”</b> desligado. É uma vez só: depois, todo DJ que você marcar entra na agenda sozinho.</p>' : '';
+        var hf = '<h2>' + titulo + '</h2>' +
+          (iosVelho ? '<p>Toque no botão abaixo.</p>' + assinar :
+            '<p>Toque numa das opções. Quando a agenda abrir, toque em <b>' + (tirar ? '“Desmarcar evento”' : (n > 1 ? '“Adicionar todos”' : '“Adicionar”')) + '</b>.</p>' +
+            '<a class="btn largo" id="abrir-agenda" href="' + dados + '" download="' + arquivo + '" style="margin:6px 0 8px;text-decoration:none">' + ic('sino') + 'Abrir a agenda</a>' +
+            (safariOk ? '<a class="btn largo contorno" id="abrir-agenda-2" href="x-safari-' + RELATORIO + '/agenda.ics?c=' + b64 + '" style="margin:0 0 8px;text-decoration:none">Abrir pelo Safari</a>' : '') + assinar) +
           (tirar ? '' : '<p class="dica">O alarme toca 30 min antes, dizendo o palco, mesmo sem internet.</p>') +
           '<p class="cinza" style="font-size:11px;text-align:center;margin-top:6px">' + infoCelular() + '</p>';
         abrirFolha(hf);
+        var b3 = $('#abrir-agenda-3'); if (b3) b3.addEventListener('click', function () { D.agendaAssinada = true; gravar(); });
       };
       if (comFolha) { setTimeout(function () { folha(tirar ? 'Tirar da agenda' : 'Pôr na agenda do iPhone'); }, 0); return; }
+      if (iosVelho && podeAssinar) { setTimeout(function () { folha('Pôr na agenda do iPhone'); }, 0); return; }
       // um toque: tenta abrir a agenda direto. Se em 3 s nada aparecer na frente do app, mostra as outras opções.
       if (!safariDeVerdade() && safariOk) { location.href = 'x-safari-' + RELATORIO + '/agenda.ics?c=' + b64; return; }
       var foi = false, saiu = function () { foi = true; };
@@ -1870,6 +1877,19 @@
     if (cancelar) l.push('STATUS:CANCELLED');
     else l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + nome + ' toca daqui a 30 min. Bora pro ' + icsTxt(p.nome) + '!', 'TRIGGER:-PT30M', 'END:VALARM');
     l.push('END:VEVENT'); return l;
+  }
+  // iPhone: agenda ASSINADA. O app guarda no servidor a lista de DJs deste aparelho; o Calendário assina o endereço
+  // uma vez e depois se atualiza sozinho (marcar/desmarcar DJ). Funciona até no iOS 16, onde o app instalado não abre arquivo de agenda.
+  function linkAssinar() { return 'webcal://' + RELATORIO.replace(/^https:\/\//, '') + '/agenda/' + aparelho() + '.ics'; }
+  function feedAgenda() {
+    if (!ehIOS || DEMO || !U.id || !window.fetch || navigator.onLine === false) return;
+    var a = aparelho(); if (!a) return;
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FestOff//DJs//PT', 'X-WR-CALNAME:FestOff · meus DJs', 'REFRESH-INTERVAL;VALUE=DURATION:PT15M', 'X-PUBLISHED-TTL:PT15M'];
+    meusDJs().filter(function (d) { return d.comeco && d.fimData > new Date(); }).forEach(function (d) { ics = ics.concat(eventoDJ(d)); });
+    ics.push('END:VCALENDAR');
+    var corpo = JSON.stringify({ a: a, ics: ics.join('\r\n').replace(/[<>]/g, '') });
+    if (corpo === feedAgenda.ult) return; feedAgenda.ult = corpo;
+    try { fetch(RELATORIO + '/agenda', { method: 'POST', body: corpo, keepalive: true }).catch(function () { feedAgenda.ult = null; }); } catch (e) { feedAgenda.ult = null; }
   }
   function agendaDJs(lista, cancelar, comFolha) {
     if (!lista.length) return;
@@ -1938,13 +1958,16 @@
   // Marcar/desmarcar um DJ: na lista e no alarme juntos
   function marcarDJ(id) {
     var d = djPorId(id), futuro = d && d.comeco && d.fimData > new Date();
+    setTimeout(feedAgenda, 300);
     if (D.meus[id]) {
       delete D.meus[id];
       var tinha = D.alarmes[id]; delete D.alarmes[id]; gravar();
+      if (ehIOS && D.agendaAssinada) return 'Saiu do Meu dia e da agenda';
       if (tinha && futuro) { setTimeout(function () { folhaTirarAlarme(d); }, 0); return ''; }
       return 'Saiu do Meu dia';
     }
     D.meus[id] = true;
+    if (futuro && ehIOS && D.agendaAssinada) { D.alarmes[id] = 1; gravar(); return 'No Meu dia e na sua agenda'; }
     if (futuro) { D.alarmes[id] = 1; gravar(); agendaDJs([d]); return ehIOS ? 'No Meu dia: na agenda, toque em “Adicionar”' : ehAndroid ? 'No Meu dia: na agenda, toque em “Salvar”' : 'No Meu dia, com alarme: toque em "Adicionar" na agenda'; }
     gravar(); return d && !d.comeco ? 'No Meu dia (o horário ainda não saiu)' : 'No Meu dia';
   }
@@ -2506,7 +2529,7 @@
   try { history.replaceState(retrato(), ''); } catch (e) {}
 
   buscarAvisos(); window.addEventListener('online', buscarAvisos);
-  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); enviarFotosLogo(); }); setTimeout(enviarFotos, 8000);
+  contouAbrir(); contar('abas', D.aba || 'inicio'); setTimeout(enviarUso, 4000); setTimeout(feedAgenda, 5000); setTimeout(renovarPush, 6000); window.addEventListener('online', function () { enviarUso(); feedAgenda(); enviarFotosLogo(); }); setTimeout(enviarFotos, 8000);
   setInterval(function () { if (tic() && $('#folha').hidden) redesenhar(); }, 15000);
   window.addEventListener('pageshow', function () { tic(); }); window.addEventListener('focus', function () { tic(); });
   setInterval(function () { vigiarSets(); if (D.aba !== 'mapa' && $('#folha').hidden && $('#pagina').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') redesenhar(); }, 60000);
